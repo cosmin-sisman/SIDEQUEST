@@ -253,7 +253,7 @@ export function simulateEvening(input: CrowdSimInput): CrowdSimResult {
     );
 
     if (input.nudges && t % o.waveEveryMin === 0) {
-      // Free app users, crowded zones first (§10.7 "întâi cei din zone aglomerate").
+      // Free app users, those in crowded zones first (§10.7).
       const pool = agents
         .filter((a) => a.app && a.dest === null && a.busyUntil <= t && a.notifications < o.maxNotificationsPerFan && !activeSet(a, nowMs, seen))
         .sort((a, b) => (rho[b.zone] ?? 0) - (rho[a.zone] ?? 0));

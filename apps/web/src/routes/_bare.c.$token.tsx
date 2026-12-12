@@ -77,12 +77,15 @@ function Result({ result }: { result: CheckinResult }) {
       </p>
       {result.multiplier > 1 && <Chip kind="boost">{copy.doubleReason}</Chip>}
       {result.chainProgress && (
-        <ChainProgress
-          title={chain ? copy.chainTitle(chain.name) : copy.chainFallback}
-          done={result.chainProgress.done}
-          total={result.chainProgress.total}
-          reward={chainReward?.name}
-        />
+        // Full width like the reward card below: the screen aligns its children to the start.
+        <div style={styles.full}>
+          <ChainProgress
+            title={chain ? copy.chainTitle(chain.name) : copy.chainFallback}
+            done={result.chainProgress.done}
+            total={result.chainProgress.total}
+            reward={chainReward?.name}
+          />
+        </div>
       )}
       {result.rewardUnlocked && <RewardUnlocked rewardId={result.rewardUnlocked.rewardId} name={result.rewardUnlocked.name} />}
       <Link to="/now" className="Body-Strong" style={styles.link}>
@@ -157,6 +160,7 @@ const styles = {
     borderRadius: 'var(--radius-lg)',
     background: 'var(--color-night-raised)',
   },
+  full: { width: '100%' },
   code: { fontFamily: 'var(--font-mono)', letterSpacing: '0.2em', color: 'var(--color-accent-lime)' },
   link: { color: 'var(--color-accent-lime)' },
   muted: { color: 'var(--color-night-muted)' },
