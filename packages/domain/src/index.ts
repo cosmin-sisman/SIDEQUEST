@@ -13,4 +13,5 @@ export * as recap from './recap';
 export * as artist from './artist';
 export * as copilot from './copilot';
 export * as quests from './quests';
+export * as assistant from './assistant';
 export * as ugc from './ugc';

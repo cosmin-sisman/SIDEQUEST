@@ -55,7 +55,7 @@ function QuestsScreen() {
 
       <div className="fan-grid">
         {open.map((q) => (
-          <div key={q.id} className="fan-stack" style={{ gap: 'var(--space-8)' }}>
+          <div key={q.id} className="fan-stack fan-questitem" style={{ gap: 'var(--space-8)' }}>
             <Link to="/quests/$questId" params={{ questId: q.id }} className="fan-quest-link">
               <QuestCard
                 title={q.title}

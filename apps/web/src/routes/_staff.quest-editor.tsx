@@ -14,6 +14,7 @@ import { Button, Chip } from '@/ds'
 import { api } from '@/api/client'
 import { questsAdmin as copy } from '@/copy/quests-admin'
 import { useClock, useFestival } from '@/console/api'
+import { PendingProposals } from '@/console/CampaignAssistant'
 import { Panel, Pending, StaffFrame, WriteError } from '@/console/StaffFrame'
 import { formatDayTime } from '@/console/time'
 import '@/console/quest-editor.css'
@@ -53,6 +54,7 @@ function QuestEditorScreen() {
   return (
     <StaffFrame title={copy.title}>
       <p className="Body-M console__muted">{copy.lead}</p>
+      {festival.data ? <PendingProposals festival={festival.data} /> : null}
       {festival.data && rows.data ? (
         <div className="quest-editor">
           <Panel

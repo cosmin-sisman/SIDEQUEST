@@ -5,11 +5,13 @@ import { ApiError } from '@/api/client'
 import { errorText, fan as copy } from '@/copy/fan'
 import { fanNotices as noticeCopy } from '@/copy/fan-notices'
 import { map as mapCopy } from '@/copy/map'
+import { slack as slackCopy } from '@/copy/slack'
 import { Avatar, Button, Chip, NextSetCard, Points, QuestCard } from '@/ds'
 import {
   clock,
   lookups,
   minutesBetween,
+  TIGHT_SLACK_MIN,
   tileColor,
   useAnswerInvite,
   useCancelQuest,
@@ -86,13 +88,19 @@ function NowScreen() {
               <CopilotUnderstood now={now.data} onClear={() => setIntent(null)} />
               {now.data.items.length === 0 && <p className="Body-M fan-muted">{copy.now.topEmpty}</p>}
               {now.data.items.map((item) => (
-                <Link key={item.questId} to="/quests/$questId" params={{ questId: item.questId }} className="fan-quest-link">
+                <Link
+                  key={item.questId}
+                  to="/quests/$questId"
+                  params={{ questId: item.questId }}
+                  className={item.slackMin !== null && item.slackMin < TIGHT_SLACK_MIN ? 'fan-quest-link fan-quest-link--tight' : 'fan-quest-link'}
+                >
                   <QuestCard
                     title={item.title}
                     meta={copy.now.meta([look.brandName(item.brandId), look.zoneName(item.zoneId), copy.now.walk(item.walkMin)])}
                     icon="zap"
                     color={tileColor(item.questId)}
-                    reasons={item.reasons.slice(0, 2)}
+                    // The slack chip is the last reason chip: the design system's card has no other slot.
+                    reasons={[...item.reasons.slice(0, 2), ...(item.slackMin === null ? [] : [slackCopy.toSpare(item.slackMin)])]}
                     points={item.points}
                     multiplier={item.multiplier > 1 ? item.multiplier : undefined}
                   />
