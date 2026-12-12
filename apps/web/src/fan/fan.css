@@ -165,6 +165,23 @@
 .fan-now__next { order: 4; }
 .fan-now__top { order: 5; }
 .fan-now__paused { order: 6; }
+/* The copilot follows the top 3 (same order, later in the source). */
+.fan-now__copilot { order: 5; }
+
+.fan-copilot__form {
+  gap: var(--space-8);
+}
+.fan-copilot__chips {
+  flex-wrap: wrap;
+}
+.fan-copilot__understood {
+  gap: var(--space-12);
+}
+.fan-copilot__clear {
+  font-size: 20px;
+  line-height: 1;
+  padding: 0 var(--space-4);
+}
 /* `.fan-section:first-child` must not see the wrappers: on a phone these sections keep their space. */
 .fan-now__side > .fan-section:first-child,
 .fan-now__main > .fan-section:first-child {

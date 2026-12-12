@@ -1,5 +1,13 @@
-import type { BrandStats, NightRecap } from '@sidequest/contracts';
-import { brandSummary, nightRecap, titleLines, type BrandSummaryInput } from './functions';
+import type { BrandStats, CopilotIntent, NightRecap } from '@sidequest/contracts';
+import {
+  brandSummary,
+  copilotIntent,
+  nightRecap,
+  parseIntentJson,
+  titleLines,
+  type BrandSummaryInput,
+  type CopilotIntentInput,
+} from './functions';
 import type { ModelSource } from './models';
 import { runAi, type AiFunction, type AiResult } from './router';
 
@@ -29,6 +37,12 @@ export class Ai {
     const { text, model } = await this.run(nightRecap, recap);
     const titles = model === 'stub' ? null : titleLines(text);
     return titles ? { ...recap, titles, aiAssisted: true } : recap;
+  }
+
+  /** The fan's sentence as a CopilotIntent: a model's answer that passed the guards, else the keyword reading. */
+  async copilotIntent(input: CopilotIntentInput): Promise<CopilotIntent> {
+    const { text } = await this.run(copilotIntent, input);
+    return parseIntentJson(text) ?? input.keywords;
   }
 
   private run<I>(fn: AiFunction<I>, input: I): Promise<AiResult> {
