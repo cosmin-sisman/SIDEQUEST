@@ -8,7 +8,7 @@ import {
 } from '@sidequest/contracts'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { z } from 'zod'
 import { Button, Chip } from '@/ds'
 import { api } from '@/api/client'
@@ -157,8 +157,13 @@ function QuestRow({
 }
 
 function SidePanel({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  // On a narrow screen the panel opens below the list, often off screen: bring it into view.
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [])
   return (
-    <aside className="console__panel quest-editor__side" aria-label={title}>
+    <aside ref={ref} className="console__panel quest-editor__side" aria-label={title}>
       <header className="console__panelhead">
         <h2 className="Title-M">{title}</h2>
         <Button kind="ink" icon={false} onClick={onClose}>
@@ -201,8 +206,10 @@ function windowOf(start: string, end: string, festival: Festival): Quest['window
 
 const numberOr = (value: string, empty: null | undefined) => (value.trim() === '' ? empty : Number(value))
 
+/** One line per refused field, in the editor's words. */
 function issuesOf(error: z.ZodError): string[] {
-  return error.issues.map((issue) => (issue.path.length ? `${issue.path.join('.')}: ${issue.message}` : issue.message))
+  const lines = error.issues.map((issue) => copy.invalid[String(issue.path[0])] ?? issue.message)
+  return [...new Set(lines)]
 }
 
 // ─── Create ──────────────────────────────────────────────────────────────────
@@ -226,7 +233,10 @@ function CreateForm({ festival, onDone }: { festival: Festival; onDone: () => vo
     (body: CreateQuestRequest) => api.post('/api/admin/editor/quests', body, EditorQuest, { as }),
     onDone,
   )
-  const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }))
+  const set = (patch: Partial<typeof form>) => {
+    setForm((f) => ({ ...f, ...patch }))
+    setIssues([])
+  }
   const stations = festival.stations.filter((s) => s.zoneId === null || s.zoneId === form.zoneId)
 
   const submit = (event: FormEvent) => {
@@ -367,7 +377,10 @@ function EditForm({ festival, row, onDone }: { festival: Festival; row: EditorQu
       api.patch(`/api/admin/editor/quests/${encodeURIComponent(quest.id)}`, body, EditorQuest, { as }),
     onDone,
   )
-  const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }))
+  const set = (patch: Partial<typeof form>) => {
+    setForm((f) => ({ ...f, ...patch }))
+    setIssues([])
+  }
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -448,7 +461,7 @@ function NumberInput({ value, placeholder, onChange }: { value: string; placehol
 function WindowFields({ start, end, onChange }: { start: string; end: string; onChange: (p: { start?: string; end?: string }) => void }) {
   return (
     <>
-      <div className="quest-editor__pair">
+      <div className="quest-editor__pair quest-editor__pair--stack">
         <Field label={copy.panel.start}>
           <input className="console__input" type="datetime-local" value={start} onChange={(e) => onChange({ start: e.target.value })} />
         </Field>

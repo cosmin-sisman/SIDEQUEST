@@ -43,4 +43,13 @@ export const questsAdmin = {
     contentNote: 'A festival quest: you can change its title, points, window, pause and places.',
     bothOrNone: 'Fill in both Opens and Closes, or neither.',
   },
+  /** What a field needs, by the request field the schema refused. */
+  invalid: {
+    title: 'Title: 3 to 80 characters.',
+    description: 'Description: at most 400 characters.',
+    points: 'Points: a whole number from 1 to 1000.',
+    durationMin: 'Duration: a whole number of minutes, 1 to 240.',
+    window: 'Closes must be after Opens.',
+    maxPeople: 'Max people: a whole number, or empty for no limit.',
+  } as Record<string, string>,
 }

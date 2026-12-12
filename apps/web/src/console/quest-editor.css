@@ -38,10 +38,17 @@
   gap: var(--space-12);
 }
 
+/* The panel is narrow: a smaller face than the console's 18 px mono, so dates and option names fit. */
 .quest-editor__form .console__input {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
+  font: 600 15px/21px var(--font-sans);
+}
+
+/* A date and time needs the whole row. */
+.quest-editor__pair--stack {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .quest-editor__textarea {
