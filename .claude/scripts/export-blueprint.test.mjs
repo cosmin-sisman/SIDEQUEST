@@ -45,6 +45,9 @@ function fixtureRepo(extra = {}) {
     '.claude/bootstrap/project.md': '# Project: <name>\n\n| Project names (kept out of the blueprint export) | _TBD_ |\n',
     '.claude/bootstrap/README.md': '# Agent blueprint\n',
     '.claude/bootstrap/CHANGELOG.md': '# Changelog\n',
+    '.claude/bootstrap/status.md': '# Project status\n\n**As of:** none yet.\n',
+    '.claude/bootstrap/memory-index.md': '# Memory index\n',
+    '.claude/bootstrap/orchestrator-archive.md': "# The orchestrator's state, archived\n",
     'docs/agents/project.md': PROJECT_MD,
     'docs/agents/domain.md': '# Domain\n',
     'docs/adr/0001-x.md': '# ADR\n',
@@ -86,6 +89,27 @@ describe('exportBlueprint', () => {
     for (const f of ['.claude/settings.local.json', '.claude/orchestrator', '.claude/worktrees', '.claude/skills/pr/node_modules', 'docs/adr', 'docs/specs', 'docs/architecture/overview.md', 'scripts/local.mjs', 'apps'])
       assert.ok(!existsSync(join(out, f)), `should not ship ${f}`)
     assert.match(readFileSync(join(out, 'docs/agents/project.md'), 'utf8'), /^# Project: <name>/)
+  })
+
+  test('the memory notes, the archived ledger and the status ship blank, whatever they hold', () => {
+    const root = fixtureRepo({
+      '.claude/memory/README.md': "# The project's memory notes\n",
+      '.claude/memory/MEMORY.md': '- [Shop rules](shop-rules.md) — how acme-shop sells\n',
+      '.claude/memory/shop-rules.md': 'acme-shop sells to OldShop clients\n',
+      '.claude/orchestrator-archive/README.md': 'Snapshot from acme-shop\n',
+      '.claude/orchestrator-archive/ledger.md': 'acme-shop work\n',
+      '.claude/orchestrator-archive/briefs/w-1.md': 'acme-shop brief\n',
+      'docs/agents/status.md': '# Project status\n\nacme-shop is in phase 2.\n',
+    })
+    const out = join(tempDir(), 'v2')
+    const result = exportBlueprint(root, out, projectNames(PROJECT_MD, 'git@github.com:acme-org/acme-shop.git'))
+    assert.equal(result.ok, true, JSON.stringify(result))
+    for (const f of ['.claude/memory/shop-rules.md', '.claude/orchestrator-archive/ledger.md', '.claude/orchestrator-archive/briefs'])
+      assert.ok(!existsSync(join(out, f)), `should not ship ${f}`)
+    assert.equal(readFileSync(join(out, '.claude/memory/README.md'), 'utf8'), "# The project's memory notes\n")
+    assert.equal(readFileSync(join(out, '.claude/memory/MEMORY.md'), 'utf8'), '# Memory index\n')
+    assert.match(readFileSync(join(out, '.claude/orchestrator-archive/README.md'), 'utf8'), /^# The orchestrator/)
+    assert.match(readFileSync(join(out, 'docs/agents/status.md'), 'utf8'), /none yet/)
   })
 
   test('a project name in a shipped file refuses the export and names the file and line', () => {

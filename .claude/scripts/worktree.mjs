@@ -8,13 +8,17 @@
 // issue, so worktrees are created here and entered with EnterWorktree(path).
 // Policy: .claude/policy/git-workflow.md.
 //
-//   node .claude/scripts/worktree.mjs new <branch> [--issue <N>] [--base development|main] [--parent] [--dry-run]
+//   node .claude/scripts/worktree.mjs new <branch> [--issue <N>] [--base development|main] [--parent] [--dry-run] [--no-setup]
 //   node .claude/scripts/worktree.mjs list
 //   node .claude/scripts/worktree.mjs remove <branch> [--delete-remote] [--force]
 //
 // `new --issue` refuses an issue with open sub-issues: a PR from a linked branch closes its
 // issue at merge, so a part links its own sub-issue (git-workflow.md → Tickets). `--parent` overrides
 // that, for the PR that finishes a parent; `--dry-run` stops after the checks.
+//
+// A new worktree then runs the root package.json's `worktree:setup` script, when the project has
+// one (dependencies, the local keys the gitignored files hold): a project's own steps, so this
+// script stays the same in every project the blueprint goes to. `--no-setup` skips it.
 
 import { execFileSync, spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
@@ -96,6 +100,28 @@ function remoteBranchExists(branch, cwd) {
 
 function localBranchExists(branch, cwd) {
   return tryRun('git', ['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`], { cwd }) !== null
+}
+
+/** The script a new worktree runs: `worktree:setup` when the root package.json has one, else null. */
+export function setupScriptOf(packageJson) {
+  try {
+    const script = JSON.parse(packageJson)?.scripts?.['worktree:setup']
+    return typeof script === 'string' && script.trim() ? 'worktree:setup' : null
+  } catch {
+    return null
+  }
+}
+
+/** Runs the project's setup in the new worktree; a failure is reported, never fatal. */
+function runSetup(dir) {
+  const pkg = path.join(dir, 'package.json')
+  const script = existsSync(pkg) ? setupScriptOf(readFileSync(pkg, 'utf8')) : null
+  if (!script) return { ran: false }
+  console.log(`setup: pnpm run ${script}`)
+  // On Windows pnpm is pnpm.cmd, which only a shell resolves: without one the spawn fails with ENOENT. `script` is always the literal `worktree:setup` (setupScriptOf), so nothing user-given reaches the shell.
+  const result = spawnSync(`pnpm run --silent ${script}`, { cwd: dir, stdio: 'inherit', shell: true })
+  if (result.error) console.error(`setup: ${result.error.message}`)
+  return { ran: true, ok: result.status === 0, script }
 }
 
 // Plain paths listed in .worktreeinclude (gitignored local files such as
@@ -215,13 +241,19 @@ function cmdNew({ positional, flags }) {
   }
 
   const copied = copyIncludes(main, dir)
+  const setup = flags['no-setup'] ? { ran: false } : runSetup(dir)
   const head = run('git', ['rev-parse', '--short', 'HEAD'], { cwd: dir })
   const linkNote =
     issue === undefined ? '' : linked ? ` · linked to #${issue}` : remoteBefore ? ` · existing branch (its link: gh issue develop --list ${issue})` : ` · NOT linked to #${issue}`
   console.log(`created: ${dir}`)
   console.log(`branch: ${branch} from origin/${base} @ ${head}${linkNote}`)
   console.log(`copied: ${copied.length ? copied.join(', ') : 'nothing'}`)
-  console.log(`next: EnterWorktree with path "${dir}", then install the dependencies (docs/agents/project.md → Project)`)
+  if (setup.ran) console.log(setup.ok ? `setup: ${setup.script} done` : `setup: ${setup.script} FAILED: run \`pnpm run ${setup.script}\` in the worktree`)
+  console.log(
+    setup.ran && setup.ok
+      ? `next: EnterWorktree with path "${dir}"`
+      : `next: EnterWorktree with path "${dir}", then install the dependencies (docs/agents/project.md → Project)`,
+  )
 }
 
 function cmdList() {

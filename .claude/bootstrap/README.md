@@ -73,9 +73,10 @@ bash .claude/scripts/export-blueprint.sh [path]              # → <path>.zip (d
 
 **What the export leaves out:**
 - local state: `settings.local.json`, worktrees, the orchestrator's ledger;
-- the project's own docs: ADRs, specs, architecture diagrams.
+- the project's own docs: ADRs, specs, architecture diagrams;
+- the project's memory notes (`.claude/memory/`) and its archived ledger (`.claude/orchestrator-archive/`).
 
-**What it ships:** a blank `docs/agents/project.md`, this README and the CHANGELOG.
+**What it ships:** a blank `docs/agents/project.md`, `docs/agents/status.md`, `.claude/memory/MEMORY.md` and `.claude/orchestrator-archive/README.md` (from `.claude/bootstrap/`), the memory notes' README, this README and the CHANGELOG.
 
 **It refuses to write** when a project name appears in any file. The names come from `docs/agents/project.md` (the title and the "Project names" row) and the git remote.
 

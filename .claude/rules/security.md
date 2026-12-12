@@ -17,7 +17,8 @@
 ## Production goes through the owner
 
 - **Agents don't write to production:** an agent never runs production migrations, never deploys by hand, and never writes to a production database, including through an MCP (`apply_migration`, a writing `execute_sql`). Reading through an MCP (tables, logs, advisors) is fine.
-- **Env vars:** the owner sets them on the hosts. A change that needs a new one says so in the PR (`## Before merge`) and in the release PR.
+- **Imports and real accounts are the owner's:** agents write the import and integration logic and test it with invented fixtures and stubs. No agent runs an import on real data (not even a dry run on a real export), connects a real account (a social, ads or payment account, an old app) or calls a real provider, even when a plan or a PR suggests it. Those runs are owner steps, listed under "Before release (owner)". Decided by the owner, 2026-12-03; their words are in `docs/agents/project.md` → Principles.
+- **Env vars:** the owner sets them on the hosts. A change that needs a new one says so in the PR (under `Before release (owner)`) and in the release PR.
 
 ## Destructive commands
 

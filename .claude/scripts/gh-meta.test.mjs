@@ -2,7 +2,7 @@
 // The fixtures are shaped like GitHub's GraphQL answers. Run: node --test .claude/scripts/
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { checkStatusMove, missing, normalize, viewPlan, VIEWS, parse, prLabel, resolveOption, uncheckedBoxes } from './gh-meta.mjs'
+import { ANSWERS_APPLIED, boardItemId, checkStatusMove, missing, normalize, viewPlan, VIEWS, parse, prLabel, resolveOption, uncheckedBoxes } from './gh-meta.mjs'
 
 const BOARD = 'PVT_board'
 const board = (status) => ({
@@ -227,6 +227,56 @@ describe('warnings that never fail a check', () => {
     assert.match(missing(closed({ closedByPullRequestsReferences: { nodes: [{ number: 30, merged: false, repository: { nameWithOwner: REPO } }] } })).warnings.join(), /closed with no PR/)
     assert.match(missing(closed({ closedByPullRequestsReferences: { nodes: [{ number: 31, merged: true, repository: { nameWithOwner: 'other/repo' } }] } })).warnings.join(), /closed with no PR/)
     assert.deepEqual(missing(closed({ stateReason: 'NOT_PLANNED' })).warnings, [])
-    assert.deepEqual(missing(closed({ labels: { nodes: [{ id: 'L', name: 'needs-owner' }] } })).warnings, [])
+  })
+
+  test('a question closed before its answers were applied; the closing PR or the orchestrator\'s comment clears it', () => {
+    const question = (label, over) =>
+      issue({ state: 'CLOSED', stateReason: 'COMPLETED', closedByPullRequestsReferences: { nodes: [] }, labels: { nodes: [{ id: 'L', name: label }] }, ...over })
+    for (const label of ['needs-owner', 'question'])
+      assert.match(missing(question(label)).warnings.join(), /a question closed before its answers were applied/)
+    // An answer in a comment is not the answers applied.
+    assert.match(missing(question('needs-owner', { comments: { nodes: [{ body: 'Decis de `owner`: varianta A.' }] } })).warnings.join(), /before its answers were applied/)
+    // The PR that applies them closed it.
+    assert.deepEqual(missing(question('needs-owner', { closedByPullRequestsReferences: { nodes: [{ number: 40, merged: true, repository: { nameWithOwner: REPO } }] } })).warnings, [])
+    // Nothing to build: the orchestrator closed it saying where the answers went.
+    const noted = { comments: { nodes: [{ body: `${ANSWERS_APPLIED} docs/specs/leads.md §6, #300.` }] } }
+    assert.deepEqual(missing(question('needs-owner', noted)).warnings, [])
+    // An answered question (labelled ready-for-agent by then) closed that way needs no PR either.
+    assert.deepEqual(missing(question('ready-for-agent', noted)).warnings, [])
+    // Not planned: no warning.
+    assert.deepEqual(missing(question('needs-owner', { stateReason: 'NOT_PLANNED' })).warnings, [])
+    // Still open: nothing to say.
+    assert.deepEqual(missing(question('needs-owner', { state: 'OPEN', stateReason: null })).warnings, [])
+  })
+})
+
+describe('adding an item to the board', () => {
+  const ADD = 'addProjectV2ItemById'
+  const fakeGh = (addAnswer, fetched) => ({
+    board: { id: BOARD },
+    gql: (query) => {
+      assert.ok(query.includes(ADD))
+      if (addAnswer instanceof Error) throw addAnswer
+      return { [ADD]: { item: { id: addAnswer } } }
+    },
+    fetch: () => fetched,
+  })
+  const offBoard = issue({ projectItems: board(null) })
+
+  test('an issue already on the board keeps its item, without an add', () => {
+    assert.equal(boardItemId(fakeGh(new Error('must not add'), null), issue()), 'PVTI_1')
+  })
+
+  test('an issue off the board is added', () => {
+    assert.equal(boardItemId(fakeGh('PVTI_new', null), offBoard), 'PVTI_new')
+  })
+
+  test('an issue a board workflow added meanwhile is a success: its item is read back', () => {
+    const raced = fakeGh(new Error('Content already exists in this project'), issue())
+    assert.equal(boardItemId(raced, offBoard), 'PVTI_1')
+  })
+
+  test('any other error still fails', () => {
+    assert.throws(() => boardItemId(fakeGh(new Error('Resource not accessible by integration'), issue()), offBoard), /not accessible/)
   })
 })

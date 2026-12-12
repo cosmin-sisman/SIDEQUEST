@@ -44,6 +44,10 @@ export const EXCLUDED = [
   /^\.claude\/settings\.local\.json$/,
   /^\.claude\/worktrees(\/|$)/,
   /^\.claude\/orchestrator(\/|$)/,
+  // The project's memory notes and its archived ledger. The notes' README ships as it is (it holds
+  // no project facts); MEMORY.md and the archive's README ship blank, from GENERATED.
+  /^\.claude\/memory\/(?!README\.md$)./,
+  /^\.claude\/orchestrator-archive\/./,
   /(^|\/)node_modules(\/|$)/,
   /(^|\/)\.DS_Store$/,
 ]
@@ -53,6 +57,9 @@ export const GENERATED = {
   'docs/agents/project.md': '.claude/bootstrap/project.md',
   'README.md': '.claude/bootstrap/README.md',
   'CHANGELOG.md': '.claude/bootstrap/CHANGELOG.md',
+  'docs/agents/status.md': '.claude/bootstrap/status.md',
+  '.claude/memory/MEMORY.md': '.claude/bootstrap/memory-index.md',
+  '.claude/orchestrator-archive/README.md': '.claude/bootstrap/orchestrator-archive.md',
 }
 
 /** The blank template may name nothing, but it is the one file whose job is to hold names later. */

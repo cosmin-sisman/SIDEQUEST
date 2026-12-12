@@ -27,7 +27,7 @@ Policy: .claude/policy/git-workflow.md · procedure: /pr
 
 ## Production
 
-<!-- What the owner does after the release: migrations to apply, new env vars on the hosts. "Nothing" when nothing. -->
+<!-- What changes in production: migrations, new env vars on the hosts. "Nothing" when nothing. The owner's own steps go under a "Before release (owner)" heading, as plain bullets, never as checkboxes; each one must be doable with what ships. -->
 
 ## Checklist
 

@@ -29,7 +29,7 @@ This file is loaded every session, so it stays short. It holds the basics and po
 2. **Conditional:** the Docker, NestJS, API-design, TypeScript and Supabase skills appear only after you touch a matching file.
 3. **Library:** ~90 specialist skills and agents (mattpocock/skills, pstack, Docker Agent and Sandboxes, backend patterns) are not listed at all. The `library` skill is their index. Use it when no listed skill fits, or when a skill names one you can't find.
 
-The skills' tracker, label and domain conventions are in [docs/agents/](docs/agents/): `issue-tracker.md`, `triage-labels.md`, `domain.md`. Domain docs: `GLOSSARY.md` and `docs/adr/`, created lazily by `domain-modeling`.
+The skills' tracker, label and domain conventions are in [docs/agents/](docs/agents/): `issue-tracker.md`, `triage-labels.md`, `domain.md`. Where the project stands (phase, in progress, waiting for the owner, risks): `status.md`. Domain docs: `GLOSSARY.md` and `docs/adr/`, created lazily by `domain-modeling`.
 
 ## Where things live
 
@@ -39,6 +39,8 @@ The skills' tracker, label and domain conventions are in [docs/agents/](docs/age
 | `.claude/policy/` | read on demand: the full `git-workflow.md` (tickets, milestones, PRs, merges, releases) |
 | `.claude/skills/` | listed and conditional skills (the workflow lives here) |
 | `.claude/library/` | unlisted skills and agents by source, with their licenses (`LICENSES.md`) |
+| `.claude/memory/` | the project's memory notes in git, each signed with a GitHub login; read on demand, added through PRs ([README](.claude/memory/README.md)) |
+| `.claude/orchestrator-archive/` | the last archived orchestrator ledger, briefs and parts; the live `.claude/orchestrator/` stays gitignored |
 | `.claude/agents/` | `context-scout` (fact pack for a task), `ui-verifier` (headless Playwright pass) |
 | `.claude/scripts/` | `worktree.mjs`, `pr-title.mjs`, `orchestrator.mjs`, `guards.mjs` (PreToolUse), `secret-scan*.mjs` (run by `.githooks/commit-msg`), `export-blueprint.sh`. Tests: `node --test .claude/scripts/` |
 | `.claude/bootstrap/` | the blueprint: `README.md` (how to reuse it), `project.md` (the blank project template) |
@@ -47,7 +49,7 @@ The skills' tracker, label and domain conventions are in [docs/agents/](docs/age
 
 ## Keeping it current
 
-- **A lesson learned the hard way** gets one line and its why, in the rule file that owns the topic, or better, a check (`reflect`).
+- **A lesson learned the hard way** gets one line and its why, in the rule file that owns the topic, or better, a check (`reflect`). With no owning file, it becomes a note in `.claude/memory/`, never only in a personal `~/.claude` memory.
 - **A decision** that is hard to reverse, surprising and a real trade-off gets an ADR in `docs/adr/`.
 - **A new skill:** listed only if it is used weekly; conditional if it belongs to one stack (`paths:`); otherwise it goes in `.claude/library/<source>/` with a row in the `library` index.
 - **This file** stays under ~70 lines. Project facts go in `docs/agents/project.md`.

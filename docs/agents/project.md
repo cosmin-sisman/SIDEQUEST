@@ -10,7 +10,8 @@ The owner's principles, each quoted with "Decided by `<login>`, <YYYY-MM-DD>" an
 
 | Principle | The owner's words | Where it lives |
 |---|---|---|
-| _TBD_ | _TBD_ | _TBD_ |
+| Memory and the ledger live in git; each person is known by their GitHub login | Decided by `cosmin-sisman`, 2026-12-12: „Ce mă interesează pe mine cel mai mult este să avem acel ledger și memory în Git, pe repo și în proiect. Practic, lucrează mai multe persoane și să se identifice după userul de GitHub.” | `.claude/memory/README.md`, `.claude/orchestrator-archive/README.md`, `docs/agents/status.md`, the SessionStart hook (`Person: GitHub <login>`) |
+| Imports and real accounts are the owner's | Decided by `cosmin-sisman`, 2026-12-03 (on an earlier project, carried over with the blueprint): „nu vreau sa te apuci tu sa faci importuri sau sa te conectezi la conturi sa afecta productia, lasa sistemul asta de import pe seama mea cand ajungem la el, tu doar scrie logica sa zic asa . chair nu vreau sa afectam productia” | `.claude/rules/security.md` → Production goes through the owner |
 
 ## Project
 
@@ -59,18 +60,20 @@ Who may decide and approve what. An approval belongs to the login that gave it. 
 
 | Login | Role | May approve |
 |---|---|---|
-| _TBD_ | owner | _TBD_ |
+| `cosmin-sisman` | owner | everything, including the merges into `main` |
 
 ## GitHub
 
 | What | Value |
 |---|---|
-| Repository | _TBD_ (`<owner>/<repo>`; `main` = production, `development` = default) |
+| Repository | `cosmin-sisman/SIDEQUEST` (private; `main` = production, `development` = default) |
 | Milestones, in order | _TBD_ (the plan's stages, e.g. `Faza 0 – Fundație`, `Faza 1 – …`) |
 | Project board | _TBD_ (`<owner>` / number, id, linked to the repo; or `none`) |
 | Board Status field | _TBD_ (field id; option ids for `Todo`, `In progress`, `In review`, `Done`) |
-| Issue Types | _TBD_ (the organization's `Task`, `Bug`, `Feature`; or `none` for a personal repo) |
-| Issue fields | _TBD_ (the organization's `Priority`, `Effort`, `Start date`, `Target date`, as board columns through `gh-meta.mjs setup`; or `none`) |
+| Issue Types | `none` (a personal repo) |
+| Issue fields | `none` (a personal repo) |
+| Status issue | none yet (the issue that `docs(agents)` status PRs ref: [status.md](status.md) and the ledger archive) |
+| Triage issue | none yet (the issue that gets the weekly triage report: `.claude/skills/orchestrate/triage.md`) |
 | PR type labels | `enhancement`, `bug`, `documentation` (GitHub's defaults) and `chore` (`gh-meta.mjs setup` creates the missing ones) |
 | Reviewers | _TBD_ (who is requested as a GitHub reviewer on a PR, or `none`: the owner's words and the date) |
 | CI | _TBD_ (the workflows that run on GitHub, or `none`) |

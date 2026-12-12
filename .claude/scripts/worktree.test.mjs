@@ -3,7 +3,7 @@
 // Run: node --test .claude/scripts/
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { partsGuard } from './worktree.mjs'
+import { partsGuard, setupScriptOf } from './worktree.mjs'
 
 test('an issue with open sub-issues is refused, naming them', () => {
   const guard = partsGuard({
@@ -31,4 +31,12 @@ test('an ordinary issue, or one whose sub-issues are all closed, passes quietly'
 
 test('words that only contain "part" are not parts', () => {
   assert.deepEqual(partsGuard({ number: 1, body: 'The particle department, apart from that.', subIssues: [] }), { refuse: false })
+})
+
+test('a new worktree runs the project\'s worktree:setup only when package.json has one', () => {
+  assert.equal(setupScriptOf(JSON.stringify({ scripts: { 'worktree:setup': 'pnpm install && pnpm local:key' } })), 'worktree:setup')
+  assert.equal(setupScriptOf(JSON.stringify({ scripts: { test: 'vitest' } })), null)
+  assert.equal(setupScriptOf(JSON.stringify({ scripts: { 'worktree:setup': '  ' } })), null)
+  assert.equal(setupScriptOf(JSON.stringify({})), null)
+  assert.equal(setupScriptOf('not json'), null)
 })

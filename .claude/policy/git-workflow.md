@@ -8,6 +8,7 @@ Several people and agents work here, so every decision and note says who made it
 
 - **The person:** the SessionStart hook shows the session's GitHub login (`gh api user`) and `git config user.name`, and warns when `gh` isn't authenticated or the login isn't in `docs/agents/project.md` → Maintainers.
 - **The format:** `Decided by \`<login>\`, <YYYY-MM-DD>`, with the person's words verbatim when they said it. Romanian text may say `Decis de`. Use it in specs, in ADRs (the `deciders` field), in issue and PR text that quotes a decision, in briefs, and in the agent's notes ("Recorded by").
+- **An orchestrator deciding while a person is away** signs `Decided by the orchestrator \`<session name>\`, delegated by \`<login>\`, <YYYY-MM-DD>`, never as the person, and only for technical, reversible choices. A summary copies each attribution from its source and never rewrites an older one under today's session name.
 - **No notifications by accident:** a login is written in backticks, never as a bare `@login`.
 - **Approvals belong to a login:** a standing permission or an approval is valid for the person who gave it. Another person's request needs their own approval. Maintainers and what each may approve: `docs/agents/project.md` → Maintainers.
 - **Questions for the owner** live in GitHub issues labelled `needs-owner`, with the options and a recommendation, not in a local file.
@@ -129,3 +130,4 @@ flowchart TD
   ```
 
 - A hotfix into `main` closes nothing by itself, so `/release hotfix` closes its issues.
+- **A question stays open until its answers are applied** (Decided by the owner, 2026-11-29). Whoever answers a `needs-owner` issue swaps the label for `ready-for-agent` and leaves it open. It closes through the PR that applies the answers (`Closes #N`), or, with nothing to build, by the orchestrator with a comment that starts `Răspunsurile au intrat în:` and links where they went. `gh-meta.mjs check <N>` warns otherwise. The full rule: [docs/agents/triage-labels.md](../../docs/agents/triage-labels.md).
