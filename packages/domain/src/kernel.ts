@@ -3,6 +3,7 @@
 // and no randomness here: everything comes in through Deps.
 import type { Actor, DomainEvent, ErrorCode, EventType, Festival, StoredEvent } from '@sidequest/contracts';
 import * as orgSlice from './org';
+import * as questsSlice from './quests';
 import { slices, type State } from './state';
 
 export interface EventLog {
@@ -131,10 +132,20 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
     return state;
   };
 
+  // Quests are the content's plus the organizer's (quests.ts). Every reader reads them as
+  // ctx.content.quests, so this is the one place they are merged; kept until the slice changes.
+  let merged: { quests: questsSlice.QuestsState; content: Festival } | null = null;
+  const contentOf = (current: StateOf<D>): Festival => {
+    const quests = (current as { quests?: questsSlice.QuestsState }).quests;
+    if (!quests) return deps.content; // a kernel built without the quests slice (kernel tests)
+    if (merged?.quests !== quests) merged = { quests, content: { ...deps.content, quests: questsSlice.list({ quests }, deps.content) } };
+    return merged.content;
+  };
+
   const ctxOf = (current: StateOf<D>): Ctx => {
     const nowMs = deps.now();
     return {
-      content: deps.content,
+      content: contentOf(current),
       secret: deps.secret,
       newId: deps.newId,
       nowMs,
