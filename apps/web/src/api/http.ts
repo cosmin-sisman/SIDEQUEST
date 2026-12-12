@@ -21,13 +21,16 @@ export const httpTransport: Transport = async ({ method, path, body, token }) =>
 
   const text = await response.text()
   let json: unknown = null
+  let parsed = true
   if (text) {
     try {
       json = JSON.parse(text)
     } catch {
-      throw new ApiError('bad_response', 'The server sent a response that is not JSON', response.status)
+      parsed = false
     }
   }
+  // An error page from a proxy (an HTML 502) still reads as its status.
   if (!response.ok) throw toApiError(response.status, json)
+  if (!parsed) throw new ApiError('bad_response', 'The server sent a response that is not JSON', response.status)
   return json
 }
