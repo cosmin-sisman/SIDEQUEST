@@ -1,0 +1,23 @@
+import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import { DomainHost } from './domain-host';
+import { toErrorResponse } from './errors';
+import { registerRoutes } from './routes';
+import { registerStream } from './stream';
+
+/** Everything HTTP beyond Nest's controllers: CORS, the domain routes, the stream, the error body. */
+export function configureHttp(nest: NestFastifyApplication): void {
+  const host = nest.get(DomainHost);
+  const fastify = nest.getHttpAdapter().getInstance();
+  nest.enableCors({
+    origin: host.env.WEB_ORIGINS,
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Last-Event-ID'],
+  });
+  // Errors before a handler runs (a malformed JSON body) get the same body as the rest.
+  fastify.setErrorHandler((error, _request, reply) => {
+    const { status, body } = toErrorResponse(error);
+    return reply.code(status).send(body);
+  });
+  registerRoutes(fastify, host);
+  registerStream(fastify, host);
+}
