@@ -134,7 +134,8 @@ const DEFAULT_TEMPLATES: [Template, Template, Template] = [
 export function templateDrafts(context: Omit<CampaignContext, 'templates'>, content: Festival, objective: string): CampaignDraft[] {
   const { brand, stations, zones, rewards } = context;
   const station = stations[0] ?? null;
-  const zoneId = station?.zoneId ?? zones[0]!.id;
+  const zoneId = station?.zoneId ?? zones[0]?.id;
+  if (!zoneId) throw new DomainError('bad_request', 'The festival has no zone to place a quest in');
   const reward = rewards.find((r) => r.stockLeft > 0 && content.rewards.find((x) => x.id === r.id)?.brandId === brand.id) ?? null;
   const asked = placesFromObjective(objective);
   const places = asked === null ? null : reward ? Math.min(asked, reward.stockLeft) : asked;
@@ -287,7 +288,9 @@ export const commands = {
   approve: (state, ctx, actor, input: { proposalId: string }) => {
     requireOrganizer(actor);
     const proposal = pendingProposal(state, input.proposalId);
-    if (proposal.problems.length > 0) throw new DomainError('bad_request', `This proposal breaks a rule: ${proposal.problems[0]}`);
+    // The rules again, on today's stock: claims redeemed since the proposal count.
+    const problems = problemsOf(proposal.draft, contextOf(state, ctx, proposal.brandId, proposal.objective));
+    if (problems.length > 0) throw new DomainError('bad_request', `This proposal breaks a rule: ${problems[0]}`);
     const created = quests.commands.createQuest(state, ctx, actor, { ...proposal.draft, brandId: proposal.brandId });
     const decided = newEvent('campaign_proposal_decided', actor, { proposalId: proposal.id, decision: 'approved', questId: created.result.quest.id });
     return { events: [...created.events, decided], result: created.result satisfies EditorQuest };
