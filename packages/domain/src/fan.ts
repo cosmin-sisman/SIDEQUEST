@@ -1,6 +1,7 @@
 // The fan slice: tastes, zone, schedule, the Now and Quests views. Owner: the fan slice.
 import type {
   Actor,
+  ErrorCode,
   Festival,
   NowItem,
   NowResponse,
@@ -299,6 +300,16 @@ function now(state: State, ctx: Ctx, fanId: string, profile: FanProfile): NowRes
   };
 }
 
+/** The error a refused "Done" answers with, per reason the quest is unavailable. */
+const REFUSAL: Record<UnavailableReason, ErrorCode> = {
+  outside_window: 'outside_window',
+  out_of_stock: 'out_of_stock',
+  too_young: 'too_young',
+  zone_full: 'quest_paused',
+  organizer: 'quest_paused',
+  no_places: 'no_places',
+};
+
 // ─── Queries and commands ────────────────────────────────────────────────────
 
 export const queries = {
@@ -390,7 +401,7 @@ export const commands = {
     if (quest.verification !== 'self') throw new DomainError('forbidden', 'This quest is confirmed at its station');
     if (checkin.completed(state, fanId).has(quest.id)) throw new DomainError('already_done', 'You already did this quest');
     const blocked = unavailableReason(state, ctx, fanId, profile, quest);
-    if (blocked === 'outside_window') throw new DomainError('outside_window', 'This quest is not open now');
+    if (blocked) throw new DomainError(REFUSAL[blocked], `This quest cannot be done now: ${blocked}`);
     return finishQuest(state, ctx, fanId, quest);
   },
 } satisfies Record<string, Command<any, any>>;
