@@ -10,11 +10,17 @@ export interface FanSession {
 
 export type StaffRole = 'station' | 'organizer' | 'brand' | 'artist'
 
-const FAN_KEY = 'sq-fan'
+/**
+ * The demo stage shows several phones in one tab (`/demo`), and frames of a tab share its
+ * sessionStorage: a frame named `sq-fan-<slot>` keeps its own fan.
+ */
+export const FRAME_PREFIX = 'sq-fan-'
+const slotOf = (frame: string) => (frame.startsWith(FRAME_PREFIX) ? `:${frame.slice(FRAME_PREFIX.length)}` : '')
+const fanKey = (slot = slotOf(window.name)) => `sq-fan${slot}`
 const staffKey = (role: StaffRole) => `sq-staff:${role}`
 
 export function getFan(): FanSession | null {
-  const raw = sessionStorage.getItem(FAN_KEY)
+  const raw = sessionStorage.getItem(fanKey())
   if (!raw) return null
   try {
     const fan = JSON.parse(raw) as Partial<FanSession>
@@ -24,12 +30,13 @@ export function getFan(): FanSession | null {
   }
 }
 
-export function setFan(fan: FanSession): void {
-  sessionStorage.setItem(FAN_KEY, JSON.stringify(fan))
+/** `frame`: the demo stage signs a fan in for one of its phones. */
+export function setFan(fan: FanSession, frame?: string): void {
+  sessionStorage.setItem(fanKey(frame === undefined ? undefined : slotOf(frame)), JSON.stringify(fan))
 }
 
 export function clearFan(): void {
-  sessionStorage.removeItem(FAN_KEY)
+  sessionStorage.removeItem(fanKey())
 }
 
 export function getStaffKey(role: StaffRole): string | null {

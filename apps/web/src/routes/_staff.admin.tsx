@@ -13,6 +13,7 @@ const GROUPS = [
   {
     role: 'organizer',
     screens: [
+      { id: 'control', link: linkOptions({ to: '/control' }) },
       { id: 'console', link: linkOptions({ to: '/console' }) },
       { id: 'campaigns', link: linkOptions({ to: '/campaigns' }) },
       { id: 'overview', link: linkOptions({ to: '/overview' }) },
@@ -36,7 +37,7 @@ const GROUPS = [
     role: 'artist',
     screens: [{ id: 'artist', link: linkOptions({ to: '/artist/$artistId', params: { artistId: 'ostra' } }) }],
   },
-  { role: 'bigScreen', screens: [{ id: 'screen', link: linkOptions({ to: '/screen' }) }] },
+  { role: 'bigScreen', screens: [{ id: 'screen', link: linkOptions({ to: '/screen' }) }, { id: 'demo', link: linkOptions({ to: '/demo' }) }] },
 ] satisfies { role: Role; screens: { id: ScreenId; link: object }[] }[]
 
 function keyLine(key: string | null) {

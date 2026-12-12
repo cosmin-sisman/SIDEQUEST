@@ -56,6 +56,7 @@ export const fan = {
     title: 'Quests',
     before: 'Before the festival',
     during: 'At the festival',
+    after: 'After',
     chainReward: (reward: string) => `At the end: ${reward}`,
     done: 'Done',
     markDone: 'I did it',
@@ -79,6 +80,9 @@ export const fan = {
     unlocked: (reward: string) => `Reward unlocked: ${reward}`,
     where: { app: 'In the app', city: 'In the city' },
     back: 'All quests',
+    /** Where an in-app step of the road is done. */
+    open: { '/blind': 'Start listening', '/people': 'Open People', '/now': 'Open' } as Record<string, string>,
+    moment: 'It starts when the festival calls. Keep the app close.',
   },
 
   schedule: {

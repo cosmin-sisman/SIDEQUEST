@@ -164,7 +164,10 @@
 .fan-now__invite { order: 3; }
 .fan-now__next { order: 4; }
 .fan-now__top { order: 5; }
-.fan-now__paused { order: 6; }
+.fan-now__people { order: 6; }
+.fan-now__road:empty,
+.fan-now__people:empty { display: none; }
+.fan-now__paused { order: 7; }
 /* B15: a moved concert, first under the header. */
 .fan-now__notices {
   order: 0;

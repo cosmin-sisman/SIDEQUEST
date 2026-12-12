@@ -120,7 +120,7 @@ describe('fan slice', () => {
     await app.fan.completeQuest(mara, { questId: 'q-ostra-listen' });
 
     const pre = await app.fan.quests(mara, { phase: 'pre' });
-    expect(pre.map((q) => q.id)).toEqual(['q-five-sets', 'q-volta-store', 'q-ostra-listen', 'q-ugc-fit']);
+    expect(pre.map((q) => q.id)).toEqual(['q-five-sets', 'q-volta-store', 'q-ostra-listen', 'q-ugc-fit', 'q-blind', 'q-crew', 'q-day-tue', 'q-day-wed', 'q-day-thu', 'q-day-fri']);
     expect(pre.find((q) => q.id === 'q-ostra-listen')?.status).toBe('completed');
 
     const chains = await app.fan.chains(mara, undefined);

@@ -20,6 +20,7 @@ import * as checkin from './checkin';
 import * as fan from './fan';
 import * as fraud from './fraud';
 import { DomainError, newEvent, payloadOf, type Command, type Ctx, type NewEvent, type Query, type ReduceCtx } from './kernel';
+import * as journey from './journey';
 import * as org from './org';
 import type { State } from './state';
 
@@ -173,15 +174,18 @@ function liveHolds(state: State, nowMs: number): (Hold & { fanId: string })[] {
  */
 function questCount(state: State, ctx: Ctx, questId: string, exceptFanId?: string) {
   const held = liveHolds(state, ctx.festivalNowMs).filter((h) => h.questId === questId && h.fanId !== exceptFanId).length;
-  const arrived = state.campaign.arrivals.filter((a) => a.questId === questId).length;
+  // The demo crowd never takes a real fan's place.
+  const simulated = journey.simulatedIds(state);
+  const arrived = state.campaign.arrivals.filter((a) => a.questId === questId && !simulated.has(a.fanId)).length;
   return { held, arrived };
 }
 
 /** Zone limit: holds on the zone's quests plus check-ins in the zone in the last 30 festival minutes (§7.5). */
 function zoneCount(state: State, ctx: Ctx, zoneId: string, exceptFanId?: string) {
   const held = liveHolds(state, ctx.festivalNowMs).filter((h) => h.fanId !== exceptFanId && zoneOfQuest(questById(ctx, h.questId)) === zoneId).length;
+  const simulated = journey.simulatedIds(state);
   const since = ctx.festivalNowMs - CAMPAIGN_RULES.zoneWindowMin * MIN;
-  const arrived = state.campaign.arrivals.filter((a) => a.zoneId === zoneId && a.festMs > since && a.festMs <= ctx.festivalNowMs).length;
+  const arrived = state.campaign.arrivals.filter((a) => !simulated.has(a.fanId) && a.zoneId === zoneId && a.festMs > since && a.festMs <= ctx.festivalNowMs).length;
   return { held, arrived };
 }
 
@@ -312,6 +316,7 @@ function nextWave(state: State, ctx: Ctx, quest: Quest): NewEvent | null {
   const today = localDay(ctx, now);
   const invitesToday = (fanId: string) => c.waves.filter((w) => w.fanIds.includes(fanId) && localDay(ctx, w.sentMs) === today).length;
   const density = org.densityByZone(state, ctx);
+  const simulated = journey.simulatedIds(state);
   const eligible = fan
     .ids(state)
     .filter(
@@ -323,7 +328,7 @@ function nextWave(state: State, ctx: Ctx, quest: Quest): NewEvent | null {
     )
     // Fans in crowded zones first: moving them helps most.
     .map((fanId, order) => ({ fanId, order, rho: density[fan.profile(state, fanId)?.zoneId ?? ''] ?? 0 }))
-    .sort((a, b) => b.rho - a.rho || a.order - b.order)
+    .sort((a, b) => Number(simulated.has(a.fanId)) - Number(simulated.has(b.fanId)) || b.rho - a.rho || a.order - b.order)
     .map((f) => f.fanId);
   if (places === null && waves.length > 0) return null; // without a limit: one wave to everyone
   const fanIds = eligible.slice(0, want === Infinity ? eligible.length : want);

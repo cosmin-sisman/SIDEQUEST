@@ -6,7 +6,7 @@ import { errorText, fan as copy } from '@/copy/fan'
 import { fanNotices as noticeCopy } from '@/copy/fan-notices'
 import { map as mapCopy } from '@/copy/map'
 import { slack as slackCopy } from '@/copy/slack'
-import { Avatar, Button, Chip, NextSetCard, Points, QuestCard } from '@/ds'
+import { Button, Chip, NextSetCard, Points, QuestCard } from '@/ds'
 import {
   clock,
   lookups,
@@ -17,19 +17,31 @@ import {
   useCancelQuest,
   useDismissNotice,
   useFestival,
-  useMe,
   useNow,
   useQuests,
   useSetZone,
   useStartQuest,
 } from '@/fan/data'
+import { AfterHome } from '@/journey/AfterHome'
+import { BeforeHome } from '@/journey/BeforeHome'
+import { useJourney } from '@/journey/data'
+import { FanHeader } from '@/journey/FanHeader'
+import { BlindCallback, MateTeaser } from '@/journey/LiveCards'
 import { CopilotAsk, CopilotUnderstood } from '@/fan/Copilot'
 import '@/fan/fan.css'
 
 export const Route = createFileRoute('/_fan/now')({ component: NowScreen })
 
+/** The fan's home follows the festival: the road to it, the night itself, and what comes after. */
 function NowScreen() {
-  const me = useMe()
+  const road = useJourney()
+  if (road.data?.phase === 'before') return <BeforeHome road={road.data} />
+  if (road.data?.phase === 'after') return <AfterHome road={road.data} />
+  // A failed read must not hide the live screen.
+  return road.data || road.error ? <LiveNow /> : null
+}
+
+function LiveNow() {
   const [intent, setIntent] = useState<CopilotIntent | null>(null)
   const now = useNow(intent)
   const festival = useFestival()
@@ -37,13 +49,7 @@ function NowScreen() {
 
   return (
     <div className="fan-stack fan-now">
-      <header className="fan-between fan-now__header">
-        <div className="fan-row">
-          <Avatar initials={(me.data?.nickname ?? '?').slice(0, 2)} color="violet" label={me.data?.nickname} />
-          <h1 className="Title-M">{me.data ? copy.now.hello(me.data.nickname) : ' '}</h1>
-        </div>
-        {me.data && <Points value={me.data.points} />}
-      </header>
+      <FanHeader />
 
       {now.data && <MovedNotices now={now.data} timeZone={look.timeZone} />}
 
@@ -51,6 +57,9 @@ function NowScreen() {
           blocks keep the phone order through their order classes (fan.css). */}
       <div className="fan-now__side">
         <ZonePicker zoneId={now.data?.zoneId ?? null} />
+        <div className="fan-now__people">
+          <MateTeaser />
+        </div>
         {now.data?.zoneId && (
           <section className="fan-section fan-now__next">
             {/* The card carries its own eyebrow; the empty state needs one here. */}
@@ -79,6 +88,9 @@ function NowScreen() {
       </div>
 
       <div className="fan-now__main">
+        <div className="fan-now__road">
+          <BlindCallback />
+        </div>
         {now.data && <ActiveHold now={now.data} />}
         {now.data && <Invite now={now.data} />}
         {now.data?.zoneId && (

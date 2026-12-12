@@ -158,10 +158,21 @@ p {
   border-bottom: 1px solid var(--color-paper-line);
 }
 
+/* The "simulated" note, then the link, at the right edge. */
+.app-paper__header > :nth-child(2) {
+  margin-left: auto;
+}
+.app-paper__header {
+  gap: var(--space-16);
+}
+.app-paper__link {
+  color: var(--color-paper-ink);
+}
+
 .app-paper__main {
   flex: 1;
   width: 100%;
-  max-width: 1280px;
+  max-width: 1440px;
   margin: 0 auto;
   padding: var(--space-32);
 }

@@ -5,6 +5,30 @@ import type { Quest } from '@sidequest/contracts';
 const SAT_16 = '2027-07-10T16:00:00+03:00';
 const MON_02 = '2027-07-12T02:00:00+03:00';
 
+const AFTER = { start: '2027-07-12T00:00:00+03:00', end: '2027-08-31T00:00:00+03:00' };
+
+/** A quest done in the app, without a place or a station. */
+const step = (quest: Pick<Quest, 'id' | 'phase' | 'type' | 'title' | 'description' | 'points'> & Partial<Quest>): Quest => ({
+  brandId: null,
+  artistId: null,
+  location: { kind: 'app' },
+  stationId: null,
+  durationMin: 0,
+  tags: [],
+  window: null,
+  stock: null,
+  minAge: 0,
+  verification: 'app',
+  verificationTarget: null,
+  chainId: null,
+  rewardId: null,
+  ...quest,
+});
+
+/** The quest of the day before the festival: a minute or two, open that day only. */
+const daily = (id: string, day: string, title: string, description: string): Quest =>
+  step({ id, phase: 'pre', type: 'digital', title, description, points: 10, durationMin: 2, verification: 'self', window: { start: `${day}T00:00:00+03:00`, end: `${day}T23:59:59+03:00` } });
+
 export const quests: Quest[] = [
   // Before the festival: chain "Road to Aurora"
   {
@@ -244,4 +268,16 @@ export const quests: Quest[] = [
     rewardId: null,
     ugc: { kind: 'photo', minSec: null, maxSec: null },
   },
+  // The journey's steps. `app` completes by itself when the fan does the step (domain: journey.ts).
+  step({ id: 'q-blind', phase: 'pre', type: 'music_discover', title: 'Three songs, no names', description: 'Listen first, see the name after. You choose with your ears only.', points: 40, durationMin: 2 }),
+  step({ id: 'q-crew', phase: 'pre', type: 'crew', title: 'Bring your people', description: 'Start a crew and share its code. It counts when the second person joins.', points: 50 }),
+  daily('q-day-tue', '2027-07-06', 'Send a song to someone you miss', 'Not a link dump: one song, one line about why you thought of them.'),
+  daily('q-day-wed', '2027-07-07', 'Ask someone for their first concert', 'A colleague, a parent, the person in the lift. First concert, what they remember.'),
+  daily('q-day-thu', '2027-07-08', 'Walk home with a genre you never play', 'One album, one street you do not usually take.'),
+  daily('q-day-fri', '2027-07-09', 'Pack one thing for somebody else', 'Earplugs, a poncho, a snack. You will meet who needs it.'),
+  step({ id: 'q-mate', phase: 'festival', type: 'crew', title: 'Meet someone new', description: 'We match you with a fan who likes what you like. Find each other, trade codes, start talking.', points: 100, durationMin: 10 }),
+  step({ id: 'q-moment', phase: 'festival', type: 'crew', title: 'Light up the night', description: 'When the festival calls, every phone lights up at the same second. Be one of them.', points: 30 }),
+  step({ id: 'q-after-mood', phase: 'after', type: 'digital', title: 'Say how it felt', description: 'Up to three words. Together they become the festival in its own words.', points: 20, chainId: 'after', window: AFTER }),
+  step({ id: 'q-after-listen', phase: 'after', type: 'music_discover', title: 'Listen again', description: 'Play the artist you found this weekend, now that you know the name.', points: 20, chainId: 'after', window: AFTER, verification: 'self' }),
+  step({ id: 'q-after-next', phase: 'after', type: 'digital', title: 'Choose your next chapter', description: 'Your people, your points and your taste come with you.', points: 30, chainId: 'after', window: AFTER }),
 ];

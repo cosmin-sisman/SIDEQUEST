@@ -2,6 +2,7 @@ import type { Festival } from '@sidequest/contracts';
 import { artists } from './artists';
 import { brands } from './brands';
 import { chains } from './chains';
+import { chapters } from './chapters';
 import { concerts } from './concerts';
 import { quests } from './quests';
 import { rewards } from './rewards';
@@ -30,6 +31,7 @@ export const aurora: Festival = {
   chains,
   walkMinutes,
   alleys,
+  chapters,
 };
 
-export { artists, brands, chains, concerts, quests, rewards, stages, stations, walkMinutes, alleys, zones };
+export { artists, brands, chains, chapters, concerts, quests, rewards, stages, stations, walkMinutes, alleys, zones };

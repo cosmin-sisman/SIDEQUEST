@@ -17,7 +17,11 @@ import {
   SetClockResponse,
   UgcStatus,
   UgcSubmission,
+  CrowdResponse,
+  MomentView,
+  OrgJourney,
   type FraudDecideRequest,
+  type MomentRequest,
   type UgcModerateRequest,
   type PatchZoneRequest,
   type SetClockRequest,
@@ -37,6 +41,7 @@ export const keys = {
   fraud: ['admin', 'fraud'],
   fanRecap: ['org', 'fan-recap'],
   ugc: ['org', 'ugc'],
+  journey: ['org', 'journey'],
 } as const
 
 /** Simulated density moves with the festival clock, not only with events: poll it. */
@@ -64,6 +69,10 @@ export const useOverview = () =>
     refetchInterval: LIVE_MS,
   })
 
+/** The fans' road in totals (before, live, after), with the live feed. */
+export const useOrgJourney = () =>
+  useQuery({ queryKey: keys.journey, queryFn: () => api.get('/api/org/journey', OrgJourney, { as }), refetchInterval: LIVE_MS })
+
 export const useFraudFlags = () =>
   useQuery({ queryKey: keys.fraud, queryFn: () => api.get('/api/admin/fraud', FraudFlagsResponse, { as }), refetchInterval: LIVE_MS })
 
@@ -77,7 +86,13 @@ function useWrite<I, R>(write: (input: I) => Promise<R>, refresh: readonly (read
 }
 
 export const useSetClock = () =>
-  useWrite((body: SetClockRequest) => api.post('/api/org/clock', body, SetClockResponse, { as }), [keys.clock, keys.density])
+  useWrite((body: SetClockRequest) => api.post('/api/org/clock', body, SetClockResponse, { as }), [keys.clock, keys.density, keys.journey])
+
+/** Every phone lights up together, a few seconds from now. */
+export const useLaunchMoment = () => useWrite((body: MomentRequest) => api.post('/api/org/moment', body, MomentView, { as }), [keys.journey])
+
+/** Demo only: simulated fans, marked as such everywhere. */
+export const useSimulateCrowd = () => useWrite((_: void) => api.post('/api/org/crowd', undefined, CrowdResponse, { as }), [keys.journey])
 
 export const useMoveSet = () =>
   useWrite(

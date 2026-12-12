@@ -5,6 +5,7 @@ import * as campaign from './campaign';
 import * as checkin from './checkin';
 import * as fan from './fan';
 import * as fraud from './fraud';
+import * as journey from './journey';
 import * as org from './org';
 import * as quests from './quests';
 import * as recap from './recap';
@@ -14,7 +15,7 @@ import * as ugc from './ugc';
 import * as fanRecap from './ugc-recap';
 
 /** Every slice; a slice reads another only through that slice's selectors. */
-export const slices = { org, session, fan, checkin, campaign, brand, sim, fraud, recap, artist, quests, assistant, ugc, fanRecap };
+export const slices = { org, session, fan, checkin, campaign, brand, sim, fraud, recap, artist, quests, assistant, ugc, fanRecap, journey };
 
 export type State = {
   org: org.OrgState;
@@ -31,4 +32,5 @@ export type State = {
   assistant: assistant.AssistantState;
   ugc: ugc.UgcState;
   fanRecap: fanRecap.FanRecapState;
+  journey: journey.JourneyState;
 };

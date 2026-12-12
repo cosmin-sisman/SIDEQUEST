@@ -6,4 +6,5 @@ export const rewards: Reward[] = [
   { id: 'r-tshirt', name: 'Aurora 2027 T-shirt', description: 'The festival T-shirt, at the merch tent.', kind: 'claim', stock: 150, brandId: null },
   { id: 'r-smoothie', name: 'Free smoothie', description: 'One smoothie at the Pulse stand.', kind: 'claim', stock: 400, brandId: 'pulse' },
   { id: 'r-taco', name: 'Free taco', description: 'One taco at Taco Lab.', kind: 'claim', stock: 120, brandId: 'taco-lab' },
+  { id: 'r-next', name: 'First-day price, next chapter', description: 'The first-day ticket price, held for you at the next festival you pick.', kind: 'claim', stock: 500, brandId: null },
 ];

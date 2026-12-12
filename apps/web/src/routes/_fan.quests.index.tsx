@@ -4,11 +4,13 @@ import { useState } from 'react'
 import { fan as copy } from '@/copy/fan'
 import { ChainProgress, Chip, QuestCard } from '@/ds'
 import { lookups, tileColor, useChains, useFestival, useQuests } from '@/fan/data'
+import { useJourney } from '@/journey/data'
 import { CodeEntry, QuestActions } from '@/fan/QuestActions'
 import '@/fan/fan.css'
 
 export const Route = createFileRoute('/_fan/quests/')({ component: QuestsScreen })
 
+const PHASE_NOW = { before: 'pre', live: 'festival', after: 'after' } as const
 const PAUSED = new Set(['zone_full', 'organizer', 'no_places'])
 
 function QuestsScreen() {
@@ -16,11 +18,14 @@ function QuestsScreen() {
   const chains = useChains()
   const festival = useFestival()
   const look = lookups(festival.data)
-  const [phase, setPhase] = useState<QuestPhase>('festival')
+  const road = useJourney().data
+  const [picked, setPhase] = useState<QuestPhase | null>(null)
+  const phase = picked ?? (road ? PHASE_NOW[road.phase] : 'festival')
 
-  const list = (quests.data ?? []).filter((q) => q.phase === phase)
+  // Of the quests of the day, only today's: the others are not open, or gone.
+  const list = (quests.data ?? []).filter((q) => q.phase === phase && (!q.id.startsWith('q-day-') || q.id === road?.dailyQuestId || q.status === 'completed'))
   const paused = list.filter((q) => q.status !== 'completed' && q.unavailableReason && PAUSED.has(q.unavailableReason))
-  const open = list.filter((q) => !paused.includes(q))
+  const open = list.filter((q) => !paused.includes(q)).sort((a, b) => Number(a.status === 'completed') - Number(b.status === 'completed'))
 
   const meta = (q: QuestView) =>
     copy.now.meta([
@@ -32,9 +37,9 @@ function QuestsScreen() {
     <div className="fan-stack">
       <h1 className="Title-M">{copy.quests.title}</h1>
       <div className="fan-row" role="tablist">
-        {(['pre', 'festival'] as const).map((p) => (
+        {(['pre', 'festival', 'after'] as const).map((p) => (
           <Chip key={p} kind={phase === p ? 'selected' : 'default'} onClick={() => setPhase(p)}>
-            {p === 'pre' ? copy.quests.before : copy.quests.during}
+            {{ pre: copy.quests.before, festival: copy.quests.during, after: copy.quests.after }[p]}
           </Chip>
         ))}
       </div>
@@ -51,7 +56,7 @@ function QuestsScreen() {
           />
         ))}
 
-      <CodeEntry />
+      {phase !== 'after' && <CodeEntry />}
 
       <div className="fan-grid">
         {open.map((q) => (

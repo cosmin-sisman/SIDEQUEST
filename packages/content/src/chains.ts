@@ -4,4 +4,5 @@ import type { Chain } from '@sidequest/contracts';
 export const chains: Chain[] = [
   { id: 'drum', name: 'Road to Aurora', phase: 'pre', rewardId: 'r-fast-lane' },
   { id: 'sambata', name: 'Saturday at Aurora', phase: 'festival', rewardId: 'r-tshirt' },
+  { id: 'after', name: 'The road goes on', phase: 'after', rewardId: 'r-next' },
 ];

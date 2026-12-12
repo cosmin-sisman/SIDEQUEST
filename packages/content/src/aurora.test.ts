@@ -72,9 +72,10 @@ describe('aurora content', () => {
     expect(aurora.brands).toHaveLength(4);
     expect(aurora.concerts).toHaveLength(16);
     expect(aurora.concerts.filter((c) => c.start.startsWith('2027-07-10'))).toHaveLength(10);
-    expect(aurora.quests).toHaveLength(11);
-    expect(aurora.rewards).toHaveLength(4);
-    expect(aurora.chains).toHaveLength(2);
+    // 11 at the stands and stages, 11 in the app (the journey: before, live, after).
+    expect(aurora.quests).toHaveLength(22);
+    expect(aurora.rewards).toHaveLength(5);
+    expect(aurora.chains).toHaveLength(3);
   });
 
   it('links only to ids that exist, with unique ids per kind', () => {

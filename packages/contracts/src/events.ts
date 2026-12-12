@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { Genre, Id, IsoDateTime, Quest, TimeWindow, UgcKind } from './content';
+import { JourneyPhase, MoodWord } from './journey';
 import { CampaignProposal, FraudDecision, FraudFlag, ZoneSource } from './api';
 
 // ─── The stored event (fixed shape) ────────────────────────────────────────
@@ -178,6 +179,34 @@ export const UgcModerated = event('ugc_moderated', {
 /** POST /api/me/ugc/{submissionId}/withdraw: the fan takes back their consent; the moment leaves every recap. */
 export const UgcWithdrawn = event('ugc_withdrawn', { submissionId: Id, fanId: Id });
 
+// ─── The journey: before, live and after ────────────────────────────────────
+
+/** A blind listen: the fan liked (or not) an artist before seeing the name. */
+export const BlindRated = event('blind_rated', { fanId: Id, artistId: Id, liked: z.boolean() });
+export const CrewCreated = event('crew_created', { crewId: Id, code: z.string().length(4), name: z.string().min(1), fanId: Id });
+export const CrewJoined = event('crew_joined', { crewId: Id, fanId: Id });
+/** The fan agreed to meet somebody new. */
+export const MateWanted = event('mate_wanted', { fanId: Id });
+/** Two fans paired. A simulated mate (one person demoing) has no fan id, only a nickname. */
+export const MatesPaired = event('mates_paired', {
+  pairId: Id,
+  a: z.object({ fanId: Id, code: z.string().length(3) }),
+  b: z.object({ fanId: Id.nullable(), nickname: z.string(), code: z.string().length(3) }),
+  shared: z.array(Genre),
+  zoneId: Id,
+  icebreaker: z.string(),
+});
+/** One of the two typed the other's code: they stood next to each other. */
+export const MatesMet = event('mates_met', { pairId: Id });
+/** The fan wants to keep this person on the road; it counts when both say so. */
+export const MateKept = event('mate_kept', { pairId: Id, fanId: Id });
+export const MomentLaunched = event('moment_launched', { momentId: Id, title: z.string().min(1), startsAt: IsoDateTime, endsAt: IsoDateTime });
+export const MomentJoined = event('moment_joined', { momentId: Id, fanIds: z.array(Id).min(1) });
+export const MoodShared = event('mood_shared', { fanId: Id, words: z.array(MoodWord).min(1).max(3) });
+export const ChapterPicked = event('chapter_picked', { fanId: Id, chapterId: Id });
+/** Demo crowd: these fans are simulated, and they just lived this part of the road. Every screen that counts them says so. */
+export const CrowdSimulated = event('crowd_simulated', { fanIds: z.array(Id).min(1), part: JourneyPhase });
+
 export const DomainEvent = z.discriminatedUnion('type', [
   FanJoined,
   FanTastesSet,
@@ -209,6 +238,18 @@ export const DomainEvent = z.discriminatedUnion('type', [
   UgcSubmitted,
   UgcModerated,
   UgcWithdrawn,
+  BlindRated,
+  CrewCreated,
+  CrewJoined,
+  MateWanted,
+  MatesPaired,
+  MatesMet,
+  MateKept,
+  MomentLaunched,
+  MomentJoined,
+  MoodShared,
+  ChapterPicked,
+  CrowdSimulated,
 ]);
 export type DomainEvent = z.infer<typeof DomainEvent>;
 export type FanJoined = z.infer<typeof FanJoined>;

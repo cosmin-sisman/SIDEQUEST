@@ -89,7 +89,7 @@ export const Concert = z.object({
 });
 export type Concert = z.infer<typeof Concert>;
 
-export const QuestPhase = z.enum(['pre', 'festival']);
+export const QuestPhase = z.enum(['pre', 'festival', 'after']);
 export type QuestPhase = z.infer<typeof QuestPhase>;
 
 export const QuestType = z.enum([
@@ -126,6 +126,8 @@ export const VerificationMethod = z.enum([
   'photo_ai',
   'crew_qr',
   'ugc_review',
+  /** Completes by itself when the fan does the step in the app (the journey slice). */
+  'app',
 ]);
 export type VerificationMethod = z.infer<typeof VerificationMethod>;
 
@@ -208,6 +210,17 @@ export type WalkMinutes = z.infer<typeof WalkMinutes>;
 export const Alley = z.object({ from: Id, to: Id });
 export type Alley = z.infer<typeof Alley>;
 
+/** Another festival of the season (invented): where a fan's road can go next. */
+export const Chapter = z.object({
+  id: Id,
+  name: z.string().min(1),
+  when: z.string().min(1),
+  where: z.string().min(1),
+  tagline: z.string(),
+  genres: z.array(Genre),
+});
+export type Chapter = z.infer<typeof Chapter>;
+
 /** The whole festival as content (§15) and as `GET /api/festival` returns it (§13.2). */
 export const Festival = z.object({
   id: Id,
@@ -229,5 +242,7 @@ export const Festival = z.object({
   walkMinutes: WalkMinutes,
   /** The alleys the map draws (demo scenarios §1.3). Optional: without it the map shows the zones only. */
   alleys: z.array(Alley).optional(),
+  /** The next festivals of the season. Optional: without them the road ends here. */
+  chapters: z.array(Chapter).optional(),
 });
 export type Festival = z.infer<typeof Festival>;

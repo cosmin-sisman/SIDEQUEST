@@ -23,8 +23,11 @@ export function toMessages(event: StoredEvent, content: Festival): SseMessage[] 
   if (questPlaces) return [{ seq, type: 'places', data: { target: 'quest', id: questPlaces.questId, maxPeople: questPlaces.maxPeople, free: null } }];
   const zonePlaces = payloadOf(event, 'zone_places_set');
   if (zonePlaces) return [{ seq, type: 'places', data: { target: 'zone', id: zonePlaces.zoneId, maxPeople: zonePlaces.maxPeople, free: null } }];
+  if (JOURNEY_EVENTS.has(event.type)) return [{ seq, type: 'journey', data: {} }];
   return [];
 }
+
+const JOURNEY_EVENTS = new Set(['crew_created', 'crew_joined', 'mates_paired', 'mates_met', 'mate_kept', 'moment_launched', 'moment_joined', 'mood_shared', 'crowd_simulated']);
 
 /** One SSE frame. No `event:` line: the web listens with `onmessage` and reads `type` from the data. */
 export const frame = (message: SseMessage) => `id: ${message.seq}\ndata: ${JSON.stringify(message)}\n\n`;

@@ -1,4 +1,5 @@
 import type { CheckinResult, QuestView } from '@sidequest/contracts'
+import { Link } from '@tanstack/react-router'
 import { useState, type FormEvent } from 'react'
 import { ApiError } from '@/api/client'
 import { errorText, fan as copy } from '@/copy/fan'
@@ -23,7 +24,21 @@ export function Earned({ result }: { result: CheckinResult }) {
 /** The action a quest offers now: done, a held place, Start quest, "I did it", or a UGC moment to send. */
 export function QuestActions({ quest }: { quest: QuestView }) {
   if (quest.verification === 'ugc_review') return <UgcMission quest={quest} />
+  if (quest.verification === 'app' && quest.status !== 'completed') return <RoadStep questId={quest.id} />
   return <QuestButtons quest={quest} />
+}
+
+/** The road's steps complete by themselves, on the screen where they happen. */
+const STEP_SCREEN: Record<string, '/blind' | '/people' | '/now'> = { 'q-blind': '/blind', 'q-crew': '/people', 'q-mate': '/people', 'q-after-mood': '/now', 'q-after-next': '/now' }
+
+function RoadStep({ questId }: { questId: string }) {
+  const to = STEP_SCREEN[questId]
+  if (!to) return <p className="Body-S fan-muted">{copy.quests.moment}</p>
+  return (
+    <Link to={to} className="fan-link">
+      {copy.quests.open[to]}
+    </Link>
+  )
 }
 
 function QuestButtons({ quest }: { quest: QuestView }) {
