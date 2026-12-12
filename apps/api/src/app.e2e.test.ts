@@ -98,6 +98,27 @@ describe('the API host', () => {
     expect(other.json().error.code).toBe('forbidden');
   });
 
+  test('a moved concert shows on Now for a fan who follows the artist, until dismissed (B15)', async () => {
+    const joined = await nest.inject({ method: 'POST', url: '/api/users', payload: { nickname: 'Mara', artistIds: ['nova-kairo'] } });
+    const token = joined.json().token as string;
+    const move = await nest.inject({
+      method: 'PATCH',
+      url: '/api/org/sets/s-08',
+      headers: bearer(ORGANIZER_KEY),
+      payload: { start: '2027-07-10T22:30:00+03:00', end: '2027-07-11T00:00:00+03:00' },
+    });
+    expect(move.statusCode).toBe(200);
+
+    const now = await nest.inject({ method: 'GET', url: '/api/now', headers: bearer(token) });
+    expect(now.json().notices).toEqual([
+      { concertId: 's-08', artistName: 'Nova Kairo', stageName: 'Main Stage', from: '2027-07-10T22:00:00+03:00', to: '2027-07-10T22:30:00+03:00' },
+    ]);
+
+    const dismiss = await nest.inject({ method: 'POST', url: '/api/me/notices/s-08/dismiss', headers: bearer(token) });
+    expect(dismiss.statusCode).toBe(200);
+    expect((await nest.inject({ method: 'GET', url: '/api/now', headers: bearer(token) })).json().notices).toEqual([]);
+  });
+
   test('the copilot reads a sentence without a model key, and Now follows the intent in its query', async () => {
     const { token } = await join();
     const zone = await nest.inject({ method: 'PUT', url: '/api/me/zone', headers: bearer(token), payload: { zoneId: 'E', source: 'manual' } });

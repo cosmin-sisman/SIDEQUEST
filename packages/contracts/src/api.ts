@@ -172,6 +172,18 @@ export const QuestInvite = z.object({
 });
 export type QuestInvite = z.infer<typeof QuestInvite>;
 
+/** A concert the fan cares about (in the schedule, or a followed artist) that the festival moved (B15). */
+export const ConcertNotice = z.object({
+  concertId: Id,
+  artistName: z.string(),
+  stageName: z.string(),
+  /** The start in the programme. */
+  from: IsoDateTime,
+  /** The start now. */
+  to: IsoDateTime,
+});
+export type ConcertNotice = z.infer<typeof ConcertNotice>;
+
 // ─── Copilot (F16, §11.1, §13.8) ─────────────────────────────────────────────
 
 /** What a fan can ask the copilot for: a brand's category (food, drink, merch), an artist's quest, or a quiet zone. */
@@ -243,6 +255,8 @@ export const NowResponse = z.object({
   invite: QuestInvite.nullable(),
   /** false = fallback list sorted by points (§6.5). */
   personalized: z.boolean(),
+  /** Moved concerts the fan cares about and has not dismissed; absent from older servers. */
+  notices: z.array(ConcertNotice).optional(),
   /** The intent this plan follows, and its "Understood" line ("40 min · food · Nova Kairo 22:00"); absent without one. */
   copilot: z.object({ intent: CopilotIntent, understood: z.string() }).optional(),
 });

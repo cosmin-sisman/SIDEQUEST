@@ -22,6 +22,8 @@ export const fanRoutes = [
   get('/api/me/chains', 'fan', 'fan', 'chains'),
   put('/api/me/schedule', 'fan', 'fan', 'setSchedule', { body: PutScheduleRequest }),
   put('/api/me/zone', 'fan', 'fan', 'setZone', { body: PutZoneRequest }),
+  // Closes a moved-concert banner (B15).
+  post('/api/me/notices/:concertId/dismiss', 'fan', 'fan', 'dismissNotice'),
   post('/api/quests/:questId/start', 'fan', 'campaign', 'startQuest'),
   post('/api/quests/:questId/cancel', 'fan', 'campaign', 'cancelQuest'),
   post('/api/quests/:questId/complete', 'fan', 'fan', 'completeQuest'),

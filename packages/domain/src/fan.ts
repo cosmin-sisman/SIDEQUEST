@@ -1,6 +1,7 @@
 // The fan slice: tastes, zone, schedule, the Now and Quests views. Owner: the fan slice.
 import type {
   Actor,
+  ConcertNotice,
   CopilotIntent,
   ErrorCode,
   Festival,
@@ -34,9 +35,14 @@ export type FanState = {
   /** Fan ids in join order. */
   ids: string[];
   byId: Record<string, FanProfile>;
+  /** Per fan, the "moved" banners closed, as `concertId@<start epoch ms>` (a later move shows again). */
+  dismissed: Record<string, string[]>;
 };
 
-export const initial: FanState = { ids: [], byId: {} };
+export const initial: FanState = { ids: [], byId: {}, dismissed: {} };
+
+/** Keyed by the instant, so the same start written with another offset still matches. */
+const noticeKey = (concertId: string, start: string) => `${concertId}@${Date.parse(start)}`;
 
 const update = (state: FanState, fanId: string, change: Partial<FanProfile>): FanState => {
   const current = state.byId[fanId];
@@ -54,7 +60,12 @@ export function reduce(state: FanState, event: StoredEvent, _ctx: ReduceCtx): Fa
       scheduleSetIds: [],
       isAdult: false,
     };
-    return { ids: [...state.ids, joined.fanId], byId: { ...state.byId, [joined.fanId]: profile } };
+    return { ...state, ids: [...state.ids, joined.fanId], byId: { ...state.byId, [joined.fanId]: profile } };
+  }
+  const closed = payloadOf(event, 'notice_dismissed');
+  if (closed) {
+    const keys = state.dismissed[closed.fanId] ?? [];
+    return { ...state, dismissed: { ...state.dismissed, [closed.fanId]: [...keys, noticeKey(closed.concertId, closed.start)] } };
   }
   const tastes = payloadOf(event, 'fan_tastes_set');
   if (tastes) return update(state, tastes.fanId, { genres: tastes.genres, favoriteIds: tastes.artistIds, isAdult: tastes.isAdult });
@@ -202,6 +213,30 @@ function questViews(state: State, ctx: Ctx, fanId: string, profile: FanProfile, 
     });
 }
 
+/**
+ * B15: the concerts the organizer moved that this fan cares about (in the schedule, or a followed
+ * artist), from the programme's start to the current one, unless the fan closed that banner.
+ */
+function notices(state: State, ctx: Ctx, fanId: string, profile: FanProfile): ConcertNotice[] {
+  const closed = new Set(state.fan.dismissed[fanId] ?? []);
+  return ctx.content.concerts.flatMap((concert) => {
+    const move = state.org.moved[concert.id];
+    // Compared as instants: the console may write the same time with another offset.
+    if (!move || Date.parse(move.start) === Date.parse(concert.start)) return [];
+    if (!profile.scheduleSetIds.includes(concert.id) && !profile.favoriteIds.includes(concert.artistId)) return [];
+    if (closed.has(noticeKey(concert.id, move.start))) return [];
+    return [
+      {
+        concertId: concert.id,
+        artistName: ctx.content.artists.find((a) => a.id === concert.artistId)?.name ?? concert.artistId,
+        stageName: ctx.content.stages.find((s) => s.id === concert.stageId)?.name ?? concert.stageId,
+        from: concert.start,
+        to: move.start,
+      },
+    ];
+  });
+}
+
 function now(state: State, ctx: Ctx, fanId: string, profile: FanProfile, intent: CopilotIntent | null): NowResponse {
   const { content } = ctx;
   const concerts = org.concerts(state, ctx);
@@ -220,6 +255,7 @@ function now(state: State, ctx: Ctx, fanId: string, profile: FanProfile, intent:
     activeQuest: hold ? { questId: hold.questId, holdUntil: new Date(hold.holdUntilMs).toISOString() } : null,
     invite: campaign.invite(state, ctx, fanId),
     personalized: profile.genres.length + profile.favoriteIds.length > 0,
+    notices: notices(state, ctx, fanId, profile),
     ...(intent ? { copilot: { intent, understood: copilot.understood(intent, copilot.upcomingSets(state, ctx), content.timezone) } } : {}),
   };
   if (!profile.zoneId) return { ...base, nextConcert: null, items: [], paused: [] };
@@ -386,6 +422,17 @@ function finishQuest(state: State, ctx: Ctx, fanId: string, quest: Quest): { eve
 }
 
 export const commands = {
+  /** POST /api/me/notices/{concertId}/dismiss: closes the "moved" banner of the concert's current start (B15). */
+  dismissNotice: (state, ctx, actor, input: { concertId: string }) => {
+    const { fanId } = fanOf(state, actor);
+    const concert = org.concerts(state, ctx).find((c) => c.id === input.concertId);
+    if (!concert) throw new DomainError('not_found', `Unknown concert ${input.concertId}`);
+    return {
+      events: [newEvent('notice_dismissed', actor, { fanId, concertId: concert.id, start: concert.start })],
+      result: { concertId: concert.id },
+    };
+  },
+
   /** PUT /api/me/zone */
   setZone: (state, ctx, actor, input: { zoneId: string; source?: 'manual' | 'gps' }) => {
     const { fanId } = fanOf(state, actor);

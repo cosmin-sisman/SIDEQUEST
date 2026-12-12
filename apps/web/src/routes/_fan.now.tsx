@@ -3,6 +3,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { ApiError } from '@/api/client'
 import { errorText, fan as copy } from '@/copy/fan'
+import { fanNotices as noticeCopy } from '@/copy/fan-notices'
 import { map as mapCopy } from '@/copy/map'
 import { Avatar, Button, Chip, NextSetCard, Points, QuestCard } from '@/ds'
 import {
@@ -12,6 +13,7 @@ import {
   tileColor,
   useAnswerInvite,
   useCancelQuest,
+  useDismissNotice,
   useFestival,
   useMe,
   useNow,
@@ -40,6 +42,8 @@ function NowScreen() {
         </div>
         {me.data && <Points value={me.data.points} />}
       </header>
+
+      {now.data && <MovedNotices now={now.data} timeZone={look.timeZone} />}
 
       {/* Two columns from 1024 px; below that both wrappers are display: contents and the
           blocks keep the phone order through their order classes (fan.css). */}
@@ -118,6 +122,34 @@ function NowScreen() {
         )}
       </div>
     </div>
+  )
+}
+
+/** B15: "Nova Kairo moved: 22:00 → 22:30 · Main Stage", one per moved concert the fan cares about, each with ×. */
+function MovedNotices({ now, timeZone }: { now: NowResponse; timeZone: string }) {
+  const dismiss = useDismissNotice()
+  const notices = now.notices ?? []
+  if (notices.length === 0) return null
+  return (
+    <section className="fan-now__notices" aria-live="polite">
+      {notices.map((n) => (
+        <div key={n.concertId} className="fan-card fan-card--accent fan-notice">
+          <div>
+            <p className="Label fan-eyebrow">{noticeCopy.label}</p>
+            <p className="Body-Strong">{noticeCopy.moved(n.artistName, clock(n.from, timeZone), clock(n.to, timeZone), n.stageName)}</p>
+          </div>
+          <button
+            type="button"
+            className="fan-link fan-notice__close"
+            aria-label={noticeCopy.dismiss(n.artistName)}
+            disabled={dismiss.isPending}
+            onClick={() => dismiss.mutate(n.concertId)}
+          >
+            ×
+          </button>
+        </div>
+      ))}
+    </section>
   )
 }
 
