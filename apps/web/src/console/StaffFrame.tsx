@@ -5,6 +5,7 @@ import { consoleCopy as copy } from '@/copy/console'
 import { simulator as simulatorCopy } from '@/copy/simulator'
 import { fraud as fraudCopy } from '@/copy/fraud'
 import { map as mapCopy } from '@/copy/map'
+import { artistCopy } from '@/copy/artist'
 import { Clock } from '@sidequest/contracts'
 import { api } from '@/api/client'
 import { clearStaffKey, getStaffKey, setStaffKey } from '@/session'
@@ -35,6 +36,9 @@ export function StaffFrame({ title, children }: { title: string; children: React
         </Link>
         <Link to="/zones" className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
           {mapCopy.console.nav}
+        </Link>
+        <Link to="/artist/$artistId" params={{ artistId: artistCopy.navArtistId }} className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
+          {artistCopy.nav}
         </Link>
       </nav>
       <h1 className="Display-L">{title}</h1>

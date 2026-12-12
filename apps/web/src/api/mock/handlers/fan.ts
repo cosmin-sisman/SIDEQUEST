@@ -5,7 +5,8 @@ import { actorOf, mockApp } from '../host'
 import { defineHandlers } from '../registry'
 
 export const handlers = defineHandlers({
-  'GET /api/now': (c) => mockApp().fan.now(actorOf(c), undefined),
+  // Now through the artist slice, which records the artist quests it recommends (§10.1).
+  'GET /api/now': (c) => mockApp().artist.now(actorOf(c), undefined),
   'GET /api/quests': (c) =>
     mockApp().fan.quests(actorOf(c), { phase: (c.query.get('phase') ?? undefined) as 'pre' | 'festival' | undefined }),
   'GET /api/me/schedule': (c) => mockApp().fan.schedule(actorOf(c), undefined),

@@ -10,3 +10,4 @@ export * as brand from './brand';
 export * as sim from './sim';
 export * as fraud from './fraud';
 export * as recap from './recap';
+export * as artist from './artist';

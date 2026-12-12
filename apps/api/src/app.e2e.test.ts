@@ -10,9 +10,10 @@ import { configureHttp } from './http';
 
 const ORGANIZER_KEY = 'organizer-key-example';
 const STAFF_KEY = 'staff-pulse-key-example';
+const OSTRA_KEY = 'artist-ostra-key-example';
 const env = parseEnv({
   APP_SECRET: 'test-secret-0123456789',
-  ACCESS_KEYS: `organizer=${ORGANIZER_KEY},staff:st-pulse=${STAFF_KEY}`,
+  ACCESS_KEYS: `organizer=${ORGANIZER_KEY},staff:st-pulse=${STAFF_KEY},artist:ostra=${OSTRA_KEY}`,
 });
 
 let nest: NestFastifyApplication;
@@ -86,6 +87,15 @@ describe('the API host', () => {
 
     if (built) expect(res.statusCode).toBe(200);
     else expect(res.json()).toEqual({ error: { code: 'not_implemented', message: 'fan.now is not built yet.' } });
+  });
+
+  test('an artist key reads its own panel only', async () => {
+    const own = await nest.inject({ method: 'GET', url: '/api/artists/ostra/stats', headers: bearer(OSTRA_KEY) });
+    const other = await nest.inject({ method: 'GET', url: '/api/artists/nova-kairo/stats', headers: bearer(OSTRA_KEY) });
+
+    expect(own.statusCode).toBe(200);
+    expect(own.json()).toMatchObject({ artistId: 'ostra', funnel: { newFans: 0 }, source: 'events' });
+    expect(other.json().error.code).toBe('forbidden');
   });
 
   test('a body that fails its contract schema is refused before the domain runs', async () => {
