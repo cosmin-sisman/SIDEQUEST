@@ -33,13 +33,14 @@ export type FanState = {
   /** Fan ids in join order. */
   ids: string[];
   byId: Record<string, FanProfile>;
-  /** Per fan, the "moved" banners closed, as `concertId@start` (a later move shows again). */
+  /** Per fan, the "moved" banners closed, as `concertId@<start epoch ms>` (a later move shows again). */
   dismissed: Record<string, string[]>;
 };
 
 export const initial: FanState = { ids: [], byId: {}, dismissed: {} };
 
-const noticeKey = (concertId: string, start: string) => `${concertId}@${start}`;
+/** Keyed by the instant, so the same start written with another offset still matches. */
+const noticeKey = (concertId: string, start: string) => `${concertId}@${Date.parse(start)}`;
 
 const update = (state: FanState, fanId: string, change: Partial<FanProfile>): FanState => {
   const current = state.byId[fanId];
