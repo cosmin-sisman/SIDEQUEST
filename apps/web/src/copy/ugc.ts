@@ -17,6 +17,7 @@ export const ugc = {
     send: 'Send my moment',
     sending: 'Sending…',
     sent: 'Sent. The festival team checks it; the points come when it is approved.',
+    unreadable: 'We could not read how long this clip is. Film it again, or choose another one.',
     tooLong: (min: number | null, max: number | null) => `The clip must be ${min ?? 1} to ${max ?? 15} seconds long.`,
     status: {
       pending: 'Waiting for review',

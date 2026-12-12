@@ -101,6 +101,7 @@ function UploadForm({ quest }: { quest: QuestView }) {
     setPicked({ file, preview: URL.createObjectURL(file), durationSec })
   }
 
+  const unreadable = spec.kind === 'clip' && picked !== null && picked.durationSec === null
   const tooLong =
     spec.kind === 'clip' &&
     picked !== null &&
@@ -109,7 +110,7 @@ function UploadForm({ quest }: { quest: QuestView }) {
 
   const send = async (event: FormEvent) => {
     event.preventDefault()
-    if (!picked || tooLong) return
+    if (!picked || tooLong || unreadable) return
     setUploading(true)
     setUploadError(null)
     try {
@@ -140,6 +141,7 @@ function UploadForm({ quest }: { quest: QuestView }) {
           <img className="fan-media" src={picked.preview} alt="" />
         ))}
       {tooLong && <p className="Body-S fan-note fan-note--error">{copy.fan.tooLong(spec.minSec, spec.maxSec)}</p>}
+      {unreadable && <p className="Body-S fan-note fan-note--error">{copy.fan.unreadable}</p>}
 
       <label className="fan-ugc__pick">
         <input type="file" accept={accept} capture="environment" onChange={pick} className="fan-ugc__file" />
@@ -161,7 +163,7 @@ function UploadForm({ quest }: { quest: QuestView }) {
       </fieldset>
 
       {error ? <p className="Body-S fan-note fan-note--error">{errorOf(error)}</p> : null}
-      <Button type="submit" block icon="check" disabled={!picked || tooLong || busy || quest.unavailableReason !== null}>
+      <Button type="submit" block icon="check" disabled={!picked || tooLong || unreadable || busy || quest.unavailableReason !== null}>
         {busy ? copy.fan.sending : copy.fan.send}
       </Button>
     </form>
