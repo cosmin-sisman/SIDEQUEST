@@ -5,6 +5,8 @@ export const fanRoutes = [
   get('/api/festival', 'public', 'org', 'festival'),
   get('/api/now', 'fan', 'fan', 'now'),
   get('/api/quests', 'fan', 'fan', 'quests', { query: GetQuestsQuery }),
+  get('/api/me/schedule', 'fan', 'fan', 'schedule'),
+  get('/api/me/chains', 'fan', 'fan', 'chains'),
   put('/api/me/schedule', 'fan', 'fan', 'setSchedule', { body: PutScheduleRequest }),
   put('/api/me/zone', 'fan', 'fan', 'setZone', { body: PutZoneRequest }),
   post('/api/quests/:questId/start', 'fan', 'campaign', 'startQuest'),
