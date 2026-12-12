@@ -1,0 +1,73 @@
+/* The quest editor (B5): the list, with the side panel beside it on a wide screen and below it on a narrow one. */
+
+.quest-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-24);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .quest-editor:has(.quest-editor__side) {
+    grid-template-columns: minmax(0, 1fr) 420px;
+  }
+
+  .quest-editor__side {
+    position: sticky;
+    top: var(--space-24);
+    max-height: calc(100vh - 2 * var(--space-24));
+    overflow-y: auto;
+  }
+}
+
+.quest-editor__row--selected {
+  outline: 2px solid var(--color-paper-ink);
+  outline-offset: 4px;
+  border-radius: var(--radius-md);
+}
+
+.quest-editor__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.quest-editor__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-12);
+}
+
+/* The panel is narrow: a smaller face than the console's 18 px mono, so dates and option names fit. */
+.quest-editor__form .console__input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font: 600 15px/21px var(--font-sans);
+}
+
+/* A date and time needs the whole row. */
+.quest-editor__pair--stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.quest-editor__textarea {
+  resize: vertical;
+  font-family: var(--font-sans);
+}
+
+.quest-editor__check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.quest-editor__check input {
+  width: 22px;
+  height: 22px;
+}
+
+.quest-editor__issues {
+  margin: 0;
+  padding-left: var(--space-16);
+}

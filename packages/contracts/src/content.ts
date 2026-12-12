@@ -157,6 +157,8 @@ export const Quest = z.object({
   chainId: Id.nullable(),
   /** A reward unlocked by this one quest (e.g. a free smoothie); chains unlock theirs through `Chain.rewardId`. */
   rewardId: Id.nullable(),
+  /** Set by the organizer's quest editor (B5): a paused quest stays listed but cannot be started or done. */
+  paused: z.boolean().optional(),
 });
 export type Quest = z.infer<typeof Quest>;
 

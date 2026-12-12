@@ -119,6 +119,37 @@ describe('the API host', () => {
     expect(read.json()).toMatchObject({ speed: 10 });
   });
 
+  test('the quest editor creates and edits a quest, and the festival serves it (B5)', async () => {
+    const payload = {
+      type: 'visit',
+      title: 'Listen to a set on headphones at Sonic',
+      description: '',
+      zoneId: 'F',
+      stationId: 'st-sonic',
+      points: 30,
+      durationMin: 5,
+      window: { start: '2027-07-10T16:00:00+03:00', end: '2027-07-12T02:00:00+03:00' },
+      maxPeople: 50,
+      brandId: 'sonic',
+      rewardId: null,
+    };
+    const { token } = await join();
+    const refused = await nest.inject({ method: 'POST', url: '/api/admin/editor/quests', headers: bearer(token), payload });
+    const invalid = await nest.inject({ method: 'POST', url: '/api/admin/editor/quests', headers: bearer(ORGANIZER_KEY), payload: { ...payload, points: 0 } });
+    const created = await nest.inject({ method: 'POST', url: '/api/admin/editor/quests', headers: bearer(ORGANIZER_KEY), payload });
+    const id = created.json().quest.id as string;
+    const edited = await nest.inject({ method: 'PATCH', url: `/api/admin/editor/quests/${id}`, headers: bearer(ORGANIZER_KEY), payload: { points: 45 } });
+    const list = await nest.inject({ method: 'GET', url: '/api/admin/editor/quests', headers: bearer(ORGANIZER_KEY) });
+    const festival = await nest.inject({ method: 'GET', url: '/api/festival' });
+
+    expect(refused.statusCode).toBe(403);
+    expect(invalid.statusCode).toBe(400);
+    expect(created.json()).toMatchObject({ source: 'organizer', maxPeople: 50, quest: { points: 30 } });
+    expect(edited.json()).toMatchObject({ quest: { id, points: 45 } });
+    expect(list.json().find((r: { quest: { id: string } }) => r.quest.id === id)).toMatchObject({ maxPeople: 50, quest: { points: 45 } });
+    expect(festival.json().quests.find((q: { id: string }) => q.id === id)).toMatchObject({ points: 45 });
+  });
+
   test('a zone patch sets the density override and the limit, and reads both back', async () => {
     const zoneId = aurora.zones[0]!.id;
 

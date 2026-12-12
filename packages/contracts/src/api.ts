@@ -9,6 +9,7 @@ import {
   Quest,
   QuestPhase,
   Reward,
+  TimeWindow,
 } from './content';
 
 // ─── Errors ────────────────────────────────────────────────────────────────
@@ -421,6 +422,51 @@ export const PatchQuestResponse = z.object({
   maxPeople: z.number().int().nonnegative().nullable(),
 });
 export type PatchQuestResponse = z.infer<typeof PatchQuestResponse>;
+
+// ─── The organizer's quest editor (B5) ─────────────────────────────────────
+
+const Points = z.number().int().positive().max(1000);
+const MaxPeople = z.number().int().positive().max(100_000).nullable();
+/** A window must end after it starts. */
+const EditorWindow = TimeWindow.refine((w) => Date.parse(w.end) > Date.parse(w.start), { message: 'The window must end after it starts' });
+
+/** POST /api/admin/editor/quests: a visit quest at a zone, checked in at a station or confirmed by the fan. */
+export const CreateQuestRequest = z.object({
+  type: z.literal('visit'),
+  title: z.string().trim().min(3).max(80),
+  description: z.string().trim().max(400),
+  zoneId: Id,
+  stationId: Id.nullable(),
+  points: Points,
+  durationMin: z.number().int().positive().max(240),
+  window: EditorWindow.nullable(),
+  maxPeople: MaxPeople,
+  brandId: Id.nullable(),
+  rewardId: Id.nullable(),
+});
+export type CreateQuestRequest = z.infer<typeof CreateQuestRequest>;
+
+/** PATCH /api/admin/editor/quests/{id}: only what is sent changes. */
+export const UpdateQuestRequest = z.object({
+  title: z.string().trim().min(3).max(80).optional(),
+  points: Points.optional(),
+  window: EditorWindow.nullable().optional(),
+  paused: z.boolean().optional(),
+  maxPeople: MaxPeople.optional(),
+});
+export type UpdateQuestRequest = z.infer<typeof UpdateQuestRequest>;
+
+/** One row of the editor: the quest as everyone sees it now, its place limit, and where it came from. */
+export const EditorQuest = z.object({
+  quest: Quest,
+  maxPeople: z.number().int().nonnegative().nullable(),
+  /** `content`: shipped with the festival; `organizer`: added in the editor. */
+  source: z.enum(['content', 'organizer']),
+});
+export type EditorQuest = z.infer<typeof EditorQuest>;
+/** GET /api/admin/editor/quests */
+export const EditorQuestsResponse = z.array(EditorQuest);
+export type EditorQuestsResponse = z.infer<typeof EditorQuestsResponse>;
 
 /** PATCH /api/org/sets/{id}: move a concert; emits `set_changed`. */
 export const PatchConcertRequest = z.object({ start: IsoDateTime, end: IsoDateTime });

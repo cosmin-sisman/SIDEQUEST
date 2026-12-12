@@ -246,6 +246,7 @@ function checkInAt(state: State, ctx: Ctx, fanId: string, station: Station, via:
   const done = completed(state, fanId);
   if (done.has(quest.id)) return refuse(fanId, station.id, quest.id, 'already_done');
   if (!inWindow(quest, ctx.festivalNowMs)) return refuse(fanId, station.id, quest.id, 'outside_window');
+  if (quest.paused) return refuse(fanId, station.id, quest.id, 'quest_paused');
   if (quest.stock !== null) {
     const taken = state.checkin.completions.filter((c) => c.questId === quest.id).length;
     if (taken >= quest.stock) return refuse(fanId, station.id, quest.id, 'out_of_stock');
