@@ -133,7 +133,7 @@ describe('the domain kernel', () => {
         { id: 'zone-b', name: 'Zone B', capacity: 1000, baseRho: 0.3 },
       ],
       stages: [{ id: 'stage-f', name: 'Stage F', zoneId: 'zone-f' }],
-      concerts: [{ id: 'set-1', artistId: 'artist-1', stageId: 'stage-f', start: '2027-07-10T21:00:00+03:00', end: '2027-07-10T22:00:00+03:00' }],
+      concerts: [{ id: 'set-1', artistId: 'artist-1', stageId: 'stage-f', start: '2027-07-10T21:00:00+03:00', end: '2027-07-10T22:00:00+03:00', popularity: 1 }],
     } as Festival;
     const app = createKernel(deps, { org, counter: { ...counter, queries: { density: (state: any, ctx: Ctx) => org.densityByZone(state, ctx) } } });
 
