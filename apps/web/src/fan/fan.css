@@ -174,13 +174,20 @@
 .fan-copilot__chips {
   flex-wrap: wrap;
 }
+/* A row (a .fan-card is a column): the line on the left, × on the right. */
 .fan-copilot__understood {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-12);
+  text-align: left;
 }
 .fan-copilot__clear {
-  font-size: 20px;
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 22px;
   line-height: 1;
-  padding: 0 var(--space-4);
 }
 /* `.fan-section:first-child` must not see the wrappers: on a phone these sections keep their space. */
 .fan-now__side > .fan-section:first-child,

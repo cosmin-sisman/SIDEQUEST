@@ -19,7 +19,7 @@ import {
   StartQuestResponse,
   type Festival,
 } from '@sidequest/contracts'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { api } from '@/api/client'
 
@@ -54,7 +54,8 @@ export const useMe = () => useQuery({ queryKey: keys.me, queryFn: () => api.get(
 /** Now, planned around the copilot's intent when there is one (§11.1). */
 export const useNow = (intent: CopilotIntent | null = null) => {
   const query = nowQueryOf(intent)
-  return useQuery({ queryKey: [...keys.now, query], queryFn: () => api.get(`/api/now${query}`, NowResponse) })
+  // The previous plan stays on screen while the new one loads, so the screen (and the copilot's field) does not blink.
+  return useQuery({ queryKey: [...keys.now, query], queryFn: () => api.get(`/api/now${query}`, NowResponse), placeholderData: keepPreviousData })
 }
 /** The fan's sentence as an intent: a model in the API, the keyword reading in mock mode. Writes nothing. */
 export const useCopilotRead = () =>
