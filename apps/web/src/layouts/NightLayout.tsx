@@ -13,7 +13,7 @@ const FAN_TABS: { to: '/now' | '/quests' | '/schedule' | '/rewards'; label: stri
 export function NightLayout({ tabs = false }: { tabs?: boolean }) {
   return (
     <div className="sq-night app-night">
-      <div className="app-night__column">
+      <div className={tabs ? 'app-night__column app-night__column--tabs' : 'app-night__column app-night__column--bare'}>
         <main className="app-night__main">
           <Outlet />
         </main>
