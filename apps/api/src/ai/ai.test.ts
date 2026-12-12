@@ -75,8 +75,23 @@ describe('runAi over brandSummary', () => {
     const result = await runAi(modelsFromEnv({}), brandSummary, stats);
     expect(result).toEqual({
       model: 'stub',
-      text: '120 fans were shown the quest, 45 accepted it and 30 checked in. 22 completed it and 12 claimed a reward. Check-ins peaked at 21:00 with 14 check-ins.',
+      text: '120 fans were shown the quest and 45 accepted it. 30 checked in, 22 completed it and 12 claimed a reward. Check-ins peaked at 21:00 with 14 check-ins.',
     });
+  });
+});
+
+describe('the brandSummary stub', () => {
+  it('reports walk-up check-ins when no fan was shown the quest', () => {
+    // The API may send the hour in UTC: the summary still says the festival's 21:00.
+    const walkUp = {
+      ...stats,
+      funnel: { shown: 0, accepted: 0, checkedIn: 1, completed: 1, claimed: 0 },
+      perHour: [{ hour: '2027-07-10T18:00:00.000Z', checkins: 1, zoneRhoAvg: null }],
+    };
+    expect(brandSummary.stub(walkUp)).toBe('1 checked in, 1 completed it and 0 claimed a reward. Check-ins peaked at 21:00 with 1 check-in.');
+    expect(brandSummary.stub({ ...stats, funnel: { shown: 0, accepted: 0, checkedIn: 0, completed: 0, claimed: 0 }, perHour: [] })).toBe(
+      'No fan activity on the quest yet.',
+    );
   });
 });
 

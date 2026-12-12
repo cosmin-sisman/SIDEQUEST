@@ -5,6 +5,10 @@ import type { AiFunction } from './router';
 /** What brandSummary reads: the numbers of the brand panel. */
 export type BrandSummaryInput = Pick<BrandStats, 'funnel' | 'perHour' | 'segments'>;
 
+/** The festival's wall clock (the content's times are Bucharest time), such as 21:00, whatever offset the timestamp has. */
+const festivalClock = (iso: string) =>
+  new Date(iso).toLocaleTimeString('en-GB', { timeZone: 'Europe/Bucharest', hour: '2-digit', minute: '2-digit', hour12: false });
+
 /** The facts, one per line, in the words the model and the stub both use. Only these numbers may appear in a summary. */
 export function brandFacts({ funnel, perHour, segments }: BrandSummaryInput): string[] {
   const percent = (part: number, whole: number) => (whole > 0 ? ` (${Math.round((part / whole) * 100)}% of them)` : '');
@@ -18,8 +22,7 @@ export function brandFacts({ funnel, perHour, segments }: BrandSummaryInput): st
   const total = perHour.reduce((sum, h) => sum + h.checkins, 0);
   facts.push(`Check-ins in the window: ${total}`);
   const busiest = perHour.reduce<(typeof perHour)[number] | null>((best, h) => (h.checkins > (best?.checkins ?? 0) ? h : best), null);
-  // The festival hour as written in the timestamp (its own offset), such as 21:00.
-  if (busiest) facts.push(`Busiest hour: ${busiest.hour.slice(11, 16)} with ${busiest.checkins} check-ins`);
+  if (busiest) facts.push(`Busiest hour: ${festivalClock(busiest.hour)} with ${busiest.checkins} check-in${busiest.checkins === 1 ? '' : 's'}`);
   const largest = [...segments].sort((a, b) => b.users - a.users)[0];
   if (largest) facts.push(`Largest fan segment: ${largest.genre} with ${largest.users} fans`);
   return facts;
@@ -46,12 +49,13 @@ export const brandSummary: AiFunction<BrandSummaryInput> = {
   prompt: (input) => `Facts:\n${brandFacts(input).map((f) => `- ${f}`).join('\n')}`,
   accept: (text, input) => onlyKnownNumbers(text, brandFacts(input)),
   stub: ({ funnel, perHour }) => {
-    if (funnel.shown === 0) return 'No fans have been shown the quest yet, so there is nothing to summarize.';
+    // Fans can check in without being shown the quest (they walk up to the stand), so each count stands alone.
+    if (Object.values(funnel).every((n) => n === 0)) return 'No fan activity on the quest yet.';
     const facts = brandFacts({ funnel, perHour, segments: [] });
     const busiest = facts.find((f) => f.startsWith('Busiest hour: '))?.replace('Busiest hour: ', '');
     return [
-      `${funnel.shown} fans were shown the quest, ${funnel.accepted} accepted it and ${funnel.checkedIn} checked in.`,
-      `${funnel.completed} completed it and ${funnel.claimed} claimed a reward.`,
+      funnel.shown > 0 ? `${funnel.shown} fans were shown the quest and ${funnel.accepted} accepted it.` : '',
+      `${funnel.checkedIn} checked in, ${funnel.completed} completed it and ${funnel.claimed} claimed a reward.`,
       busiest ? `Check-ins peaked at ${busiest}.` : '',
     ]
       .filter(Boolean)
