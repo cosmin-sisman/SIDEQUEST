@@ -11,7 +11,8 @@
     "build": "pnpm --filter @sidequest/api --filter @sidequest/web build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "check": "node scripts/check-english.mjs && pnpm typecheck && pnpm test"
+    "check": "node scripts/check-english.mjs && pnpm typecheck && pnpm test",
+    "deploy:web": "node scripts/deploy-web.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
