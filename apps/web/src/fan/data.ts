@@ -1,0 +1,110 @@
+// The fan screens' reads and writes: one query key and one schema per route.
+import {
+  CancelQuestResponse,
+  CheckinResult,
+  ClaimRewardResponse,
+  GetFestivalResponse,
+  GetQuestsResponse,
+  GetRewardsResponse,
+  Id,
+  InviteActionResponse,
+  MeResponse,
+  NowResponse,
+  PutScheduleResponse,
+  PutZoneResponse,
+  QuestPhase,
+  StartQuestResponse,
+  type Festival,
+} from '@sidequest/contracts'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { z } from 'zod'
+import { api } from '@/api/client'
+
+export const MyScheduleResponse = z.object({ concertIds: z.array(Id), zoneId: Id.nullable() })
+export const SetScheduleResponse = PutScheduleResponse.extend({ completed: CheckinResult.nullable() })
+export const ChainsResponse = z.array(
+  z.object({
+    chainId: Id,
+    name: z.string(),
+    phase: QuestPhase,
+    rewardId: Id,
+    rewardName: z.string().nullable(),
+    done: z.number().int(),
+    total: z.number().int(),
+  }),
+)
+
+export const keys = {
+  festival: ['festival'] as const,
+  me: ['me'] as const,
+  now: ['now'] as const,
+  quests: ['quests'] as const,
+  schedule: ['me', 'schedule'] as const,
+  chains: ['me', 'chains'] as const,
+  rewards: ['rewards'] as const,
+}
+
+export const useFestival = () =>
+  useQuery({ queryKey: keys.festival, queryFn: () => api.get('/api/festival', GetFestivalResponse) })
+export const useMe = () => useQuery({ queryKey: keys.me, queryFn: () => api.get('/api/me', MeResponse) })
+export const useNow = () => useQuery({ queryKey: keys.now, queryFn: () => api.get('/api/now', NowResponse) })
+export const useQuests = () => useQuery({ queryKey: keys.quests, queryFn: () => api.get('/api/quests', GetQuestsResponse) })
+export const useMySchedule = () =>
+  useQuery({ queryKey: keys.schedule, queryFn: () => api.get('/api/me/schedule', MyScheduleResponse) })
+export const useChains = () => useQuery({ queryKey: keys.chains, queryFn: () => api.get('/api/me/chains', ChainsResponse) })
+export const useRewards = () =>
+  useQuery({ queryKey: keys.rewards, queryFn: () => api.get('/api/rewards', GetRewardsResponse), retry: false })
+
+/** A write that refreshes every fan screen afterwards (a write can move points, Now and chains). */
+function useWrite<I, R>(write: (input: I) => Promise<R>) {
+  const queryClient = useQueryClient()
+  return useMutation({ mutationFn: write, onSettled: () => queryClient.invalidateQueries() })
+}
+
+export const useSetZone = () => useWrite((zoneId: string) => api.put('/api/me/zone', { zoneId, source: 'manual' }, PutZoneResponse))
+export const useSetSchedule = () =>
+  useWrite((concertIds: string[]) => api.put('/api/me/schedule', { concertIds }, SetScheduleResponse))
+export const useStartQuest = () =>
+  useWrite((questId: string) => api.post(`/api/quests/${encodeURIComponent(questId)}/start`, undefined, StartQuestResponse))
+export const useCancelQuest = () =>
+  useWrite((questId: string) => api.post(`/api/quests/${encodeURIComponent(questId)}/cancel`, undefined, CancelQuestResponse))
+export const useCompleteQuest = () =>
+  useWrite((questId: string) => api.post(`/api/quests/${encodeURIComponent(questId)}/complete`, undefined, CheckinResult))
+export const useAnswerInvite = () =>
+  useWrite(({ waveId, action }: { waveId: string; action: 'open' | 'dismiss' }) =>
+    api.post(`/api/invites/${encodeURIComponent(waveId)}`, { action }, InviteActionResponse),
+  )
+export const useCheckinCode = () => useWrite((code: string) => api.post('/api/checkins', { code }, CheckinResult))
+export const useClaimReward = () =>
+  useWrite((rewardId: string) => api.post(`/api/rewards/${encodeURIComponent(rewardId)}/claim`, undefined, ClaimRewardResponse))
+
+/** Names and places from the festival content, for the screens' labels. */
+export function lookups(festival: Festival | undefined) {
+  const byId = <T extends { id: string }>(list: T[] | undefined) => new Map((list ?? []).map((x) => [x.id, x]))
+  const zones = byId(festival?.zones)
+  const brands = byId(festival?.brands)
+  const stations = byId(festival?.stations)
+  const quests = byId(festival?.quests)
+  return {
+    zoneName: (id: string | null | undefined) => (id ? (zones.get(id)?.name ?? id) : null),
+    brandName: (id: string | null | undefined) => (id ? (brands.get(id)?.name ?? null) : null),
+    stationName: (id: string | null | undefined) => (id ? (stations.get(id)?.name ?? null) : null),
+    quest: (id: string) => quests.get(id),
+    timeZone: festival?.timezone ?? 'Europe/Bucharest',
+  }
+}
+
+/** "22:00" in the festival's time zone. */
+export function clock(iso: string, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone }).format(
+    Date.parse(iso),
+  )
+}
+
+/** Whole minutes from `fromIso` to `toIso`, never below 0. */
+export const minutesBetween = (fromIso: string, toIso: string) =>
+  Math.max(0, Math.round((Date.parse(toIso) - Date.parse(fromIso)) / 60_000))
+
+/** A quest tile colour, stable per quest. */
+export const tileColor = (id: string): 'violet' | 'coral' | 'sky' =>
+  (['violet', 'coral', 'sky'] as const)[[...id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 3]!
