@@ -119,7 +119,8 @@ function RewardUnlocked({ rewardId, name }: { rewardId: string; name: string }) 
 }
 
 function Refused({ error }: { error: Error }) {
-  const code = error instanceof ApiError ? error.code : 'network'
+  // Only a failed fetch means no signal; anything else may have been recorded already.
+  const code = error instanceof ApiError ? error.code : error instanceof TypeError ? 'network' : 'fallback'
   return (
     <Screen>
       <h1 className="Title-M">{copy.refusedTitle}</h1>

@@ -204,6 +204,7 @@ describe('rewards', () => {
       message: 'The code was already used (Free smoothie).',
     });
     await expect(app.checkin.redeemReward(mara, { code })).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(app.checkin.redeemReward({ kind: 'brand', id: 'b-pulse' }, { code })).rejects.toMatchObject({ code: 'forbidden' });
     await expect(app.checkin.redeemReward(staff, { code: 'ZZZZZZ' })).rejects.toMatchObject({ code: 'not_found' });
   });
 

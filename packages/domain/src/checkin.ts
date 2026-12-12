@@ -239,14 +239,16 @@ function checkInAt(state: State, ctx: Ctx, fanId: string, station: Station, via:
   }
   // A fan who holds a place gets in even if the zone filled up meanwhile (§7.5).
   const holding = campaign.activeHold(state, ctx, fanId)?.questId === quest.id;
-  const density = station.zoneId === null ? undefined : org.densityByZone(state, ctx)[station.zoneId];
+  // One zone for the pause and the points: the station's, else the quest's.
+  const zoneId = station.zoneId ?? questZone(quest);
+  const density = zoneId === null ? undefined : org.densityByZone(state, ctx)[zoneId];
   if (!holding && density !== undefined && crowdLevel(density).paused) {
     return refuse(fanId, station.id, quest.id, 'quest_paused');
   }
   const refusal = campaign.refusal(state, ctx, fanId, quest.id);
   if (refusal) return refuse(fanId, station.id, quest.id, refusal);
 
-  const events = award(state, ctx, fanId, quest.id, via, { stationId: station.id, zoneId: station.zoneId });
+  const events = award(state, ctx, fanId, quest.id, via, { stationId: station.id, zoneId });
   const payload = events[0]!.payload as { pointsAwarded: number; multiplier: number };
   const doneAfter = new Set(done).add(quest.id);
   const unlockedBefore = unlockedRewardIds(ctx, done);
@@ -310,7 +312,9 @@ const claimReward: Command<{ rewardId: string }, ClaimRewardResponse> = (state, 
 };
 
 const redeemReward: Command<{ code: string }, RedeemResponse> = (state, ctx, actor, input) => {
-  if (actor.kind === 'fan') throw new DomainError('forbidden', 'Only the stand validates rewards.');
+  if (actor.kind !== 'staff' && actor.kind !== 'organizer') {
+    throw new DomainError('forbidden', 'Only the stand validates rewards.');
+  }
   const rewardCode = normalizeStationCode(input.code);
   const claim = state.checkin.claims.find((c) => c.code === rewardCode);
   const reward = claim && rewardById(ctx, claim.rewardId);
