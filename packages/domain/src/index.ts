@@ -7,3 +7,4 @@ export * as fan from './fan';
 export * as checkin from './checkin';
 export * as campaign from './campaign';
 export * as brand from './brand';
+export * as sim from './sim';

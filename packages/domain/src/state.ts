@@ -4,9 +4,10 @@ import * as checkin from './checkin';
 import * as fan from './fan';
 import * as org from './org';
 import * as session from './session';
+import * as sim from './sim';
 
 /** Every slice; a slice reads another only through that slice's selectors. */
-export const slices = { org, session, fan, checkin, campaign, brand };
+export const slices = { org, session, fan, checkin, campaign, brand, sim };
 
 export type State = {
   org: org.OrgState;
@@ -15,4 +16,5 @@ export type State = {
   checkin: checkin.CheckinState;
   campaign: campaign.CampaignState;
   brand: brand.BrandState;
+  sim: sim.SimState;
 };

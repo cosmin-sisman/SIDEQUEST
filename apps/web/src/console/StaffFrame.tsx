@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from '@/ds'
 import { consoleCopy as copy } from '@/copy/console'
+import { simulator as simulatorCopy } from '@/copy/simulator'
 import { Clock } from '@sidequest/contracts'
 import { api } from '@/api/client'
 import { clearStaffKey, getStaffKey, setStaffKey } from '@/session'
@@ -23,6 +24,9 @@ export function StaffFrame({ title, children }: { title: string; children: React
         </Link>
         <Link to="/overview" className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
           {copy.nav.overview}
+        </Link>
+        <Link to="/simulator" className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
+          {simulatorCopy.nav}
         </Link>
       </nav>
       <h1 className="Display-L">{title}</h1>
