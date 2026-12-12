@@ -16,7 +16,7 @@ export const fraud = {
   apart: (apart: number, walk: number) => `${minutes(apart)} apart · walking takes ${minutes(walk)}`,
   points: (n: number) => `${n} points`,
   reason: 'Reason',
-  reasonHint: 'Required to cancel points',
+  reasonHint: 'Needed to cancel',
   cancel: 'Cancel points',
   ignore: 'Ignore',
   cancelled: (n: number, reason: string | null) => `Points cancelled (${n})${reason ? `: ${reason}` : ''}`,
