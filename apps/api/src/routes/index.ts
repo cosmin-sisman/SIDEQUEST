@@ -3,6 +3,7 @@ import type { DomainHost } from '../domain-host';
 import type { FastifyInstance } from '../fastify';
 import { HttpError, toErrorResponse } from '../errors';
 import { artistRoutes } from './artist';
+import { assistantRoutes } from './assistant';
 import { brandRoutes } from './brand';
 import { campaignRoutes } from './campaign';
 import { checkinRoutes } from './checkin';
@@ -17,7 +18,7 @@ import { sessionRoutes } from './session';
 import { ugcRoutes } from './ugc';
 
 /** Every route of the API. A slice's routes live in its own file. */
-export const routes: Route[] = [...sessionRoutes, ...fanRoutes, ...checkinRoutes, ...orgRoutes, ...campaignRoutes, ...brandRoutes, ...fraudRoutes, ...recapRoutes, ...artistRoutes, ...questRoutes, ...ugcRoutes, ...fanRecapRoutes];
+export const routes: Route[] = [...sessionRoutes, ...fanRoutes, ...checkinRoutes, ...orgRoutes, ...campaignRoutes, ...brandRoutes, ...fraudRoutes, ...recapRoutes, ...artistRoutes, ...questRoutes, ...assistantRoutes, ...ugcRoutes, ...fanRecapRoutes];
 
 
 function parse(schema: Route['body'], value: unknown, what: string): Record<string, unknown> {

@@ -43,6 +43,31 @@ export function list(state: Pick<State, 'quests'>, content: Festival): Quest[] {
   return [...content.quests, ...created].map((q) => (patches[q.id] ? { ...q, ...patches[q.id] } : q));
 }
 
+/** The quest a visit request describes: at a zone, with a QR check-in at its station or "I did it" without one. */
+export function questFrom(input: CreateQuestRequest, id: string): Quest {
+  return {
+    id,
+    phase: 'festival',
+    type: input.type,
+    brandId: input.brandId,
+    artistId: null,
+    title: input.title,
+    description: input.description,
+    location: { kind: 'zone', zoneId: input.zoneId },
+    stationId: input.stationId,
+    points: input.points,
+    durationMin: input.durationMin,
+    tags: [],
+    window: input.window,
+    stock: null,
+    minAge: input.minAge ?? 0,
+    verification: input.stationId === null ? 'self' : 'rotating_qr',
+    verificationTarget: null,
+    chainId: null,
+    rewardId: input.rewardId,
+  };
+}
+
 function requireOrganizer(actor: Actor): void {
   if (actor.kind !== 'organizer') throw new DomainError('forbidden', 'Only the organizer can edit quests');
 }
@@ -90,27 +115,7 @@ export const commands = {
       throw new DomainError('bad_request', `No reward ${input.rewardId}`);
     }
 
-    const quest: Quest = {
-      id: `q-${ctx.newId()}`,
-      phase: 'festival',
-      type: input.type,
-      brandId: input.brandId,
-      artistId: null,
-      title: input.title,
-      description: input.description,
-      location: { kind: 'zone', zoneId: input.zoneId },
-      stationId: input.stationId,
-      points: input.points,
-      durationMin: input.durationMin,
-      tags: [],
-      window: input.window,
-      stock: null,
-      minAge: 0,
-      verification: input.stationId === null ? 'self' : 'rotating_qr',
-      verificationTarget: null,
-      chainId: null,
-      rewardId: input.rewardId,
-    };
+    const quest = questFrom(input, `q-${ctx.newId()}`);
     const events: NewEvent[] = [newEvent('quest_created', actor, { quest })];
     if (input.maxPeople !== null) events.push(newEvent('quest_places_set', actor, { questId: quest.id, maxPeople: input.maxPeople }));
     const result: EditorQuest = { quest, maxPeople: input.maxPeople, source: 'organizer' };

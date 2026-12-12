@@ -1,13 +1,16 @@
-import type { BrandStats, CopilotIntent, FanRecap, NightRecap } from '@sidequest/contracts';
+import type { BrandStats, CampaignDraft, CampaignProposal, CopilotIntent, FanRecap, NightRecap } from '@sidequest/contracts';
 import {
   brandSummary,
+  campaignProposals,
   copilotIntent,
   editedMoments,
   momentsEdit,
+  draftsOf,
   nightRecap,
   parseIntentJson,
   titleLines,
   type BrandSummaryInput,
+  type CampaignInput,
   type CopilotIntentInput,
 } from './functions';
 import type { ModelSource } from './models';
@@ -42,6 +45,13 @@ export class Ai {
     const { text, model } = await this.run(nightRecap, recap);
     const titles = model === 'stub' ? null : titleLines(text);
     return titles ? { ...recap, titles, aiAssisted: true } : recap;
+  }
+
+  /** A model's 3 drafts that passed the schema and the rules (`ai`), or none: the domain then uses its templates. */
+  async campaignProposals(input: CampaignInput): Promise<{ drafts?: CampaignDraft[]; source: CampaignProposal['source'] }> {
+    const { text, model } = await this.run(campaignProposals, input);
+    const drafts = model === 'stub' ? null : draftsOf(text, input);
+    return drafts ? { drafts, source: 'ai' } : { source: 'template' };
   }
 
   /** The fan's sentence as a CopilotIntent: a model's answer that passed the guards, else the keyword reading. */

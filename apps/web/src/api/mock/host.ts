@@ -11,6 +11,14 @@ import type { MockContext } from './registry';
 
 export const LOG_KEY = 'sq-log';
 
+/** A new log holding only the festival clock at the demo's opening time, Sat 21:20, at `speed`. */
+function seedLog(speed: number): StoredEvent[] {
+  const seed = newEvent('clock_set', { kind: 'system' }, { festivalTime: aurora.demoOpensAt, speed });
+  const stored = [{ ...seed, seq: 1, at: new Date().toISOString() }];
+  localStorage.setItem(LOG_KEY, JSON.stringify(stored));
+  return stored;
+}
+
 function readLog(): StoredEvent[] {
   const raw = localStorage.getItem(LOG_KEY);
   return raw ? (JSON.parse(raw) as StoredEvent[]) : [];
@@ -32,11 +40,7 @@ const localStorageLog: EventLog = {
   },
   async all() {
     const events = readLog();
-    if (events.length > 0) return events;
-    const seed = newEvent('clock_set', { kind: 'system' }, { festivalTime: aurora.demoOpensAt, speed: 1 });
-    const stored = [{ ...seed, seq: 1, at: new Date().toISOString() }];
-    localStorage.setItem(LOG_KEY, JSON.stringify(stored));
-    return stored;
+    return events.length > 0 ? events : seedLog(1);
   },
 };
 
@@ -64,12 +68,15 @@ export function actorOf(c: MockContext): Actor {
 }
 
 /**
- * Starts the festival again, for every tab of this browser: the log goes, so the next read
- * reseeds the clock at the demo's opening time. Each tab forgets its fan (that fan no longer
- * exists) and reloads, so no tab keeps a state folded from the old log. Staff keys stay.
+ * Starts the festival again, for every tab of this browser: the log goes (the other tabs restart
+ * on that), and a new one starts with the clock paused at Sat 21:20, so the demo never opens on a
+ * running clock and the planner's slack reads as in the runbook (Ostra 1 min, not 0). Each tab
+ * forgets its fan (that fan no longer exists) and reloads, so no tab keeps a state folded from the
+ * old log. Staff keys stay.
  */
 export function resetMock(): void {
   localStorage.removeItem(LOG_KEY);
+  seedLog(0);
   restartTab();
 }
 

@@ -210,7 +210,8 @@ function chainProgress(ctx: Ctx, chainId: string, done: ReadonlySet<string>) {
   return { chainId, done: quests.filter((q) => done.has(q.id)).length, total: quests.length };
 }
 
-function stockLeft(state: State, reward: Reward): number {
+/** A reward's stock minus the claims already handed out. */
+export function stockLeft(state: State, reward: Reward): number {
   const redeemed = state.checkin.claims.filter((c) => c.rewardId === reward.id && c.redeemedAtMs !== null).length;
   return Math.max(0, reward.stock - redeemed);
 }
