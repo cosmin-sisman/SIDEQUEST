@@ -307,6 +307,10 @@ importers:
       '@sidequest/contracts':
         specifier: workspace:*
         version: link:../contracts
+    devDependencies:
+      '@sidequest/engine':
+        specifier: workspace:*
+        version: link:../engine
 
   packages/contracts:
     dependencies:
