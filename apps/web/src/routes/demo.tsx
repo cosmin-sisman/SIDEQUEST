@@ -12,8 +12,14 @@ import '@/journey/stage.css'
 export const Route = createFileRoute('/demo')({ component: DemoStage })
 
 const copy = journey.demo
-const PANES = { control: '/control', screen: '/screen', station: '/station/st-pulse', artist: '/artist/ostra' } as const
+const PANES = { control: '/control', screen: '/screen', store: '/station/st-volta-store', ostraQr: '/station/st-padure', station: '/station/st-pulse', artist: '/artist/ostra' } as const
 type Pane = keyof typeof PANES
+/** The staff screens worth opening in each act. */
+const PANES_IN: Record<JourneyPhase, Pane[]> = {
+  before: ['control', 'store', 'screen'],
+  live: ['control', 'ostraQr', 'station', 'screen', 'artist'],
+  after: ['control', 'screen', 'artist'],
+}
 
 /** Two fans and the festival on one screen, act by act: what the presenter drives. */
 function DemoStage() {
@@ -77,7 +83,7 @@ function Stage() {
           ))}
           <section className="stage__staff">
             <div className="stage__tabs" role="tablist">
-              {(Object.keys(PANES) as Pane[]).map((p) => (
+              {PANES_IN[act].map((p) => (
                 <button key={p} type="button" role="tab" aria-selected={p === pane} className="stage__tab" onClick={() => setPane(p)}>
                   {copy.panes[p]}
                 </button>

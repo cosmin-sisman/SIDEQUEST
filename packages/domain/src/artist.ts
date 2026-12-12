@@ -1,6 +1,7 @@
 // The artist panel (§10.1–10.2, F15): an artist's new fans and discovery funnel, from recorded
 // events only. "Recommended" is a quest of the artist shown on Now (recorded here as
-// `quests_shown`, once per fan and quest) or a notification about one.
+// `quests_shown`, once per fan and quest), a notification about one, or a yes to the artist's song
+// heard without a name.
 import type { Actor, ArtistStats, CopilotIntent, NowResponse, StoredEvent } from '@sidequest/contracts';
 import * as fan from './fan';
 import { DomainError, newEvent, payloadOf, type Command, type Query, type ReduceCtx } from './kernel';
@@ -41,8 +42,7 @@ const isSetQuest = (ctx: ReduceCtx, questId: string) => {
   return Boolean(quest?.artistId && quest.window && quest.stationId);
 };
 
-function recommend(state: ArtistState, ctx: ReduceCtx, fanId: string, questId: string, seen: boolean): ArtistState {
-  const artistId = artistOfQuest(ctx, questId);
+function recommend(state: ArtistState, artistId: string | null, fanId: string, questId: string, seen: boolean, zoneId = state.zoneOf[fanId] ?? null): ArtistState {
   if (!artistId) return state;
   const byFan = state.recommended[artistId] ?? {};
   const next = byFan[fanId]
@@ -53,7 +53,7 @@ function recommend(state: ArtistState, ctx: ReduceCtx, fanId: string, questId: s
           ...state.recommended,
           [artistId]: {
             ...byFan,
-            [fanId]: { questId, zoneId: state.zoneOf[fanId] ?? null, pickedBefore: state.picked[artistId]?.includes(fanId) ?? false },
+            [fanId]: { questId, zoneId, pickedBefore: state.picked[artistId]?.includes(fanId) ?? false },
           },
         },
       };
@@ -82,12 +82,15 @@ export function reduce(state: ArtistState, event: StoredEvent, ctx: ReduceCtx): 
   const shown = payloadOf(event, 'quests_shown');
   if (shown) {
     return shown.questIds.reduce(
-      (s, questId) => recommend({ ...s, shownOnNow: add(s.shownOnNow, questId, shown.fanId) }, ctx, shown.fanId, questId, true),
+      (s, questId) => recommend({ ...s, shownOnNow: add(s.shownOnNow, questId, shown.fanId) }, artistOfQuest(ctx, questId), shown.fanId, questId, true),
       state,
     );
   }
   const wave = payloadOf(event, 'notification_wave_sent');
-  if (wave) return wave.fanIds.reduce((s, fanId) => recommend(s, ctx, fanId, wave.questId, false), state);
+  if (wave) return wave.fanIds.reduce((s, fanId) => recommend(s, artistOfQuest(ctx, wave.questId), fanId, wave.questId, false), state);
+  const blind = payloadOf(event, 'blind_rated');
+  // Heard at home, so no zone.
+  if (blind) return blind.liked ? recommend(state, blind.artistId, blind.fanId, 'q-blind', true, null) : state;
   const opened = payloadOf(event, 'notification_opened');
   if (opened) return afterRecommendation(state, ctx, opened.fanId, opened.questId, 'seen');
   const started = payloadOf(event, 'quest_started');
@@ -101,7 +104,7 @@ export function reduce(state: ArtistState, event: StoredEvent, ctx: ReduceCtx): 
 export const NEW_FAN_DEFINITION = [
   'A new fan of artist X is a user who:',
   'did not pick X at onboarding and did not mark X in the schedule before the recommendation;',
-  'received a recommendation with X (a Discover quest or a "your kind of music" reason);',
+  'received a recommendation with X (a Discover quest, a "your kind of music" reason, or a yes to X\'s song without the name);',
   "checked in at X's set, within the set window.",
 ];
 

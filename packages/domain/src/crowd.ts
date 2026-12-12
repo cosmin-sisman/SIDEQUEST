@@ -80,12 +80,12 @@ export function crowdEvents(content: Festival): { parts: Record<JourneyPhase, Ne
       newEvent('fan_zone_set', actor, { fanId, zoneId, source: 'manual' }),
     );
     const concertIds = content.concerts.filter((c) => follows.includes(c.artistId) || next() < c.popularity * 0.35).map((c) => c.id);
-    before.push(newEvent('schedule_set', actor, { fanId, concertIds }));
 
     // Before: three songs without a name. Ostra does well with people who did not pick her genres.
     const unknown = content.artists.filter((a) => !follows.includes(a.id));
     const heard = new Set([...(next() < 0.6 ? ['ostra'] : []), pick(unknown).id, pick(unknown).id, pick(unknown).id].slice(0, 3));
     for (const artistId of heard) before.push(newEvent('blind_rated', actor, { fanId, artistId, liked: next() < (artistId === 'ostra' ? 0.8 : 0.45) }));
+    before.push(newEvent('schedule_set', actor, { fanId, concertIds }));
     if (heard.size === 3) before.push(newEvent('quest_completed', actor, { fanId, questId: 'q-blind', method: 'self', pointsAwarded: 40 }));
     if (next() < 0.3) {
       before.push(newEvent('checkin_recorded', actor, { fanId, questId: 'q-volta-store', stationId: 'st-volta-store', zoneId: null, method: 'qr', pointsAwarded: 50, multiplier: 1, fraudFlag: null }));

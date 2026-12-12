@@ -145,7 +145,7 @@ function Panelled({ artistId, onRefused }: { artistId: string; onRefused: () => 
             {s.sources.map((row) => (
               <li key={`${row.zoneId ?? ''}|${row.questId}`} className="console__set">
                 <span className="Title-S console__setname">{row.title}</span>
-                <span className="Body-S console__muted">{row.zoneId ? copy.sources.zone(zoneName(row.zoneId)) : copy.sources.unknownZone}</span>
+                <span className="Body-S console__muted">{row.questId === 'q-blind' ? copy.sources.road : row.zoneId ? copy.sources.zone(zoneName(row.zoneId)) : copy.sources.unknownZone}</span>
                 <span className="Mono-M">{copy.sources.count(row.newFans)}</span>
               </li>
             ))}

@@ -40,9 +40,10 @@ export function bootStage(): Promise<void> {
       setFan({ id: fan.id, nickname, token }, frame)
     }
     await app.journey.simulateCrowd(organizer, undefined)
-    // Mock mode accepts any organizer key; an artist's key is its id.
+    // Mock mode accepts any organizer key; an artist's or a brand's key is its id.
     setStaffKey('organizer', 'demo')
     setStaffKey('artist', 'ostra')
+    setStaffKey('brand', 'pulse')
     sessionStorage.setItem(READY_KEY, '1')
     sessionStorage.removeItem(BOOT_KEY)
   })()

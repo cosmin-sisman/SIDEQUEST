@@ -24,7 +24,7 @@ export function templateTitles(f: Facts): NightRecap['titles'] {
   return {
     opening: `Your ${f.day} at ${f.festivalName}`,
     quests: `${f.questsDone} ${f.questsDone === 1 ? 'quest' : 'quests'}, ${f.points} points`,
-    closing: f.discovered ? `You found ${f.discovered.name}. See you next year` : 'See you next year',
+    closing: f.discovered ? `You found ${f.discovered.name}. The road goes on` : 'The road goes on',
   };
 }
 
@@ -54,7 +54,9 @@ const mine: Query<void, NightRecap> = (state, ctx, actor) => {
   }
 
   const scheduled = new Set(concerts.filter((s) => profile.scheduleSetIds.includes(s.id)).map((s) => s.artistId));
-  const found = artists.find((a) => !profile.favoriteIds.includes(a.artistId) && !scheduled.has(a.artistId));
+  // A yes to the song without the name came before the schedule, so that artist is a find too.
+  const heardBlind = new Set((state.journey.blind[fanId] ?? []).filter((r) => r.liked).map((r) => r.artistId));
+  const found = artists.find((a) => !profile.favoriteIds.includes(a.artistId) && (heardBlind.has(a.artistId) || !scheduled.has(a.artistId)));
   const discovered = found
     ? { artistId: found.artistId, name: found.name, genres: content.artists.find((a) => a.id === found.artistId)?.genres ?? [] }
     : null;
@@ -77,7 +79,10 @@ const mine: Query<void, NightRecap> = (state, ctx, actor) => {
   const facts: Facts = {
     nickname: profile.nickname,
     festivalName: content.name,
-    day: new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: content.timezone }).format(dayMs),
+    // The demo clock jumps, so a check-in can read as a day with no festival: then it was the weekend.
+    day: content.days.includes(new Intl.DateTimeFormat('en-CA', { timeZone: content.timezone }).format(dayMs))
+      ? new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: content.timezone }).format(dayMs)
+      : 'weekend',
     artists,
     discovered,
     questsDone: checkin.completed(state, fanId).size,

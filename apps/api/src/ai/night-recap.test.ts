@@ -17,7 +17,7 @@ const recap: NightRecap = {
   points: 150,
   rewards: [{ rewardId: 'smoothie', name: 'Free smoothie' }],
   brands: [{ brandId: 'pulse', name: 'Pulse', stationName: 'Pulse stand' }],
-  titles: { opening: 'Your Saturday at Aurora Fest', quests: '2 quests, 150 points', closing: 'You found Ostra. See you next year' },
+  titles: { opening: 'Your Saturday at Aurora Fest', quests: '2 quests, 150 points', closing: 'You found Ostra. The road goes on' },
   aiAssisted: false,
 };
 

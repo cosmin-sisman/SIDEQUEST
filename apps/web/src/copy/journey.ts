@@ -186,7 +186,7 @@ export const journey = {
         'Control room: what the crowd falls for, before anyone knows the names.',
       ],
       live: [
-        'Mara: “You chose this blind”: Ostra is on stage now.',
+        'Mara: “You chose this blind”: Ostra is on stage now. Check in with the code from Forest Stage QR.',
         'Both: People → Introduce me. Trade codes, keep each other.',
         'Control room: launch the moment. Tap “I’m in” on both phones.',
         'Big screen: the lights are counted live.',
@@ -195,10 +195,10 @@ export const journey = {
         'Mara: what you came for, what you leave with.',
         'Pick how it felt, then the next chapter.',
         'Andrei: People → join with Mara’s crew code. The stranger is in the crew.',
-        'Control room: what the festival knows on Monday morning.',
+        'Control room: what the festival knows on Monday morning. Ostra: where the new fans came from.',
       ],
     },
-    panes: { control: 'Control room', screen: 'Big screen', station: 'Pulse stand', artist: 'Ostra' } as const,
+    panes: { control: 'Control room', screen: 'Big screen', store: 'Volta store', ostraQr: 'Forest Stage QR', station: 'Pulse stand', artist: 'Ostra' } as const,
     open: 'Open alone',
   },
 } as const

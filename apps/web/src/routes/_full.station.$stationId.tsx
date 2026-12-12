@@ -61,7 +61,8 @@ function StationScreen() {
             {data.code}
           </p>
         </div>
-        {apiMode === 'mock' && (
+        {/* On the demo stage the phones are next to this screen: the code is enough. */}
+        {apiMode === 'mock' && window.self === window.top && (
           <a href={absoluteUrl} target="_blank" rel="noreferrer" className="Body-S" style={styles.mockLink}>
             {copy.mockLink}
           </a>
