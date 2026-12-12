@@ -7,5 +7,5 @@ export const stations: Station[] = [
   { id: 'st-sonic', name: 'Sonic booth', zoneId: 'F', brandId: 'sonic' },
   { id: 'st-taco', name: 'Taco Lab', zoneId: 'B', brandId: 'taco-lab' },
   { id: 'st-padure', name: 'Forest Stage QR', zoneId: 'F', brandId: null },
-  { id: 'st-volta-store', name: 'Volta Store · Piața Romană', zoneId: null, brandId: 'volta' },
+  { id: 'st-volta-store', name: 'Volta Store · Piața Romană', zoneId: null, brandId: 'volta' }, // english-check: allow — a proper name keeps its Romanian spelling
 ];

@@ -2,9 +2,9 @@ import type { Artist } from '@sidequest/contracts';
 
 // Invented artists. Edit freely: concerts point at these ids.
 export const artists: Artist[] = [
-  { id: 'dora-vant', name: 'Dora Vânt', genres: ['pop'] },
+  { id: 'dora-vant', name: 'Dora Vânt', genres: ['pop'] }, // english-check: allow — a proper name keeps its Romanian spelling
   { id: 'kaspian', name: 'Kaspian', genres: ['electronic'] },
-  { id: 'sora-mica', name: 'Sora Mică', genres: ['pop', 'indie'] },
+  { id: 'sora-mica', name: 'Sora Mică', genres: ['pop', 'indie'] }, // english-check: allow — a proper name keeps its Romanian spelling
   { id: 'elektra-9', name: 'Elektra 9', genres: ['techno'] },
   { id: 'mirko-sol', name: 'Mirko Sol', genres: ['house'] },
   { id: 'ostra', name: 'Ostra', genres: ['indie', 'hiphop'] },

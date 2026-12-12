@@ -35,8 +35,8 @@ export const quests: Quest[] = [
     brandId: 'volta',
     artistId: null,
     title: 'Visit the Volta store',
-    description: 'Scan the QR on the tablet at the Volta store in Piața Romană.',
-    location: { kind: 'city', lat: 44.4459, lng: 26.0976, address: 'Piața Romană, Bucharest' },
+    description: 'Scan the QR on the tablet at the Volta store in Piața Romană.', // english-check: allow — a proper name keeps its Romanian spelling
+    location: { kind: 'city', lat: 44.4459, lng: 26.0976, address: 'Piața Romană, Bucharest' }, // english-check: allow — a proper name keeps its Romanian spelling
     stationId: 'st-volta-store',
     points: 50,
     durationMin: 10,
