@@ -43,7 +43,9 @@ function RewardsScreen() {
             {ready.length === 0 ? (
               <p className="Body-M fan-muted">{fan.rewards.empty}</p>
             ) : (
-              ready.map((reward) => <ReadyReward key={reward.id} reward={reward} festival={festival} />)
+              <div className="fan-grid">
+                {ready.map((reward) => <ReadyReward key={reward.id} reward={reward} festival={festival} />)}
+              </div>
             )}
           </section>
 
@@ -52,9 +54,11 @@ function RewardsScreen() {
               <h2 id="rewards-locked" className="Label fan-eyebrow">
                 {copy.lockedTitle}
               </h2>
-              {locked.map((reward) => (
-                <LockedReward key={reward.id} reward={reward} festival={festival} />
-              ))}
+              <div className="fan-grid">
+                {locked.map((reward) => (
+                  <LockedReward key={reward.id} reward={reward} festival={festival} />
+                ))}
+              </div>
             </section>
           )}
 
@@ -63,17 +67,19 @@ function RewardsScreen() {
               <h2 id="rewards-used" className="Label fan-eyebrow">
                 {copy.usedTitle}
               </h2>
-              {used.map((reward) => (
-                <article key={reward.id} className="fan-card">
-                  <div className="fan-between">
-                    <h3 className="Title-S">{reward.name}</h3>
-                    <Chip kind="selected" icon="check">
-                      {fan.rewards.used}
-                    </Chip>
-                  </div>
-                  <Source reward={reward} festival={festival} />
-                </article>
-              ))}
+              <div className="fan-grid">
+                {used.map((reward) => (
+                  <article key={reward.id} className="fan-card">
+                    <div className="fan-between">
+                      <h3 className="Title-S">{reward.name}</h3>
+                      <Chip kind="selected" icon="check">
+                        {fan.rewards.used}
+                      </Chip>
+                    </div>
+                    <Source reward={reward} festival={festival} />
+                  </article>
+                ))}
+              </div>
             </section>
           )}
         </>

@@ -51,6 +51,60 @@ p {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* Desktop and laptop (from 1024 px): the tab bar becomes a left sidebar and the screens get
+   the width; joining becomes a centred card. Below 1024 px nothing here applies. */
+@media (min-width: 1024px) {
+  .app-night__column--tabs {
+    max-width: 1200px;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+  }
+  .app-night__column--tabs .app-night__main {
+    grid-column: 2;
+    grid-row: 1;
+    padding: var(--space-32) var(--space-48);
+  }
+  .app-night__column--tabs .app-night__tabs {
+    grid-column: 1;
+    grid-row: 1;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    padding: var(--space-32) var(--space-16);
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: var(--space-4);
+    border-top: 0;
+    border-right: 1px solid var(--color-night-line);
+  }
+  .app-night__column--tabs .app-night__tabs .sq-tab {
+    width: auto;
+    flex-direction: row;
+    gap: var(--space-12);
+    padding: var(--space-12) var(--space-16);
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .app-night__column--tabs .app-night__tabs .sq-tab--active {
+    background: var(--color-night-raised);
+  }
+
+  .app-night__column--bare {
+    max-width: 640px;
+    padding: var(--space-48) 0;
+  }
+  .app-night__column--bare .app-night__main {
+    flex: none;
+    padding: var(--space-48);
+    background: var(--color-night-surface);
+    border: 1px solid var(--color-night-line);
+    border-radius: var(--radius-lg);
+  }
+}
+
 /* Paper: the staff screens, full width. */
 .app-paper {
   min-height: 100dvh;
