@@ -1,8 +1,9 @@
 import { JoinResponse } from '@sidequest/contracts'
 import { useMutation } from '@tanstack/react-query'
-import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
+import { createFileRoute, Link, redirect, useRouter } from '@tanstack/react-router'
 import { useMemo, useState, type FormEvent } from 'react'
 import { api, ApiError } from '@/api/client'
+import { adminCopy } from '@/copy/admin'
 import { errorText, fan as copy } from '@/copy/fan'
 import { Button, Chip, Logo } from '@/ds'
 import { useFestival } from '@/fan/data'
@@ -128,6 +129,9 @@ function JoinScreen() {
       <Button type="submit" block disabled={!valid || join.isPending}>
         {next?.startsWith('/c/') ? copy.join.submitFromQr : copy.join.submit}
       </Button>
+      <Link to="/admin" className="Caption fan-staff">
+        {adminCopy.joinLink}
+      </Link>
     </form>
   )
 }
