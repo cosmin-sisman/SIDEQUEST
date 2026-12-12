@@ -40,7 +40,7 @@ export const FESTIVALS: FestivalAdmin[] = [
   { id: 'vatra', name: 'Vatra', city: 'Sibiu', status: 'ended', days: ['2026-09-11', '2026-09-13'], modules: ALL_ON, limits: { attendees: 5_000, brands: 4, questsPerBrand: 2, boostsPerBrand: 1 }, sample: true },
 ];
 
-export const SETTINGS: PlatformSettings = { photoSureFrom: 0.5, boostMultiplier: 2, invitationDays: 7, supportMinutes: 30 };
+export const SETTINGS: PlatformSettings = { photoSureFrom: 0.5, boostMultiplier: 2, invitationDays: 7, supportMinutes: 30, pushPerDay: 4, quietFromHour: 1, quietToHour: 9 };
 
 /** What fans already read about two of the brands when the demo opens. */
 export const BRAND_PAGES: Record<string, BrandPage> = {

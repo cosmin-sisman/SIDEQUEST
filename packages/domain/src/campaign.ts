@@ -22,6 +22,7 @@ import * as fan from './fan';
 import * as fraud from './fraud';
 import { DomainError, newEvent, payloadOf, type Command, type Ctx, type NewEvent, type Query, type ReduceCtx } from './kernel';
 import * as journey from './journey';
+import * as notify from './notify';
 import * as org from './org';
 import * as partners from './partners';
 import type { State } from './state';
@@ -36,9 +37,6 @@ export const CAMPAIGN_RULES = {
   minStartRate: 0.1,
   waveGapMin: 3,
   inviteTtlMin: 10,
-  maxInvitesPerDay: 4,
-  quietFromHour: 1,
-  quietToHour: 9,
 } as const;
 
 const MIN = 60_000;
@@ -213,15 +211,6 @@ function requireFan(state: State, actor: Actor): string {
   return actor.id;
 }
 
-/** Festival-local hour, for the quiet hours. */
-function localHour(ctx: Ctx, ms: number): number {
-  const hour = new Intl.DateTimeFormat('en-GB', { timeZone: ctx.content.timezone, hour: '2-digit', hourCycle: 'h23' }).format(ms);
-  return Number(hour);
-}
-function localDay(ctx: Ctx, ms: number): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: ctx.content.timezone }).format(ms);
-}
-
 // ─── Queries ─────────────────────────────────────────────────────────────────
 
 /** GET /api/admin/flow: places per zone and quest, and the notification funnel. Totals only. */
@@ -249,8 +238,8 @@ const flow: Query<void, AdminFlowResponse> = (state, ctx, actor) => {
         funnel: questFunnel(state, ctx, quest.id),
       };
     });
-  // Mock mode: every joined fan has the app open; nobody has phone notifications yet.
-  return { audience: { appOpen: fan.ids(state).length, pushEnabled: 0 }, zones, quests };
+  // Every joined fan counts as having the app open.
+  return { audience: { appOpen: fan.ids(state).length, pushEnabled: notify.phoneCount(state) }, zones, quests };
 };
 
 /** GET /api/admin/overview: the console's headline numbers, from recorded events only (B17). */
@@ -287,8 +276,7 @@ function nextWave(state: State, ctx: Ctx, quest: Quest): NewEvent | null {
   const now = ctx.festivalNowMs;
   const zoneId = zoneOfQuest(quest);
   if (!zoneId) return null;
-  const hour = localHour(ctx, now);
-  if (hour >= rules.quietFromHour && hour < rules.quietToHour) return null;
+  if (notify.quietUntil(state, ctx) !== null) return null;
   if (crowdLevel(org.densityByZone(state, ctx)[zoneId] ?? 0).paused) return null;
   if (quest.window && (now < Date.parse(quest.window.start) || now >= Date.parse(quest.window.end))) return null;
 
@@ -315,8 +303,6 @@ function nextWave(state: State, ctx: Ctx, quest: Quest): NewEvent | null {
   const want = places === null ? Infinity : Math.ceil((places - pending * rate) / rate);
   if (want <= 0) return null;
 
-  const today = localDay(ctx, now);
-  const invitesToday = (fanId: string) => c.waves.filter((w) => w.fanIds.includes(fanId) && localDay(ctx, w.sentMs) === today).length;
   const density = org.densityByZone(state, ctx);
   const simulated = journey.simulatedIds(state);
   const eligible = fan
@@ -326,7 +312,8 @@ function nextWave(state: State, ctx: Ctx, quest: Quest): NewEvent | null {
         !notified.has(fanId) &&
         !checkin.completed(state, fanId).has(quest.id) &&
         activeHold(state, ctx, fanId) === null &&
-        invitesToday(fanId) < rules.maxInvitesPerDay,
+        !notify.turnedOff(state, fanId, 'quests') &&
+        !notify.dayIsFull(state, ctx, fanId),
     )
     // Fans in crowded zones first: moving them helps most.
     .map((fanId, order) => ({ fanId, order, rho: density[fan.profile(state, fanId)?.zoneId ?? ''] ?? 0 }))

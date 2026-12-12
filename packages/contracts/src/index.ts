@@ -5,3 +5,4 @@ export * from "./sse";
 export * from "./session";
 export * from "./journey";
 export * from "./access";
+export * from "./notify";

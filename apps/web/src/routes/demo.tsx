@@ -17,6 +17,8 @@ const copy = journey.demo
 /** Each staff screen, and the person who is signed in on it; the tablets and the big screen have nobody. */
 const PANES = {
   control: { to: '/control', who: 'a-ana' },
+  messages: { to: '/messages', who: 'a-ana' },
+  program: { to: '/console', who: 'a-ana' },
   partners: { to: '/partners', who: 'a-ana' },
   platform: { to: '/platform', who: 'a-irina' },
   brand: { to: '/brand/pulse', who: 'a-bea' },
@@ -31,8 +33,8 @@ const PANES = {
 type Pane = keyof typeof PANES
 /** The staff screens worth opening in each act. */
 const PANES_IN: Record<JourneyPhase, Pane[]> = {
-  before: ['control', 'store', 'screen', 'brand', 'platform'],
-  live: ['control', 'ostraQr', 'station', 'shuttle', 'photos', 'screen', 'brand', 'partners', 'artist', 'platform'],
+  before: ['control', 'messages', 'store', 'screen', 'brand', 'platform'],
+  live: ['control', 'program', 'messages', 'ostraQr', 'station', 'shuttle', 'photos', 'screen', 'brand', 'partners', 'artist', 'platform'],
   after: ['control', 'screen', 'brand', 'artist', 'platform'],
 }
 

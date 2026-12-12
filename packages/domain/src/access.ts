@@ -39,6 +39,7 @@ import * as checkin from './checkin';
 import { DomainError, newEvent, payloadOf, type Command, type Ctx, type Query, type ReduceCtx } from './kernel';
 import * as fan from './fan';
 import * as fraud from './fraud';
+import * as notify from './notify';
 import * as partners from './partners';
 import { FESTIVALS, LIVE_FESTIVAL, PEOPLE, SETTINGS } from './platform-seed';
 import { hashToken } from './session';
@@ -380,6 +381,7 @@ const overview: Query<void, PlatformOverview> = (state, ctx) => {
     { kind: 'brand_quest' as const, count: waiting.quests },
     { kind: 'boost' as const, count: waiting.boosts },
     { kind: 'brand_page' as const, count: waiting.pages },
+    { kind: 'broadcast' as const, count: notify.waiting(state) },
     { kind: 'moment' as const, count: state.ugc.submissions.filter((s) => s.status === 'pending').length },
     { kind: 'fraud' as const, count: fraud.openFlags(state) },
   ];

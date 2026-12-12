@@ -26,6 +26,9 @@ function SettingsScreen() {
               { key: 'boostMultiplier', label: copy.boostMultiplier, value: s.boostMultiplier, min: 2, max: 3 },
               { key: 'invitationDays', label: copy.invitationDays, value: s.invitationDays, min: 1, max: 30 },
               { key: 'supportMinutes', label: copy.supportMinutes, value: s.supportMinutes, min: 5, max: 60 },
+              { key: 'pushPerDay', label: copy.pushPerDay, value: s.pushPerDay, min: 1, max: 10 },
+              { key: 'quietFromHour', label: copy.quietFromHour, value: s.quietFromHour, min: 0, max: 23 },
+              { key: 'quietToHour', label: copy.quietToHour, value: s.quietToHour, min: 0, max: 23 },
             ]}
             save={copy.save}
             disabled={!canEdit}

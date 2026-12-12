@@ -12,7 +12,7 @@ const copy = access.platform
 
 export const Route = createFileRoute('/_staff/platform')({ component: PlatformScreen })
 
-const TODO_LINK = { festival_request: '/platform', brand_quest: '/quest-editor', boost: '/partners', brand_page: '/partners', moment: '/moderation', fraud: '/fraud' } as const
+const TODO_LINK = { festival_request: '/platform', brand_quest: '/quest-editor', boost: '/partners', brand_page: '/partners', broadcast: '/messages', moment: '/moderation', fraud: '/fraud' } as const
 
 /** The platform's home (A01, A02, A03, A11): every festival, its state, its modules and its limits. */
 function PlatformScreen() {

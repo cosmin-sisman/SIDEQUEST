@@ -45,8 +45,10 @@ export const PermissionModule = z.enum([
   'brand_boosts',
   'brand_page',
   'brand_messages',
+  'brand_notifications',
   'brand_team',
   'artist_panel',
+  'artist_notifications',
 ]);
 export type PermissionModule = z.infer<typeof PermissionModule>;
 export const PermissionAction = z.enum(['view', 'create', 'edit', 'approve', 'delete']);
@@ -172,6 +174,10 @@ export const PlatformSettings = z.object({
   boostMultiplier: z.number().int().min(2).max(3),
   invitationDays: z.number().int().min(1).max(30),
   supportMinutes: z.number().int().min(5).max(60),
+  /** Notifications a fan gets in one festival day, and the hours with none. Safety messages pass. */
+  pushPerDay: z.number().int().min(1).max(10),
+  quietFromHour: z.number().int().min(0).max(23),
+  quietToHour: z.number().int().min(0).max(23),
 });
 export type PlatformSettings = z.infer<typeof PlatformSettings>;
 export const PatchSettingsRequest = PlatformSettings.partial();
@@ -187,7 +193,7 @@ export const PlatformOverview = z.object({
   fans: z.object({ total: z.number().int(), simulated: z.number().int() }),
   checkins: z.number().int(),
   /** What waits for a person, with where to go. */
-  todo: z.array(z.object({ kind: z.enum(['festival_request', 'brand_quest', 'boost', 'brand_page', 'moment', 'fraud']), count: z.number().int().positive() })),
+  todo: z.array(z.object({ kind: z.enum(['festival_request', 'brand_quest', 'boost', 'brand_page', 'broadcast', 'moment', 'fraud']), count: z.number().int().positive() })),
 });
 export type PlatformOverview = z.infer<typeof PlatformOverview>;
 

@@ -30,7 +30,7 @@ export const MODULE_ACTIONS: Record<PermissionModule, Actions> = {
   crowd: ['view', 'edit'],
   quests: ['view', 'create', 'edit', 'approve'],
   stations: ['view', 'approve'],
-  notifications: ['create', 'approve'],
+  notifications: ['view', 'create', 'edit', 'approve'],
   moderation: ['view', 'approve'],
   fraud: ['view', 'approve'],
   partners: ['view', 'create', 'edit', 'approve'],
@@ -42,13 +42,16 @@ export const MODULE_ACTIONS: Record<PermissionModule, Actions> = {
   brand_boosts: ['view', 'create'],
   brand_page: ['view', 'edit'],
   brand_messages: ['view', 'create'],
+  brand_notifications: ['view', 'create'],
   brand_team: ['view', 'create', 'edit'],
   artist_panel: ['view'],
+  artist_notifications: ['view', 'create'],
 };
 export const MODULES = Object.keys(MODULE_ACTIONS) as PermissionModule[];
 
 const PLATFORM_ONLY: PermissionModule[] = ['accounts', 'roles', 'defaults', 'support'];
-const BRAND: PermissionModule[] = ['brand_stats', 'brand_quests', 'brand_boosts', 'brand_page', 'brand_messages', 'brand_team'];
+const BRAND: PermissionModule[] = ['brand_stats', 'brand_quests', 'brand_boosts', 'brand_page', 'brand_messages', 'brand_notifications', 'brand_team'];
+const ARTIST: PermissionModule[] = ['artist_panel', 'artist_notifications'];
 
 type Grants = Partial<Record<PermissionModule, Actions>>;
 const all = (...modules: PermissionModule[]): Grants => Object.fromEntries(modules.map((m) => [m, MODULE_ACTIONS[m]]));
@@ -60,10 +63,12 @@ export const BASE: Record<RoleId, Grants> = {
   platform_support: {
     ...view('festivals', 'roles', 'program', 'crowd', 'quests', 'stations', 'fraud', 'partners', 'team', 'stats', 'audit', 'brand_stats', 'artist_panel'),
     ...all('accounts', 'support', 'moderation'),
+    // The platform sees every message and can stop one; it never writes to a festival's fans.
+    notifications: ['view', 'edit'],
   },
   finance: view('festivals', 'partners', 'stats', 'audit'),
   festival_owner: {
-    ...view('brand_stats', 'brand_quests', 'brand_boosts', 'brand_page', 'brand_messages', 'artist_panel', 'audit'),
+    ...view('brand_stats', 'brand_quests', 'brand_boosts', 'brand_page', 'brand_messages', 'brand_notifications', 'artist_panel', 'artist_notifications', 'audit'),
     ...all('program', 'crowd', 'quests', 'stations', 'notifications', 'moderation', 'fraud', 'partners', 'team', 'stats'),
     festivals: ['view', 'edit'],
   },
@@ -75,9 +80,9 @@ export const BASE: Record<RoleId, Grants> = {
   station_staff: all('stations'),
   analyst: view('stats', 'crowd', 'partners', 'brand_stats', 'artist_panel'),
   brand_owner: all(...BRAND),
-  brand_editor: all('brand_stats', 'brand_quests', 'brand_boosts', 'brand_page', 'brand_messages'),
-  artist: all('artist_panel'),
-  artist_manager: all('artist_panel'),
+  brand_editor: all('brand_stats', 'brand_quests', 'brand_boosts', 'brand_page', 'brand_messages', 'brand_notifications'),
+  artist: all(...ARTIST),
+  artist_manager: all(...ARTIST),
 };
 
 /**
@@ -90,14 +95,14 @@ export function fixedByRule(role: RoleId, module: PermissionModule, action: Perm
   if (role === 'super_admin') return true;
   const level = LEVEL[role];
   if (level === 'brand') return BRAND.includes(module) ? undefined : false;
-  if (level === 'artist') return module === 'artist_panel' ? undefined : false;
+  if (level === 'artist') return ARTIST.includes(module) ? undefined : false;
   if (level === 'station') return module === 'stations' ? undefined : false;
-  // Only a brand's own people ask in its name; the festival and the platform look and answer.
-  if (BRAND.includes(module) && action !== 'view') return false;
+  // Only a partner's own people ask in its name; the festival and the platform look and answer.
+  if ((BRAND.includes(module) || ARTIST.includes(module)) && action !== 'view') return false;
   if (level === 'festival' && (PLATFORM_ONLY.includes(module) || (module === 'festivals' && action === 'create'))) return false;
   if (role === 'finance' && action !== 'view') return false;
   if (role === 'platform_support' && (module === 'roles' || module === 'defaults') && action === 'edit') return false;
-  if (module === 'notifications' && role !== 'festival_owner' && role !== 'festival_editor') return false;
+  if (module === 'notifications' && (action === 'create' || action === 'approve') && role !== 'festival_owner' && role !== 'festival_editor') return false;
   return undefined;
 }
 
@@ -142,6 +147,13 @@ export const CALLS: Record<string, Need> = {
   'journey.launchMoment': 'notifications.create',
   'journey.simulateCrowd': 'crowd.edit',
   'brand.stats': 'brand_stats.view',
+  'notify.board': 'notifications.view',
+  'notify.reach': 'notifications.view',
+  'notify.send': 'notifications.create',
+  'notify.decide': 'notifications.approve',
+  'notify.stop': 'notifications.edit',
+  'notify.asked': 'own:view',
+  'notify.ask': 'own:write',
   'partners.list': 'partners.view',
   'partners.admin': 'own:view',
   'partners.setPolicy': 'partners.edit',

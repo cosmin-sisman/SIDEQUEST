@@ -1,9 +1,12 @@
 import type { Clock, Festival, ZoneDensity } from '@sidequest/contracts'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { Button, Chip, Density } from '@/ds'
 import { consoleCopy as copy } from '@/copy/console'
 import { useClock, useDensity, useFestival, useMoveSet, usePatchZone, useSetClock } from '@/console/api'
+import { useCan } from '@/console/access'
+import { useBoard } from '@/console/messages'
+import { messagesCopy } from '@/copy/notify'
 import { Panel, Pending, StaffFrame, WriteError } from '@/console/StaffFrame'
 import { addMinutes, formatDayTime, formatTime, onDemoDay } from '@/console/time'
 
@@ -147,6 +150,8 @@ function DensityRow({ zone, name, onSet }: { zone: ZoneDensity; name: string; on
 function SetsPanel({ festival }: { festival: Festival }) {
   const clock = useClock()
   const moveSet = useMoveSet()
+  const canTell = useCan()('notifications.create')
+  const moved = useBoard(canTell).data?.suggestions.filter((s) => s.kind === 'schedule_change') ?? []
   const now = clock.data ? Date.parse(clock.data.festivalTime) : Date.parse(festival.demoOpensAt)
   const artist = (id: string) => festival.artists.find((a) => a.id === id)?.name ?? id
   const stage = (id: string) => festival.stages.find((s) => s.id === id)?.name ?? id
@@ -187,6 +192,14 @@ function SetsPanel({ festival }: { festival: Festival }) {
           ))}
         </ul>
       )}
+      {moved.map((s) => (
+        <p key={s.about} className="access__row">
+          <span className="Body-Strong access__grow">{s.title}</span>
+          <Link to="/messages" className="tabs__tab">
+            {messagesCopy.tellFans}
+          </Link>
+        </p>
+      ))}
       <WriteError error={moveSet.error} />
     </Panel>
   )

@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { api, ApiError } from '@/api/client'
 import { useAccess, useCan } from '@/console/access'
 import { Denied, SignIn } from '@/console/Account'
+import { AskToWrite } from '@/console/AskToWrite'
 import { BoostEffect, BoostsDesk, MomentsDesk, PageDesk, QuestsDesk, Segments, Stands } from '@/console/BrandDesk'
 import { Chat } from '@/console/Chat'
 import { useBrandAdmin } from '@/console/partners'
@@ -30,6 +31,7 @@ const NEEDS: Record<Tab, Permission> = {
   stand: 'brand_stats.view',
   moments: 'brand_stats.view',
   page: 'brand_page.view',
+  fans: 'brand_notifications.view',
   messages: 'brand_messages.view',
   team: 'brand_team.view',
 }
@@ -88,6 +90,7 @@ function Panelled({ brandId }: { brandId: string }) {
       )}
       {tab === 'moments' && <MomentsDesk {...props} />}
       {tab === 'page' && <PageDesk admin={admin.data} canEdit={asBrand && can('brand_page.edit')} />}
+      {tab === 'fans' && <AskToWrite partner={{ kind: 'brand', id: brandId }} festival={festival.data} canAsk={asBrand && can('brand_notifications.create')} />}
       {tab === 'messages' && (
         <Panel eyebrow={desk.messages.title}>
           <Chat brandId={brandId} messages={admin.data.messages} side={asBrand ? 'brand' : 'festival'} canWrite={asBrand ? can('brand_messages.create') : can('partners.edit')} />

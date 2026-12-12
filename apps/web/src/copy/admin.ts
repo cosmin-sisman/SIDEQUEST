@@ -24,7 +24,7 @@ export const adminCopy = {
     control: { name: 'Control room', does: 'Start here: the fans\' road before, live and after, and the button that lights up every phone.' },
     demo: { name: 'Demo stage', does: 'Two fans, the control room and the big screen side by side, act by act.' },
     console: { name: 'Console', does: 'The festival clock, live zone density and the schedule.' },
-    campaigns: { name: 'Places and notifications', does: 'Ask for people at a stand, send notification waves and follow who arrived.' },
+    campaigns: { name: 'Places and quest waves', does: 'Ask for people at a stand, send notification waves and follow who arrived.' },
     overview: { name: 'Overview', does: 'The night in numbers: fans, check-ins, rewards and fraud flags.' },
     zones: { name: 'Zones', does: 'The schematic map with walking times and live density.' },
     fraud: { name: 'Fraud', does: "Flagged check-ins waiting for a person's decision." },

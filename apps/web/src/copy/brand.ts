@@ -39,7 +39,7 @@ export const brandCopy = {
 
 /** The tabs around the numbers: what a brand asks for, and what the festival answers. */
 export const brandAdmin = {
-  tabs: { overview: 'Results', quests: 'Quests', boosts: 'Boosts', stand: 'At the stand', moments: 'From fans', page: 'Your page', messages: 'Messages', team: 'Team' },
+  tabs: { overview: 'Results', quests: 'Quests', boosts: 'Boosts', stand: 'At the stand', moments: 'From fans', page: 'Your page', fans: 'To fans', messages: 'Messages', team: 'Team' },
   asks: 'You ask, the festival decides. Nothing reaches a fan without its yes.',
   readOnly: 'You are looking as the festival. Only the brand asks here.',
   segments: { title: 'Who came', people: (n: number) => `${n} people`, none: 'Not enough people yet.', rule: 'A group shows only from 10 people up. No names, ever.' },

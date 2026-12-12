@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { Genre, Id, IsoDateTime, PhotoSeen, Quest, TimeWindow, UgcKind } from './content';
 import { JourneyPhase, MoodWord } from './journey';
 import { AccountStatus, Boost, BrandPage, BrandPolicy, FestivalAdmin, Invitation, PatchFestivalRequest, PatchSettingsRequest, PermissionAction, PermissionModule, RoleId } from './access';
+import { BroadcastDraft, BroadcastSender, NotifyTopic } from './notify';
 import { CampaignProposal, FraudDecision, FraudFlag, ZoneSource } from './api';
 
 // ─── The stored event (fixed shape) ────────────────────────────────────────
@@ -233,6 +234,25 @@ export const BrandPageSent = event('brand_page_sent', { brandId: Id, page: Brand
 export const BrandPageDecided = event('brand_page_decided', { brandId: Id, approved: z.boolean(), reason: z.string().nullable() });
 export const BrandMessageSent = event('brand_message_sent', { messageId: Id, brandId: Id, from: z.enum(['brand', 'festival']), text: z.string().min(1) });
 
+// ─── Messages to fans (F21). `at` is festival time ──────────────────────────
+
+/** A message the festival sends (`fanIds`: who gets it), or one a partner asks for (`waiting`, nobody yet). */
+export const BroadcastCreated = event('broadcast_created', {
+  broadcastId: Id,
+  draft: BroadcastDraft,
+  from: BroadcastSender,
+  waiting: z.boolean(),
+  fanIds: z.array(Id),
+  at: IsoDateTime,
+});
+export const BroadcastDecided = event('broadcast_decided', { broadcastId: Id, approved: z.boolean(), reason: z.string().nullable(), fanIds: z.array(Id), at: IsoDateTime });
+/** One step of the sending: these fans have it now; `phones`: of them, with notifications on the phone. */
+export const BroadcastDelivered = event('broadcast_delivered', { broadcastId: Id, fanIds: z.array(Id).min(1), phones: z.number().int().nonnegative(), at: IsoDateTime });
+export const BroadcastStopped = event('broadcast_stopped', { broadcastId: Id });
+export const BroadcastOpened = event('broadcast_opened', { broadcastId: Id, fanId: Id });
+export const NotificationsRead = event('notifications_read', { fanId: Id, itemIds: z.array(Id) });
+export const NotificationPrefsSet = event('notification_prefs_set', { fanId: Id, off: z.array(NotifyTopic), push: z.boolean() });
+
 export const DomainEvent = z.discriminatedUnion('type', [
   FanJoined,
   FanTastesSet,
@@ -292,6 +312,13 @@ export const DomainEvent = z.discriminatedUnion('type', [
   BrandPageSent,
   BrandPageDecided,
   BrandMessageSent,
+  BroadcastCreated,
+  BroadcastDecided,
+  BroadcastDelivered,
+  BroadcastStopped,
+  BroadcastOpened,
+  NotificationsRead,
+  NotificationPrefsSet,
 ]);
 export type DomainEvent = z.infer<typeof DomainEvent>;
 export type FanJoined = z.infer<typeof FanJoined>;

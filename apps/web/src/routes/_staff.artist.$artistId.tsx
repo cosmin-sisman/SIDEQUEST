@@ -4,6 +4,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { api, ApiError } from '@/api/client'
 import { useAccess, useCan } from '@/console/access'
 import { Denied, SignIn } from '@/console/Account'
+import { AskToWrite } from '@/console/AskToWrite'
 import { artistCopy as copy } from '@/copy/artist'
 import { Panel, Pending } from '@/console/StaffFrame'
 import { fanRecapCopy } from '@/copy/fan-recap'
@@ -30,6 +31,8 @@ function ArtistScreen() {
 }
 
 function Panelled({ artistId }: { artistId: string }) {
+  const can = useCan()
+  const level = useAccess().data?.level
   const stats = useQuery({
     queryKey: ['artist', artistId, 'stats'],
     queryFn: () => api.get(statsPath(artistId), ArtistStats, { as: 'artist' }),
@@ -113,6 +116,9 @@ function Panelled({ artistId }: { artistId: string }) {
         )}
       </Panel>
 
+      {can('artist_notifications.view') && (
+        <AskToWrite partner={{ kind: 'artist', id: artistId }} festival={festival.data} canAsk={(level === undefined || level === 'artist') && can('artist_notifications.create')} />
+      )}
       <FanRecapPanel artistId={artistId} />
     </div>
   )

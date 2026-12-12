@@ -1,6 +1,7 @@
 import { Link, Outlet } from '@tanstack/react-router'
 import { journey } from '@/copy/journey'
 import { MomentOverlay } from '@/journey/Moment'
+import { NotifyBanner } from '@/notify/Notify'
 import { Icon, type IconName } from '@/ds'
 
 /** The fan menu (specification §14.1). */
@@ -21,6 +22,7 @@ export function NightLayout({ tabs = false }: { tabs?: boolean }) {
           <Outlet />
         </main>
         {tabs && <FanTabBar />}
+        {tabs && <NotifyBanner />}
         {tabs && <MomentOverlay />}
       </div>
     </div>

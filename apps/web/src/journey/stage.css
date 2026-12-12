@@ -125,10 +125,12 @@ html:has(.stage, .stage__start) body {
 }
 .stage__tabs {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-20);
+  gap: var(--space-4) var(--space-20);
 }
 .stage__tab {
+  white-space: nowrap;
   padding: var(--space-4) 0;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -217,6 +219,7 @@ html:has(.stage, .stage__start) body {
     display: none;
   }
   .stage__tabs {
+    flex-wrap: nowrap;
     justify-content: flex-start;
     overflow-x: auto;
     padding: var(--space-8) var(--space-16);

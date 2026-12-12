@@ -9,6 +9,7 @@ import { controlCopy } from '@/copy/control'
 import { fanRecapCopy } from '@/copy/fan-recap'
 import { fraud } from '@/copy/fraud'
 import { map } from '@/copy/map'
+import { messagesCopy } from '@/copy/notify'
 import { questsAdmin } from '@/copy/quests-admin'
 import { simulator } from '@/copy/simulator'
 import { ugc } from '@/copy/ugc'
@@ -38,6 +39,7 @@ export const GROUPS: { title: string | null; level?: 'platform' | 'festival'; sc
     title: controlCopy.groups.live,
     screens: [
       screen(consoleCopy.nav.console, 'crowd.view', '/console'),
+      screen(messagesCopy.nav, 'notifications.view', '/messages'),
       screen(consoleCopy.nav.places, 'crowd.view', '/campaigns'),
       screen(map.console.nav, 'crowd.view', '/zones'),
       screen(consoleCopy.nav.overview, 'stats.view', '/overview'),

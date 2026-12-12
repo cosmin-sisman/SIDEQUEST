@@ -3,7 +3,7 @@
 export const consoleCopy = {
   nav: {
     console: 'Console',
-    places: 'Places and notifications',
+    places: 'Places and quest waves',
     overview: 'Overview',
   },
   clock: {
@@ -34,7 +34,7 @@ export const consoleCopy = {
     none: 'No more sets today.',
   },
   places: {
-    title: 'Places and notifications',
+    title: 'Places and quest waves',
     audience: 'Reachable now',
     appOpen: (n: number) => `${n} with the app open`,
     pushEnabled: (n: number) => `${n} with notifications on`,

@@ -142,6 +142,17 @@ export function auditEntry(event: StoredEvent, access: AccessState, content: Fes
       const { questId, active } = payloadOf(event, 'campaign_set')!;
       return { module: 'notifications', text: `Notifications for “${quest(questId)}”`, key: `campaign:${questId}`, after: yesNo(active), start: 'off' };
     }
+    case 'broadcast_created': {
+      const { draft, from, waiting, broadcastId } = payloadOf(event, 'broadcast_created')!;
+      const partner = from.kind === 'brand' ? brand(from.id!) : content.artists.find((a) => a.id === from.id)?.name;
+      return { module: 'notifications', text: waiting ? `${partner} asked to write to fans: “${draft.title}”` : `Wrote to fans: “${draft.title}”`, ...(waiting ? { key: `broadcast:${broadcastId}`, after: 'waiting' } : {}) };
+    }
+    case 'broadcast_decided': {
+      const { broadcastId, approved } = payloadOf(event, 'broadcast_decided')!;
+      return { module: 'notifications', text: "Answered a partner's message", key: `broadcast:${broadcastId}`, after: approved ? 'approved' : 'rejected' };
+    }
+    case 'broadcast_stopped':
+      return { module: 'notifications', text: 'Stopped a message to fans' };
     case 'moment_launched':
       return { module: 'notifications', text: `Started the moment “${payloadOf(event, 'moment_launched')!.title}”` };
     case 'ugc_moderated': {
