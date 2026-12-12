@@ -101,6 +101,11 @@ describe("what a file may contain", () => {
     ]);
   });
 
+  test("a marked line passes in a CRLF file too (a Windows checkout)", () => {
+    const crlf = `const a = 1\r\nconst t = "${aBreve}" // english-check: allow — a proper name\r\n`;
+    expect(scanText(crlf)).toEqual({ errors: [], warnings: [] });
+  });
+
   test("common Romanian identifier words warn, once per line, not English look-alikes", () => {
     const { errors, warnings } = scanText(
       [
