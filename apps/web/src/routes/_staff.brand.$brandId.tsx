@@ -4,6 +4,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, ApiError, apiMode } from '@/api/client'
 import { brandCopy as copy } from '@/copy/brand'
+import { CampaignAssistant } from '@/console/CampaignAssistant'
 import { Panel, WriteError } from '@/console/StaffFrame'
 import { formatDayTime, formatTime } from '@/console/time'
 import { Button, Chip, Density, StatCard } from '@/ds'
@@ -94,6 +95,8 @@ function Panelled({ brandId, onRefused }: { brandId: string; onRefused: () => vo
       <Panel eyebrow={s.summary.label}>
         <p className="Title-M">{s.summary.text}</p>
       </Panel>
+
+      <CampaignAssistant brandId={brandId} festival={festival.data} />
 
       <div className="console__stats">
         <StatCard label={copy.totals.shown} value={String(s.funnel.shown)} />
