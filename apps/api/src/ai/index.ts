@@ -1,5 +1,5 @@
-import type { BrandStats, NightRecap } from '@sidequest/contracts';
-import { brandSummary, nightRecap, titleLines, type BrandSummaryInput } from './functions';
+import type { BrandStats, CampaignDraft, CampaignProposal, NightRecap } from '@sidequest/contracts';
+import { brandSummary, campaignProposals, draftsOf, nightRecap, titleLines, type BrandSummaryInput, type CampaignInput } from './functions';
 import type { ModelSource } from './models';
 import { runAi, type AiFunction, type AiResult } from './router';
 
@@ -29,6 +29,13 @@ export class Ai {
     const { text, model } = await this.run(nightRecap, recap);
     const titles = model === 'stub' ? null : titleLines(text);
     return titles ? { ...recap, titles, aiAssisted: true } : recap;
+  }
+
+  /** A model's 3 drafts that passed the schema and the rules (`ai`), or none: the domain then uses its templates. */
+  async campaignProposals(input: CampaignInput): Promise<{ drafts?: CampaignDraft[]; source: CampaignProposal['source'] }> {
+    const { text, model } = await this.run(campaignProposals, input);
+    const drafts = model === 'stub' ? null : draftsOf(text, input);
+    return drafts ? { drafts, source: 'ai' } : { source: 'template' };
   }
 
   private run<I>(fn: AiFunction<I>, input: I): Promise<AiResult> {

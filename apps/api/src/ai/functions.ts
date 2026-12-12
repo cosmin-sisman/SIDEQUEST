@@ -1,4 +1,7 @@
-import type { BrandStats, NightRecap } from '@sidequest/contracts';
+import { CampaignDraft, type BrandStats, type NightRecap } from '@sidequest/contracts';
+import { assistant } from '@sidequest/domain';
+import { z } from 'zod';
+import { campaignProposalsSystem } from './prompts/campaign-proposals';
 import { brandSummarySystem } from './prompts/brand-summary';
 import { nightRecapSystem } from './prompts/night-recap';
 import type { AiFunction } from './router';
@@ -100,4 +103,54 @@ export const nightRecap: AiFunction<NightRecap> = {
   accept: (text, input) => titleLines(text) !== null && onlyKnownNumbers(text, nightFacts(input)),
   // Without a model, the domain's template titles stand.
   stub: ({ titles }) => [titles.opening, titles.quests, titles.closing].join('\n'),
+};
+
+/** What campaignProposals reads: the brand's objective and what the domain allows it to draft from. */
+export type CampaignInput = { objective: string; context: assistant.CampaignContext };
+
+const ThreeDrafts = z.array(CampaignDraft).length(3);
+
+/** The facts the model drafts from: ids, names and limits only. */
+function campaignFacts({ context }: CampaignInput) {
+  const { brand, stations, zones, rewards, festival } = context;
+  return {
+    brand: { id: brand.id, name: brand.name, category: brand.category, sellsAlcohol: brand.isAlcohol },
+    stations,
+    zones,
+    rewards,
+    festivalHours: { opens: festival.opens, closes: festival.closes, utcOffset: festival.offset },
+  };
+}
+
+/**
+ * The model's 3 drafts, or null. The guard: the JSON must match the contracts' schema, and every
+ * draft must pass the domain's rules (known zone, the brand's own station in that zone, a reward with
+ * stock for every place, 18+ for alcohol, a window inside the festival hours).
+ */
+export function draftsOf(text: string, input: CampaignInput): CampaignDraft[] | null {
+  const json = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  let value: unknown;
+  try {
+    value = JSON.parse(json);
+  } catch {
+    return null;
+  }
+  const parsed = ThreeDrafts.safeParse(value);
+  if (!parsed.success) return null;
+  return parsed.data.every((d) => assistant.problemsOf(d, input.context).length === 0) ? parsed.data : null;
+}
+
+export const campaignProposals: AiFunction<CampaignInput> = {
+  name: 'campaignProposals',
+  // Tried in order; a provider without a key in env is skipped. Structured JSON for 3 quests: a little more room.
+  routes: [
+    { model: 'google:gemini-3.8-flash', reasoning: 'low', maxOutputTokens: 2000 },
+    { model: 'openai:gpt-5.4-mini', reasoning: 'low', maxOutputTokens: 2000 },
+    { model: 'anthropic:claude-haiku-5-5', reasoning: 'low', maxOutputTokens: 2000 },
+  ],
+  system: campaignProposalsSystem,
+  prompt: (input) => `Objective: ${input.objective}\n\nFacts:\n${JSON.stringify(campaignFacts(input), null, 2)}`,
+  accept: (text, input) => draftsOf(text, input) !== null,
+  // Without a model, the domain's templates for the brand's category.
+  stub: ({ context }) => JSON.stringify(context.templates),
 };
