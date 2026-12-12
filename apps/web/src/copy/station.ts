@@ -4,7 +4,7 @@ export const station = {
   scanPrompt: 'Scan with your phone camera',
   codePrompt: 'Camera not working? Type this code in Quests',
   newCodeIn: (seconds: number) => `New code in ${seconds}s`,
-  mockLink: 'Mock mode: open the check-in link in a new tab',
+  mockLink: 'Mock mode: copy this check-in link into the fan’s tab (a new tab has no fan)',
   noQuest: 'No quest is open at this station right now.',
   loading: 'Starting the station…',
   offline: 'The station is not responding… Retrying automatically.',

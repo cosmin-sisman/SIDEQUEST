@@ -1,12 +1,12 @@
-import { Outlet, useLocation, useNavigate } from '@tanstack/react-router'
-import { TabBar, type IconName } from '@/ds'
+import { Link, Outlet } from '@tanstack/react-router'
+import { Icon, type IconName } from '@/ds'
 
 /** The fan menu (specification §14.1). */
-const FAN_TABS: { id: string; label: string; icon: IconName }[] = [
-  { id: 'now', label: 'Now', icon: 'zap' },
-  { id: 'quests', label: 'Quests', icon: 'sparkle' },
-  { id: 'schedule', label: 'Schedule', icon: 'calendar' },
-  { id: 'rewards', label: 'Rewards', icon: 'gift' },
+const FAN_TABS: { to: '/now' | '/quests' | '/schedule' | '/rewards'; label: string; icon: IconName }[] = [
+  { to: '/now', label: 'Now', icon: 'zap' },
+  { to: '/quests', label: 'Quests', icon: 'sparkle' },
+  { to: '/schedule', label: 'Schedule', icon: 'calendar' },
+  { to: '/rewards', label: 'Rewards', icon: 'gift' },
 ]
 
 /** The fan app: the night ground, a phone-wide column, and the tab bar when `tabs` is set. */
@@ -23,15 +23,19 @@ export function NightLayout({ tabs = false }: { tabs?: boolean }) {
   )
 }
 
+/**
+ * The design system's tab bar markup, with router links: real links (open in a new tab,
+ * readable by assistive tech) that still change screens without reloading the app.
+ */
 function FanTabBar() {
-  const navigate = useNavigate()
-  const active = useLocation({ select: (location) => location.pathname.split('/')[1] })
   return (
-    <TabBar
-      className="app-night__tabs"
-      tabs={FAN_TABS}
-      active={active}
-      onSelect={(id) => void navigate({ to: `/${id}` })}
-    />
+    <nav className="sq-tabbar app-night__tabs" aria-label="Main">
+      {FAN_TABS.map((tab) => (
+        <Link key={tab.to} to={tab.to} className="sq-tab" activeProps={{ className: 'sq-tab--active', 'aria-current': 'page' }}>
+          <Icon name={tab.icon} size={22} />
+          <span>{tab.label}</span>
+        </Link>
+      ))}
+    </nav>
   )
 }
