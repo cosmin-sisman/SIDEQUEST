@@ -47,12 +47,28 @@ function DemoStage() {
   )
 }
 
+/** On a phone the stage shows one screen at a time; the others stay open behind it, so they keep up. */
+const NARROW = '(max-width: 900px)'
+function useNarrow() {
+  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches)
+  useEffect(() => {
+    const query = window.matchMedia(NARROW)
+    const update = () => setNarrow(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+  return narrow
+}
+
 function Stage() {
+  const narrow = useNarrow()
+  const [view, setView] = useState<string>(PHONES[0].frame)
   const act = usePublicMoment().data?.phase
   const [pane, setPane] = useState<Pane>('control')
   const [armed, setArmed] = useState(false)
   const go = (next: JourneyPhase) => {
     setPane('control')
+    setView(PHONES[0].frame)
     void moveToAct(next)
   }
 
@@ -72,16 +88,37 @@ function Stage() {
           {armed ? copy.againConfirm : copy.again}
         </button>
       </header>
+      {act && narrow && (
+        <nav className="stage__views" role="tablist">
+          {[...PHONES.map((p) => ({ id: p.frame as string, name: p.nickname as string })), { id: 'staff', name: copy.staff }].map(({ id, name }) => (
+            <button key={id} type="button" role="tab" aria-selected={id === view} className="stage__view" onClick={() => setView(id)}>
+              {name}
+            </button>
+          ))}
+        </nav>
+      )}
+      {act && narrow && (
+        <details className="stage__hints" key={`hints-${act}`}>
+          <summary>{copy.hints}</summary>
+          <ol className="stage__steps">
+            {copy.steps[act].map((step) => (
+              <li key={step} className="Body-S">
+                {step}
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
       {act && (
         <div className="stage__body">
           {PHONES.map((p) => (
-            <figure key={p.frame} className="stage__phone">
+            <figure key={p.frame} className="stage__phone" data-off={narrow && view !== p.frame}>
               <figcaption className="Title-S">{p.nickname}</figcaption>
               {/* Each act opens the phones on their home. */}
-              <Scaled key={act} name={p.frame} src="/now" title={p.nickname} width={375} maxHeight={812} />
+              <Scaled key={act} name={p.frame} src="/now" title={p.nickname} width={narrow ? null : 375} maxHeight={812} />
             </figure>
           ))}
-          <section className="stage__staff">
+          <section className="stage__staff" data-off={narrow && view !== 'staff'}>
             <div className="stage__tabs" role="tablist">
               {PANES_IN[act].map((p) => (
                 <button key={p} type="button" role="tab" aria-selected={p === pane} className="stage__tab" onClick={() => setPane(p)}>
@@ -89,14 +126,16 @@ function Stage() {
                 </button>
               ))}
             </div>
-            <Scaled key={`${act}-${pane}`} name="sq-staff" src={PANES[pane]} title={copy.panes[pane]} width={1180} />
-            <ol className="stage__steps">
-              {copy.steps[act].map((step) => (
-                <li key={step} className="Body-S">
-                  {step}
-                </li>
-              ))}
-            </ol>
+            <Scaled key={`${act}-${pane}`} name="sq-staff" src={PANES[pane]} title={copy.panes[pane]} width={narrow ? null : 1180} />
+            {!narrow && (
+              <ol className="stage__steps">
+                {copy.steps[act].map((step) => (
+                  <li key={step} className="Body-S">
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            )}
           </section>
         </div>
       )}
@@ -104,13 +143,14 @@ function Stage() {
   )
 }
 
-/** A screen of the app at its real width, scaled to the room it gets here and as tall as that room, up to `maxHeight`. */
-function Scaled({ name, src, title, width, maxHeight = Infinity }: { name: string; src: string; title: string; width: number; maxHeight?: number }) {
+/** A screen of the app at its real width, scaled to the room it gets here and as tall as that room, up to `maxHeight`. With no width it simply fills the room. */
+function Scaled({ name, src, title, width, maxHeight = Infinity }: { name: string; src: string; title: string; width: number | null; maxHeight?: number }) {
   const box = useRef<HTMLDivElement>(null)
   const [{ scale, height }, setFit] = useState({ scale: 0, height: 0 })
+  const fluid = width === null
   useEffect(() => {
     const el = box.current
-    if (!el) return undefined
+    if (!el || width === null) return undefined
     const fit = () => {
       const byWidth = el.clientWidth / width
       // A short window shrinks a phone instead of cutting its tab bar off; a staff screen just gets shorter.
@@ -123,7 +163,7 @@ function Scaled({ name, src, title, width, maxHeight = Infinity }: { name: strin
   }, [width, maxHeight])
   return (
     <div className="stage__frame" ref={box}>
-      <iframe name={name} src={src} title={title} allow="autoplay" style={{ width, height, transform: `scale(${scale})`, marginRight: width * (scale - 1), marginBottom: height * (scale - 1) }} />
+      <iframe name={name} src={src} title={title} allow="autoplay" style={fluid ? { width: '100%', height: '100%' } : { width, height, transform: `scale(${scale})`, marginRight: width * (scale - 1), marginBottom: height * (scale - 1) }} />
     </div>
   )
 }

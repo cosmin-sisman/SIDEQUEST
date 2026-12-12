@@ -277,3 +277,26 @@
 .sq-paper .road__word--mine {
   color: inherit;
 }
+@media (max-width: 600px) {
+  .control__acts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-8);
+  }
+  .control__act {
+    padding: var(--space-12);
+  }
+  .control__act > .Body-S,
+  .control__now {
+    display: none;
+  }
+  .control__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .control__bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .control__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

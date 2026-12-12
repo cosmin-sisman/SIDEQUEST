@@ -173,6 +173,8 @@ export const journey = {
     againConfirm: 'Tap again: this clears the festival',
     httpMode: 'The demo stage runs in mock mode only.',
     preparing: 'Setting the stage…',
+    staff: 'Festival',
+    hints: 'What to try',
     now: 'Festival time',
     acts: {
       before: { name: 'Before', when: 'Tuesday, 18:00' },
