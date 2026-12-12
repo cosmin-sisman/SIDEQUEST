@@ -146,15 +146,17 @@
 
 .console__set {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-16);
+  gap: var(--space-8) var(--space-16);
 }
 
+/* An artist's name stays on one line; in a narrow column the button moves below instead. */
 .console__setname {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 max-content;
   display: flex;
   flex-direction: column;
+  white-space: nowrap;
 }
 
 .console__field {
