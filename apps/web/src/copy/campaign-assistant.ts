@@ -9,7 +9,7 @@ export const campaignAssistant = {
   proposing: 'Proposing…',
   tooShort: 'Write at least 10 characters.',
   none: 'No proposals yet.',
-  source: { ai: 'AI-assisted', template: 'From a template' },
+  source: { ai: 'AI-assisted', template: 'From a template', brand: 'Written by the brand' },
   status: { proposed: 'Waiting for the organizer', approved: 'Approved', dismissed: 'Dismissed' },
   simulation: 'SIMULATION',
   estimate: (visits: number, extra: number, from: string, to: string) =>

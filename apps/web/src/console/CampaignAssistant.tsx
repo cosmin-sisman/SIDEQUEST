@@ -13,7 +13,7 @@ import './assistant.css'
 const proposalsPath = (brandId: string) => `/api/brands/${encodeURIComponent(brandId)}/campaign-proposals`
 
 /** On the brand panel: the objective form and the brand's proposals, newest first. */
-export function CampaignAssistant({ brandId, festival }: { brandId: string; festival: Festival }) {
+export function CampaignAssistant({ brandId, festival, canAsk }: { brandId: string; festival: Festival; canAsk: boolean }) {
   const queryClient = useQueryClient()
   const key = ['brand', brandId, 'proposals']
   const proposals = useQuery({
@@ -36,22 +36,24 @@ export function CampaignAssistant({ brandId, festival }: { brandId: string; fest
   return (
     <Panel eyebrow={copy.title}>
       <p className="Body-M console__muted">{copy.lead}</p>
-      <form className="assistant__form" onSubmit={submit}>
-        <label className="console__field">
-          <span className="Label console__muted">{copy.objective}</span>
-          <textarea
-            className="console__input assistant__objective"
-            rows={2}
-            maxLength={400}
-            placeholder={copy.placeholder}
-            value={objective}
-            onChange={(e) => setObjective(e.target.value)}
-          />
-        </label>
-        <Button kind="ink" type="submit" disabled={propose.isPending}>
-          {propose.isPending ? copy.proposing : copy.propose}
-        </Button>
-      </form>
+      {canAsk && (
+        <form className="assistant__form" onSubmit={submit}>
+          <label className="console__field">
+            <span className="Label console__muted">{copy.objective}</span>
+            <textarea
+              className="console__input assistant__objective"
+              rows={2}
+              maxLength={400}
+              placeholder={copy.placeholder}
+              value={objective}
+              onChange={(e) => setObjective(e.target.value)}
+            />
+          </label>
+          <Button kind="ink" type="submit" disabled={propose.isPending}>
+            {propose.isPending ? copy.proposing : copy.propose}
+          </Button>
+        </form>
+      )}
       {short ? (
         <p className="Body-S console__error" role="alert">
           {copy.tooShort}
@@ -158,7 +160,7 @@ function ProposalCard({
         </span>
       </div>
       {draft.description ? <p className="Body-M">{draft.description}</p> : null}
-      <p className="Body-S console__muted">{copy.objectiveQuote(proposal.objective)}</p>
+      {proposal.objective && <p className="Body-S console__muted">{copy.objectiveQuote(proposal.objective)}</p>}
       <div className="console__row">
         <span className="Mono-M">{copy.points(draft.points)}</span>
         <span className="Body-S console__muted">{zone}</span>

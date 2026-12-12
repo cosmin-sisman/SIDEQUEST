@@ -16,12 +16,14 @@ import type {
   StoredEvent,
 } from '@sidequest/contracts';
 import { crowdLevel } from '@sidequest/engine';
+import * as access from './access';
 import * as checkin from './checkin';
 import * as fan from './fan';
 import * as fraud from './fraud';
 import { DomainError, newEvent, payloadOf, type Command, type Ctx, type NewEvent, type Query, type ReduceCtx } from './kernel';
 import * as journey from './journey';
 import * as org from './org';
+import * as partners from './partners';
 import type { State } from './state';
 
 /** Specification §7.5 and §10.7, demo scenarios "How the waves go". Durations in festival minutes. */
@@ -346,6 +348,7 @@ function nextWave(state: State, ctx: Ctx, quest: Quest): NewEvent | null {
 
 /** Waves for every active campaign. The host calls it every 5 s through the kernel's tick. */
 export const tick: Command<void, void> = (state, ctx) => {
+  if (!access.modulesOf(state.access).push) return { events: [] };
   const events = ctx.content.quests
     .filter((q) => state.campaign.active[q.id])
     .flatMap((q) => nextWave(state, ctx, q) ?? []);
@@ -404,7 +407,7 @@ const startQuest: Command<{ questId: string }, StartQuestResponse> = (state, ctx
   const events: NewEvent[] = [];
   if (current && current.questId !== quest.id) events.push(newEvent('quest_cancelled', actor, { fanId, questId: current.questId, reason: 'replaced' }));
   const holdUntil = iso(now + CAMPAIGN_RULES.holdMin * MIN);
-  const pointsShown = quest.points * crowd.multiplier;
+  const pointsShown = quest.points * Math.max(crowd.multiplier, partners.boostAt(state, quest.brandId, now));
   const invite = openInvites(state, ctx, fanId).find((w) => w.questId === quest.id);
   events.push(
     newEvent('quest_started', actor, {

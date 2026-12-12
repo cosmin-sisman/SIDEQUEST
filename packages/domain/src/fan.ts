@@ -20,6 +20,7 @@ import * as checkin from './checkin';
 import * as copilot from './copilot';
 import { DomainError, newEvent, payloadOf, type Command, type Ctx, type NewEvent, type Query, type ReduceCtx } from './kernel';
 import * as org from './org';
+import * as partners from './partners';
 import type { State } from './state';
 
 export type FanProfile = {
@@ -216,7 +217,7 @@ function questViews(state: State, ctx: Ctx, fanId: string, profile: FanProfile, 
     .filter((quest) => !quest.whenCrowded || crowd.open.has(quest.id) || done.has(quest.id) || hold?.questId === quest.id)
     .map((quest) => {
       const zoneId = zoneOf(quest);
-      const multiplier = zoneId ? crowdLevel(density[zoneId] ?? 0).multiplier : 1;
+      const multiplier = Math.max(zoneId ? crowdLevel(density[zoneId] ?? 0).multiplier : 1, partners.boostAt(state, quest.brandId, ctx.festivalNowMs));
       const started = hold?.questId === quest.id;
       return {
         ...quest,

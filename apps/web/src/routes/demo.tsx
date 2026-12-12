@@ -2,23 +2,46 @@ import type { JourneyPhase } from '@sidequest/contracts'
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { apiMode } from '@/api/client'
+import { DEMO_ACCOUNT } from '@/api/mock'
 import { journey } from '@/copy/journey'
 import { Button, Logo } from '@/ds'
 import { ACTS } from '@/journey/acts'
 import { usePublicMoment } from '@/journey/data'
 import { bootStage, moveToAct, PHONES, restartStage, stageBooting, stageReady } from '@/journey/stage'
+import { clearAccount, setAccount, STAFF_FRAME } from '@/session'
 import '@/journey/stage.css'
 
 export const Route = createFileRoute('/demo')({ component: DemoStage })
 
 const copy = journey.demo
-const PANES = { control: '/control', screen: '/screen', store: '/station/st-volta-store', ostraQr: '/station/st-padure', shuttle: '/station/st-shuttle', photos: '/moderation', station: '/station/st-pulse', artist: '/artist/ostra' } as const
+/** Each staff screen, and the person who is signed in on it; the tablets and the big screen have nobody. */
+const PANES = {
+  control: { to: '/control', who: 'a-ana' },
+  partners: { to: '/partners', who: 'a-ana' },
+  platform: { to: '/platform', who: 'a-irina' },
+  brand: { to: '/brand/pulse', who: 'a-bea' },
+  photos: { to: '/moderation', who: 'a-mihai' },
+  artist: { to: '/artist/ostra', who: 'a-ostra' },
+  screen: { to: '/screen', who: null },
+  store: { to: '/station/st-volta-store', who: null },
+  ostraQr: { to: '/station/st-padure', who: null },
+  shuttle: { to: '/station/st-shuttle', who: null },
+  station: { to: '/station/st-pulse', who: null },
+} as const
 type Pane = keyof typeof PANES
 /** The staff screens worth opening in each act. */
 const PANES_IN: Record<JourneyPhase, Pane[]> = {
-  before: ['control', 'store', 'screen'],
-  live: ['control', 'ostraQr', 'station', 'shuttle', 'photos', 'screen', 'artist'],
-  after: ['control', 'screen', 'artist'],
+  before: ['control', 'store', 'screen', 'brand', 'platform'],
+  live: ['control', 'ostraQr', 'station', 'shuttle', 'photos', 'screen', 'brand', 'partners', 'artist', 'platform'],
+  after: ['control', 'screen', 'brand', 'artist', 'platform'],
+}
+
+/** Signs the pane's person in before its screen loads. */
+function signPaneIn(pane: Pane): Pane {
+  const { who } = PANES[pane]
+  if (who) setAccount(`${DEMO_ACCOUNT}${who}`, STAFF_FRAME)
+  else clearAccount(STAFF_FRAME)
+  return pane
 }
 
 /** Two fans and the festival on one screen, act by act: what the presenter drives. */
@@ -64,10 +87,10 @@ function Stage() {
   const narrow = useNarrow()
   const [view, setView] = useState<string>(PHONES[0].frame)
   const act = usePublicMoment().data?.phase
-  const [pane, setPane] = useState<Pane>('control')
+  const [pane, setPane] = useState<Pane>(() => signPaneIn('control'))
   const [armed, setArmed] = useState(false)
   const go = (next: JourneyPhase) => {
-    setPane('control')
+    setPane(signPaneIn('control'))
     setView(PHONES[0].frame)
     void moveToAct(next)
   }
@@ -121,12 +144,12 @@ function Stage() {
           <section className="stage__staff" data-off={narrow && view !== 'staff'}>
             <div className="stage__tabs" role="tablist">
               {PANES_IN[act].map((p) => (
-                <button key={p} type="button" role="tab" aria-selected={p === pane} className="stage__tab" onClick={() => setPane(p)}>
+                <button key={p} type="button" role="tab" aria-selected={p === pane} className="stage__tab" onClick={() => setPane(signPaneIn(p))}>
                   {copy.panes[p]}
                 </button>
               ))}
             </div>
-            <Scaled key={`${act}-${pane}`} name="sq-staff" src={PANES[pane]} title={copy.panes[pane]} width={narrow ? null : 1180} />
+            <Scaled key={`${act}-${pane}`} name={STAFF_FRAME} src={PANES[pane].to} title={copy.panes[pane]} width={narrow ? null : 1180} />
             {!narrow && (
               <ol className="stage__steps">
                 {copy.steps[act].map((step) => (

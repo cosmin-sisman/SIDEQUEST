@@ -43,14 +43,16 @@ export class DomainHost implements OnApplicationBootstrap, OnModuleDestroy {
     clearInterval(this.ticker);
   }
 
-  /** The caller behind `Authorization: Bearer <credential>`: a role key, else a fan token, else null. */
+  /** The caller behind `Authorization: Bearer <credential>`: a role key, a fan token, the session of an accepted invitation, else null. */
   async actorFor(authorization: string | undefined): Promise<Actor | null> {
     const credential = /^Bearer\s+(.+)$/i.exec(authorization ?? '')?.[1]?.trim();
     if (!credential) return null;
     const role = this.env.ACCESS_KEYS.find((k) => k.key === credential);
     if (role) return role.id ? { kind: role.kind, id: role.id } : { kind: role.kind };
     const fanId = await this.app.session.fanIdForToken({ kind: 'system' }, { token: credential });
-    return fanId ? { kind: 'fan', id: fanId } : null;
+    if (fanId) return { kind: 'fan', id: fanId };
+    const accountId = await this.app.access.accountIdForToken({ kind: 'system' }, { token: credential });
+    return accountId ? { kind: 'account', id: accountId } : null;
   }
 }
 

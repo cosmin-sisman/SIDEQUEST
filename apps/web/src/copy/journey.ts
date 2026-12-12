@@ -61,6 +61,7 @@ export const journey = {
   },
 
   people: {
+    off: 'The festival closed this part for now.',
     tab: 'People',
     title: 'Your people',
     lead: 'The ones you come with, and the ones you have not met yet.',
@@ -112,6 +113,13 @@ export const journey = {
     body: 'Hold your phone up. Every screen lights up at the same second.',
     join: 'I’m in',
     waiting: 'You’re in. Hold it up.',
+    flash: {
+      ask: 'Use my flash too. The phone asks for the camera; nothing is filmed.',
+      asking: 'Say yes to the camera: that is how the flash turns on.',
+      ready: 'Your flash is ready. It turns on by itself.',
+      on: 'Your flash is on. Hold it towards the stage.',
+      none: 'This phone keeps its flash to itself. Your screen is the light.',
+    },
     watch: 'Not now',
     back: 'Back to the night',
     lights: (n: number) => (n === 1 ? 'light' : 'lights'),
@@ -195,6 +203,8 @@ export const journey = {
         'Mara: Quests → ask for one in your own words, then show the phone a cup.',
         'Control room: launch the moment. Tap “I’m in” on both phones.',
         'Big screen: the lights are counted live.',
+        'Pulse: ask for a boost. Brands: say yes. Mara’s Pulse quests show 2× points.',
+        'Platform: open Roles, take a right from the moderator, and their screen closes.',
       ],
       after: [
         'Mara: what you came for, what you leave with.',
@@ -203,7 +213,7 @@ export const journey = {
         'Control room: what the festival knows on Monday morning. Ostra: where the new fans came from.',
       ],
     },
-    panes: { control: 'Control room', screen: 'Big screen', store: 'Volta store', ostraQr: 'Forest Stage QR', station: 'Pulse stand', shuttle: 'Shuttle QR', photos: 'Photos', artist: 'Ostra' } as const,
+    panes: { control: 'Control room', partners: 'Brands', platform: 'Platform', brand: 'Pulse', screen: 'Big screen', store: 'Volta store', ostraQr: 'Forest Stage QR', station: 'Pulse stand', shuttle: 'Shuttle QR', photos: 'Photos', artist: 'Ostra' } as const,
     open: 'Open alone',
   },
 } as const

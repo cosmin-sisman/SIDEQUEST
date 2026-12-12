@@ -1,14 +1,19 @@
 import { z } from 'zod';
 import { Genre, Id, IsoDateTime, PhotoSeen, Quest, TimeWindow, UgcKind } from './content';
 import { JourneyPhase, MoodWord } from './journey';
+import { AccountStatus, Boost, BrandPage, BrandPolicy, FestivalAdmin, Invitation, PatchFestivalRequest, PatchSettingsRequest, PermissionAction, PermissionModule, RoleId } from './access';
 import { CampaignProposal, FraudDecision, FraudFlag, ZoneSource } from './api';
 
 // ─── The stored event (fixed shape) ────────────────────────────────────────
 
-export const ActorKind = z.enum(['fan', 'staff', 'organizer', 'brand', 'artist', 'system']);
+export const ActorKind = z.enum(['fan', 'staff', 'organizer', 'brand', 'artist', 'account', 'system']);
 export type ActorKind = z.infer<typeof ActorKind>;
 
-export const Actor = z.object({ kind: ActorKind, id: Id.optional() });
+/**
+ * A signed-in account arrives as `{ kind: 'account', id }`; the kernel checks its role and hands the
+ * slices the kind it acts as, with `accountId` set, so the log knows which person did it.
+ */
+export const Actor = z.object({ kind: ActorKind, id: Id.optional(), accountId: Id.optional() });
 export type Actor = z.infer<typeof Actor>;
 
 /**
@@ -165,7 +170,7 @@ export const UgcSubmitted = event('ugc_submitted', {
   kind: UgcKind,
   mediaId: Id,
   durationSec: z.number().nonnegative().nullable(),
-  consent: z.object({ artist: z.boolean(), festival: z.boolean() }),
+  consent: z.object({ artist: z.boolean(), festival: z.boolean(), brand: z.boolean().optional() }),
   anchor: z.object({ stationId: z.string().nullable(), checkinSeq: z.number().int().nonnegative().nullable() }),
   /** What the recogniser on the fan's phone saw (`photo_ai` quests); absent on other quests, `null` when it saw nothing it asked for. */
   seen: PhotoSeen.nullable().optional(),
@@ -208,6 +213,25 @@ export const MoodShared = event('mood_shared', { fanId: Id, words: z.array(MoodW
 export const ChapterPicked = event('chapter_picked', { fanId: Id, chapterId: Id });
 /** Demo crowd: these fans are simulated, and they just lived this part of the road. Every screen that counts them says so. */
 export const CrowdSimulated = event('crowd_simulated', { fanIds: z.array(Id).min(1), part: JourneyPhase });
+
+// ─── Accounts, roles, festivals and brands (F19, F20) ───────────────────────
+
+export const AccountInvited = event('account_invited', { invitation: Invitation, tokenHash: z.string().min(1) });
+export const InvitationRevoked = event('invitation_revoked', { invitationId: Id });
+export const InvitationAccepted = event('invitation_accepted', { invitationId: Id, accountId: Id, sessionHash: z.string().min(1) });
+export const AccountUpdated = event('account_updated', { accountId: Id, status: AccountStatus.optional(), role: RoleId.optional() });
+export const PermissionSet = event('permission_set', { role: RoleId, module: PermissionModule, action: PermissionAction, allowed: z.boolean() });
+export const FestivalAdded = event('festival_added', { festival: FestivalAdmin });
+export const FestivalUpdated = event('festival_updated', { festivalId: Id, patch: PatchFestivalRequest });
+export const SettingsUpdated = event('settings_updated', { patch: PatchSettingsRequest });
+export const SupportStarted = event('support_started', { accountId: Id, reason: z.string().min(1), until: IsoDateTime });
+export const SupportEnded = event('support_ended', {});
+export const BrandPolicySet = event('brand_policy_set', { brandId: Id, patch: BrandPolicy.partial() });
+export const BoostRequested = event('boost_requested', { boost: Boost });
+export const BoostDecided = event('boost_decided', { boostId: Id, approved: z.boolean(), reason: z.string().nullable(), start: IsoDateTime });
+export const BrandPageSent = event('brand_page_sent', { brandId: Id, page: BrandPage });
+export const BrandPageDecided = event('brand_page_decided', { brandId: Id, approved: z.boolean(), reason: z.string().nullable() });
+export const BrandMessageSent = event('brand_message_sent', { messageId: Id, brandId: Id, from: z.enum(['brand', 'festival']), text: z.string().min(1) });
 
 export const DomainEvent = z.discriminatedUnion('type', [
   FanJoined,
@@ -252,6 +276,22 @@ export const DomainEvent = z.discriminatedUnion('type', [
   MoodShared,
   ChapterPicked,
   CrowdSimulated,
+  AccountInvited,
+  InvitationRevoked,
+  InvitationAccepted,
+  AccountUpdated,
+  PermissionSet,
+  FestivalAdded,
+  FestivalUpdated,
+  SettingsUpdated,
+  SupportStarted,
+  SupportEnded,
+  BrandPolicySet,
+  BoostRequested,
+  BoostDecided,
+  BrandPageSent,
+  BrandPageDecided,
+  BrandMessageSent,
 ]);
 export type DomainEvent = z.infer<typeof DomainEvent>;
 export type FanJoined = z.infer<typeof FanJoined>;

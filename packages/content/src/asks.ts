@@ -8,6 +8,7 @@ export const asks: Record<string, string[]> = {
   'q-taco': ['I am hungry', 'I want to eat something', 'tacos', 'street food', 'late night snack'],
   'q-ostra-set': ['I want to see a concert now', 'live music right now', 'take me to a show', 'hip-hop concert'],
   'q-ugc-ostra': ['film the concert', 'make a video of the show', 'record a clip'],
+  'q-ugc-pulse': ['send a photo to a brand', 'share a photo of my drink', 'post a picture from the stand'],
   'q-ugc-volta': ['take a picture at a stand', 'photo with a brand'],
   'q-mate': ['meet somebody new', 'make a friend', 'I came alone', 'I feel lonely', 'find people like me', 'talk to a stranger'],
   'q-moment': ['something everyone does together', 'a magic moment with the whole crowd', 'lights and goosebumps'],

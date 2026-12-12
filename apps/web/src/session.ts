@@ -1,5 +1,5 @@
-// The browser session: the fan who joined, and the staff access key per role.
-// Both live in sessionStorage: one session per tab, so each tab can be another fan, the
+// The browser session: the fan who joined, the staff account, and the staff access key per role.
+// They live in sessionStorage: one session per tab, so each tab can be another fan, the
 // console or a station tablet. A reload keeps it; a new tab starts without one.
 
 export interface FanSession {
@@ -39,8 +39,30 @@ export function clearFan(): void {
   sessionStorage.removeItem(fanKey())
 }
 
+/** The demo stage's staff pane keeps its own account, so it can change person without signing the stage itself in. */
+export const STAFF_FRAME = 'sq-staff'
+const accountKey = (frame = window.name) => `sq-account${frame === STAFF_FRAME ? ':pane' : ''}`
+
+/** The signed-in account's session token (accounts and roles: spec §10.5). */
+export const getAccount = () => sessionStorage.getItem(accountKey())
+const accountListeners = new Set<() => void>()
+/** Tells the header and the screens that somebody else is signed in. */
+export function onAccountChange(listener: () => void): () => void {
+  accountListeners.add(listener)
+  return () => accountListeners.delete(listener)
+}
+export function setAccount(token: string, frame?: string): void {
+  sessionStorage.setItem(accountKey(frame), token)
+  for (const listener of accountListeners) listener()
+}
+export function clearAccount(frame?: string): void {
+  sessionStorage.removeItem(accountKey(frame))
+  for (const listener of accountListeners) listener()
+}
+
+/** What a staff request is signed with: the account, else this tab's key for the role. */
 export function getStaffKey(role: StaffRole): string | null {
-  return sessionStorage.getItem(staffKey(role))
+  return getAccount() ?? sessionStorage.getItem(staffKey(role))
 }
 
 export function setStaffKey(role: StaffRole, key: string): void {

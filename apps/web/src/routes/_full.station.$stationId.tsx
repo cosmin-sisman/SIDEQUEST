@@ -20,7 +20,7 @@ function StationScreen() {
     queryKey: ['station', stationId],
     queryFn: () => api.get(`/api/stations/${encodeURIComponent(stationId)}/qr`, StationQrResponse, { as: 'station' }),
     refetchInterval: REFRESH_MS,
-    retry: (count, error) => !(error instanceof ApiError && error.code === 'not_found') && count < 2,
+    retry: (count, error) => !(error instanceof ApiError && (error.code === 'not_found' || error.code === 'forbidden')) && count < 2,
   })
   const festival = useQuery({ queryKey: ['festival'], queryFn: () => api.get('/api/festival', GetFestivalResponse) })
 
@@ -31,6 +31,8 @@ function StationScreen() {
   if (qr.error instanceof ApiError && qr.error.code === 'not_found') {
     return <Centered>{copy.notFound}</Centered>
   }
+  // A stand's own account opens its own screen, not the one next door.
+  if (qr.error instanceof ApiError && qr.error.code === 'forbidden') return <Centered>{qr.error.message}</Centered>
   if (!qr.data) return <Centered>{qr.isError ? copy.offline : copy.loading}</Centered>
 
   const data = qr.data

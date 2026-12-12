@@ -16,7 +16,7 @@ The 60 fans around them are simulated and every staff screen says so. Mara, Andr
 | 1:20 | **Live** | Mara: "You chose this blind": Ostra is on stage now. Open **Forest Stage QR**, type its code in Mara's **Quests → Camera not working?** | +120 points |
 | 1:50 | | Both phones: **People → Introduce me to someone** | They are matched on hip-hop, get a meeting place and a first question. Type Andrei's code on Mara's phone, then **Keep** on both |
 | 2:15 | | Control room, **Where the crowd is**: **Fill** next to Main Stage, then **Simulate them walking** | Both phones say Main Stage is full and show quests where there is room. The panel says how many people have to move for it to reopen; after the walk the quests close by themselves |
-| 2:30 | | Control room: **Launch the moment**, then **I'm in** on both phones (8 seconds), then **Big screen** | Every phone and the big screen turn the same slow colours, with a live count |
+| 2:30 | | Control room: **Launch the moment**, then **I'm in** on both phones (8 seconds), then **Big screen** | Every phone and the big screen turn the same slow colours, with a live count. On a real phone the flash turns on at the same second, if the fan left the box ticked |
 | 3:05 | **After** | Mara's phone, scrolling | What Mara came for and what Mara leaves with. Pick how it felt, then **This one** on the next chapter |
 | 3:30 | | Andrei: **People → Join** with Mara's crew code | The stranger from Saturday is in the crew for the next festival |
 | 3:45 | | **Ostra** tab | New fans, and how many came from a song with no name |
@@ -31,6 +31,14 @@ The 60 fans around them are simulated and every staff screen says so. Mara, Andr
 | **Quests → In the city** (Before): **Open in maps** | The phone's own map app, with the way there |
 | **Quests → Share the ride home** (Live), then **Shuttle QR** | People going the same way, the phone's ride app, and points for the shuttle |
 
+| **Pulse** tab (Live): **Boosts → Ask for it**. **Brands** tab: **Open**, **Approve** | The brand asks, the festival decides. Mara's "Show us your smoothie" now pays 2× |
+| **Pulse** tab: the other tabs | Results, quests to ask for (by form or from an objective), the crowd at the stand, photos from fans who agreed, the brand's page, messages, its team |
+| **Platform** tab → **Roles and permissions → Moderator**: untick Moderation, See. Then the **Photos** tab | The moderator's screen closes. The server refuses the call too, not only the menu |
+| **Platform** tab → **Aurora 2027 → Open**: turn **People** off | Both phones lose that part at once; the **Audit log** says who did it |
+| **Platform** tab → **Accounts**: **See what they see** next to Bea, with a reason | Irina looks at Bea's panel, read only, for 30 minutes, and the log keeps the reason |
+| **Accounts → Invite someone**, then **Open it as the guest** | A link that works once and opens exactly one role |
+| Click the name in a staff screen's header | Any of the 14 demo people, from super admin to stand staff |
+
 The first search and the first photo need a few seconds and a connection: about 10 MB each, once.
 
 ## If something goes wrong
@@ -44,6 +52,10 @@ The first search and the first photo need a few seconds and a connection: about 
 - The songs are sounds synthesised in the app from each artist's genres, not recordings.
 - The photo AI recognises the kind of object (a cup, a bottle), never a brand or a person. The photo is read on the phone.
 - How full each zone is, the people walking, the ride companions, the wallet pass, the music account and the wristband payment are simulated, and the screens say so.
+- The people who sign in are invented and have no passwords. In production each person gets an account by invitation; the server side of that is built and tested, the sign-in with email or Google is not.
+- Invitations are not emailed: the link is copied.
+- Of the festivals on the platform only Aurora runs; the others are marked as samples.
+- The flash in "Light up the night" needs a phone whose browser lets a page use it. Where it does not, the screen lights up alone, and it says so.
 - The quest search understands English; a few Romanian words (food, drinks, quiet) work too.
 - The simulated crowd shows what the screens look like when full. Its numbers are not results.
 - Artists, brands and festivals are invented.

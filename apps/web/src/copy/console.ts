@@ -6,12 +6,6 @@ export const consoleCopy = {
     places: 'Places and notifications',
     overview: 'Overview',
   },
-  gate: {
-    title: 'Organizer access',
-    body: 'Enter the organizer key to open the console.',
-    label: 'Organizer key',
-    submit: 'Open the console',
-  },
   clock: {
     eyebrow: 'Festival clock',
     speed: (speed: number) => `${speed}× speed`,

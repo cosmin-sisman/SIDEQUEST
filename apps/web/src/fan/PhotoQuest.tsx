@@ -9,13 +9,11 @@ import { phone } from '@/copy/phone'
 import { ugc as ugcCopy } from '@/copy/ugc'
 import { Button, Chip } from '@/ds'
 import { uploadMedia } from '@/media'
-import { useMyUgc, useSubmitUgc } from './data'
+import { useMyUgc, useSettings, useSubmitUgc } from './data'
 import { MediaView } from './Ugc'
 import '@/fan/phone.css'
 
 const copy = phone.photo
-/** The same cut-off as the domain (ugc.ts PHOTO_SURE_FROM): under it a person decides. */
-const SURE_FROM = 0.5
 const MAX_SIDE = 1280
 
 type Look = { state: 'looking' } | { state: 'seen'; found: Found[] } | { state: 'failed' }
@@ -64,6 +62,8 @@ function Camera({ quest, rejected }: { quest: QuestView; rejected: string | null
   const [picked, setPicked] = useState<Picked | null>(null)
   const [error, setError] = useState<unknown>(null)
   const wanted = quest.photoOf ?? []
+  // The server's cut-off (a platform setting): under it a person decides.
+  const sureFrom = useSettings().data?.photoSureFrom ?? 1
 
   useEffect(() => {
     // Ready by the time the photo is taken; a failure shows when the photo is checked.
@@ -96,8 +96,8 @@ function Camera({ quest, rejected }: { quest: QuestView; rejected: string | null
 
   const found = picked?.look.state === 'seen' ? picked.look.found : []
   const match = found.find((f) => wanted.includes(f.label))
-  const sure = match !== undefined && match.score >= SURE_FROM
-  const other = found.find((f) => f.score >= SURE_FROM && !wanted.includes(f.label) && f.label !== 'person')
+  const sure = match !== undefined && match.score >= sureFrom
+  const other = found.find((f) => f.score >= sureFrom && !wanted.includes(f.label) && f.label !== 'person')
   const shown = match ?? other
   const percent = (f: Found) => Math.round(f.score * 100)
 

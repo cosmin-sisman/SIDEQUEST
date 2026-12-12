@@ -1,7 +1,7 @@
 import type { ActorKind } from '@sidequest/contracts';
 import { z } from 'zod';
 
-/** A role key: `role=key` or `role:id=key`, for example `staff:st-pulse=…` (the id is the station, brand or artist). */
+/** A role key: `role=key` or `role:id=key`, for example `staff:st-pulse=…` (the id is the station, brand, artist or account). */
 export type AccessKey = { kind: Exclude<ActorKind, 'fan' | 'system'>; id?: string; key: string };
 
 const AccessKeys = z
@@ -10,7 +10,7 @@ const AccessKeys = z
   .transform((raw, ctx): AccessKey[] => {
     const keys: AccessKey[] = [];
     for (const entry of raw.split(',').map((s) => s.trim()).filter(Boolean)) {
-      const match = /^(organizer|staff|brand|artist)(?::([^=]+))?=(.{8,})$/.exec(entry);
+      const match = /^(organizer|staff|brand|artist|account)(?::([^=]+))?=(.{8,})$/.exec(entry);
       if (!match) {
         ctx.addIssue({ code: 'custom', message: `ACCESS_KEYS entry "${entry.split('=')[0]}" is not role[:id]=key (a key of 8+ characters)` });
         return z.NEVER;

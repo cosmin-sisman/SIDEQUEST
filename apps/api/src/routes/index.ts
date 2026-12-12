@@ -2,6 +2,7 @@ import type { Actor } from '@sidequest/contracts';
 import type { DomainHost } from '../domain-host';
 import type { FastifyInstance } from '../fastify';
 import { HttpError, toErrorResponse } from '../errors';
+import { accessRoutes } from './access';
 import { artistRoutes } from './artist';
 import { assistantRoutes } from './assistant';
 import { brandRoutes } from './brand';
@@ -12,6 +13,7 @@ import { fanRecapRoutes } from './fan-recap';
 import { fraudRoutes } from './fraud';
 import { journeyRoutes } from './journey';
 import { orgRoutes } from './org';
+import { partnerRoutes } from './partners';
 import { questRoutes } from './quests';
 import { recapRoutes } from './recap';
 import { domainFn, type DomainApp, type Route } from './route';
@@ -19,7 +21,7 @@ import { sessionRoutes } from './session';
 import { ugcRoutes } from './ugc';
 
 /** Every route of the API. A slice's routes live in its own file. */
-export const routes: Route[] = [...sessionRoutes, ...fanRoutes, ...checkinRoutes, ...orgRoutes, ...campaignRoutes, ...brandRoutes, ...fraudRoutes, ...recapRoutes, ...artistRoutes, ...questRoutes, ...assistantRoutes, ...ugcRoutes, ...fanRecapRoutes, ...journeyRoutes];
+export const routes: Route[] = [...sessionRoutes, ...fanRoutes, ...checkinRoutes, ...orgRoutes, ...campaignRoutes, ...brandRoutes, ...fraudRoutes, ...recapRoutes, ...artistRoutes, ...questRoutes, ...assistantRoutes, ...ugcRoutes, ...fanRecapRoutes, ...journeyRoutes, ...accessRoutes, ...partnerRoutes];
 
 
 function parse(schema: Route['body'], value: unknown, what: string): Record<string, unknown> {
@@ -33,7 +35,7 @@ async function authorize(host: DomainHost, route: Route, authorization: string |
   const actor = await host.actorFor(authorization);
   if (route.auth === 'public') return actor ?? { kind: 'system' };
   if (!actor) throw new HttpError('unauthorized', 'A fan token or a role key is required.');
-  const allowed = route.auth === 'fan' ? actor.kind === 'fan' : (route.auth as readonly string[]).includes(actor.kind);
+  const allowed = route.auth === 'fan' ? actor.kind === 'fan' : actor.kind === 'account' || (route.auth as readonly string[]).includes(actor.kind);
   if (!allowed) throw new HttpError('forbidden', 'This credential may not call this route.');
   return actor;
 }

@@ -20,8 +20,7 @@ import {
   useNow,
   useQuests,
   useSetZone,
-  useStartQuest,
-} from '@/fan/data'
+  useStartQuest, useModule } from '@/fan/data'
 import { AfterHome } from '@/journey/AfterHome'
 import { BeforeHome } from '@/journey/BeforeHome'
 import { useJourney } from '@/journey/data'
@@ -44,6 +43,7 @@ function NowScreen() {
 
 function LiveNow() {
   const [intent, setIntent] = useState<CopilotIntent | null>(null)
+  const copilotOn = useModule('copilot')
   const now = useNow(intent)
   const festival = useFestival()
   const look = lookups(festival.data)
@@ -123,7 +123,7 @@ function LiveNow() {
             </section>
 
             {/* Below the top 3, so Now looks as before until the fan uses it. */}
-            <CopilotAsk now={now.data} intent={intent} onIntent={setIntent} />
+            {copilotOn && <CopilotAsk now={now.data} intent={intent} onIntent={setIntent} />}
 
             {now.data.paused.length > 0 && (
               <section className="fan-section fan-now__paused">

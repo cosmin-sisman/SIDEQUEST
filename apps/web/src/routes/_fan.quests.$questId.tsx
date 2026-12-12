@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { fan as copy } from '@/copy/fan'
 import { phone } from '@/copy/phone'
 import { Points } from '@/ds'
-import { lookups, useFestival, useQuests } from '@/fan/data'
+import { lookups, useBrandPage, useFestival, useQuests } from '@/fan/data'
 import { QuestActions } from '@/fan/QuestActions'
 import '@/fan/fan.css'
 
@@ -14,6 +14,7 @@ function QuestScreen() {
   const festival = useFestival()
   const look = lookups(festival.data)
   const quest = quests.data?.find((q) => q.id === questId)
+  const page = useBrandPage(quest?.brandId)
 
   return (
     <div className="fan-stack">
@@ -36,6 +37,13 @@ function QuestScreen() {
             <Points value={quest.points} multiplier={quest.multiplier > 1 ? quest.multiplier : undefined} />
           </div>
           <QuestActions quest={quest} />
+          {page && (
+            <section className="fan-card">
+              <p className="Label fan-eyebrow">{copy.quests.fromBrand(look.brandName(page.brandId) ?? page.brandId)}</p>
+              <h2 className="Title-S">{page.headline}</h2>
+              <p className="Body-M fan-muted">{page.story}</p>
+            </section>
+          )}
         </>
       )}
     </div>

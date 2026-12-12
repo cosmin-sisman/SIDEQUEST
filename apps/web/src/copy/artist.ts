@@ -5,13 +5,6 @@ export const artistCopy = {
   /** The artist the console's nav opens. */
   navArtistId: 'ostra',
   eyebrow: 'Artist panel',
-  gate: {
-    title: 'Artist access',
-    body: 'Enter your artist key to open your panel.',
-    mockHint: (artistId: string) => `Demo mode: the key is the artist id, “${artistId}”.`,
-    label: 'Artist key',
-    submit: 'Open the panel',
-  },
   set: (stage: string, from: string, to: string) => `${stage}, ${from}–${to}`,
   newFans: 'New fans',
   newFansNote: 'From recorded events only. A yes to a song without the name counts as the first step.',

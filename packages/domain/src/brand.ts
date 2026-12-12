@@ -1,10 +1,12 @@
 // The brand panel (§13.6, demo scenarios C8–C9): a brand's numbers, from recorded events only.
 // Owner: the console lane. The per-quest funnel and the check-ins come from the campaign slice,
 // the zone density from the org slice; this slice counts what only the brand panel needs.
-import type { Actor, BrandStats, StoredEvent } from '@sidequest/contracts';
+import { BrandStatPart, type Actor, type BrandStats, type Genre, type StoredEvent } from '@sidequest/contracts';
 import * as campaign from './campaign';
+import * as fan from './fan';
 import { DomainError, payloadOf, type Command, type Query, type ReduceCtx } from './kernel';
 import * as org from './org';
+import * as partners from './partners';
 
 /** Distinct fans per quest id, and claim counts per reward id. */
 export type BrandState = {
@@ -37,6 +39,8 @@ export function reduce(state: BrandState, event: StoredEvent, _ctx: ReduceCtx): 
 const HOUR = 60 * 60_000;
 /** The hours the panel lists before the current one, besides any earlier hour with check-ins. */
 const HOURS_BACK = 3;
+/** A segment smaller than this could point at a person. */
+const SEGMENT_MIN = 10;
 export const SUMMARY_LABEL = 'Summary from the numbers';
 
 /** The organizer sees every brand; a brand only itself. */
@@ -93,17 +97,38 @@ const stats: Query<{ brandId: string }, BrandStats> = (state, ctx, actor, { bran
     claimed: rewardRows.reduce((sum, r) => sum + r.claimed, 0),
   };
 
+  // Who came to the stand, by the music they picked. Fewer than 10 people is never shown, to anyone.
+  const visitors = new Set(partners.visitorsOf(state, ctx, brandId));
+  const byGenre = new Map<Genre, number>();
+  for (const id of visitors) for (const genre of fan.profile(state, id)?.genres ?? []) byGenre.set(genre, (byGenre.get(genre) ?? 0) + 1);
+  const segments = [...byGenre].filter(([, users]) => users >= SEGMENT_MIN).map(([genre, users]) => ({ genre, users })).sort((x, y) => y.users - x.users);
+
+  // Only whole hours that have ended: half an hour of boost says nothing.
+  const ended = perHour.filter((h) => Date.parse(h.hour) + HOUR <= ctx.festivalNowMs);
+  const boostedAt = (ms: number) => partners.boostAt(state, brandId, ms) > 1;
+  const boosted = ended.filter((h) => boostedAt(Date.parse(h.hour)) && boostedAt(Date.parse(h.hour) + HOUR - 1));
+  const others = ended.filter((h) => !boostedAt(Date.parse(h.hour)) && !boostedAt(Date.parse(h.hour) + HOUR - 1));
+  const average = (list: typeof perHour) => (list.length === 0 ? 0 : Math.round((list.reduce((sum, h) => sum + h.checkins, 0) / list.length) * 10) / 10);
+
+  // A brand gets the parts the festival shares; the others leave the server empty.
+  const hidden = actor.kind === 'brand' ? BrandStatPart.options.filter((part) => !partners.policyOf(state, brandId).stats.includes(part)) : [];
+  const off = (part: BrandStatPart) => hidden.includes(part);
+  const shownFunnels = off('funnel') ? [] : funnels;
+  const shownRewards = off('rewards') ? [] : rewardRows;
+
   return {
     brandId,
     window: { from: new Date(Math.min(...hours)).toISOString(), to: new Date(ctx.festivalNowMs).toISOString() },
-    funnel,
-    perHour,
-    segments: [],
+    funnel: off('funnel') ? { shown: 0, accepted: 0, checkedIn: 0, completed: 0, claimed: 0 } : funnel,
+    perHour: off('hours') ? [] : perHour,
+    segments: off('segments') ? [] : segments,
     aiSummary: null,
     source: zoneId ? 'events+sim' : 'events',
-    quests: funnels,
-    rewards: rewardRows,
-    summary: { label: SUMMARY_LABEL, text: summaryText(brand.name, funnels, rewardRows, checkins.length) },
+    quests: shownFunnels,
+    rewards: shownRewards,
+    summary: { label: SUMMARY_LABEL, text: off('funnel') ? '' : summaryText(brand.name, shownFunnels, shownRewards, checkins.length) },
+    boostEffect: off('boosts') || boosted.length === 0 ? null : { boosted: average(boosted), others: average(others), hours: boosted.length },
+    hidden,
   };
 };
 

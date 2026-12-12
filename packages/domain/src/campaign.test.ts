@@ -126,7 +126,7 @@ describe('campaign', () => {
       checkinsRejected: 1,
       rewardsClaimed: 1,
       rewardsRedeemed: 1,
-      quests: 44,
+      quests: 45,
       activeStations: 1,
       fraudFlags: 0,
     });

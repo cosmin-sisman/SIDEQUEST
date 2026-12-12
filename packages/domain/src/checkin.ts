@@ -34,6 +34,7 @@ import * as fraud from './fraud';
 import { DomainError, type Command, type Ctx, type Decision, type NewEvent, type Query, type ReduceCtx } from './kernel';
 import type { State } from './state';
 import * as org from './org';
+import * as partners from './partners';
 
 // ─── State ─────────────────────────────────────────────────────────────────
 
@@ -148,7 +149,9 @@ export function award(
   // No zone (an in-app quest, a city station): no density rule applies, so 1×.
   const zoneId = at ? (at.zoneId ?? questZone(quest)) : questZone(quest);
   const density = zoneId === null ? undefined : org.densityByZone(state, ctx)[zoneId];
-  const multiplier = density === undefined ? 1 : crowdLevel(density).multiplier;
+  const crowd = density === undefined ? 1 : crowdLevel(density).multiplier;
+  // A quiet zone and a brand's boost do not stack: the fan gets the higher one.
+  const multiplier = Math.max(crowd, partners.boostAt(state, quest.brandId, ctx.festivalNowMs));
   const pointsAwarded = quest.points * multiplier;
   const actor = { kind: 'fan', id: fanId } as const;
 

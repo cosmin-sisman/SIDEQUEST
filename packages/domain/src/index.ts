@@ -1,6 +1,9 @@
 export * from './kernel';
 export type { State } from './state';
 export { createMemoryLog } from './memory-log';
+export { CALLS, LEVEL, MODULE_ACTIONS } from './access-rules';
+export * as access from './access';
+export * as partners from './partners';
 export * as org from './org';
 export * as session from './session';
 export * as fan from './fan';

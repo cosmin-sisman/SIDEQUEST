@@ -8,7 +8,7 @@ export const checkin = {
 
   pointsTitle: (points: number) => `+${points} points`,
   total: (points: number) => `Total ${points}`,
-  doubleReason: '2× points: quiet zone',
+  doubleReason: '2× points right now',
   chainTitle: (name: string) => name,
   chainFallback: 'Chain',
   rewardUnlocked: (name: string) => `Reward unlocked: ${name}`,

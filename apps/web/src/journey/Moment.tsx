@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { journey } from '@/copy/journey'
 import { Button } from '@/ds'
 import { useJoinMoment, useJourney } from './data'
+import { mayHaveFlash, useFlash } from './flash'
 import './journey.css'
 
 const copy = journey.moment
@@ -41,6 +42,8 @@ export function MomentOverlay() {
   const join = useJoinMoment()
   const [hidden, setHidden] = useState<string | null>(null)
   const at = useMomentStage(moment)
+  const flash = useFlash(moment?.startsAt, moment?.endsAt)
+  const [withFlash, setWithFlash] = useState(mayHaveFlash)
   if (!moment || !at || hidden === moment.momentId || (at.stage === 'over' && (!moment.me || Date.now() > Date.parse(moment.endsAt) + OVER_MS))) return null
   const lit = moment.me && at.stage !== 'calling'
 
@@ -59,6 +62,7 @@ export function MomentOverlay() {
         <>
           <p className="moment__number">{moment.joined}</p>
           <p className="Title-M">{copy.live}</p>
+          {flash.state === 'on' && <p className="Body-S">{copy.flash.on}</p>}
         </>
       ) : (
         <>
@@ -66,11 +70,28 @@ export function MomentOverlay() {
           <p className="moment__big">{moment.title}</p>
           {at.stage === 'calling' && <p className="Mono-XL">{copy.inSeconds(at.secondsLeft)}</p>}
           {moment.me ? (
-            <p className="Title-S">{copy.waiting}</p>
+            <>
+              <p className="Title-S">{copy.waiting}</p>
+              {flash.state !== 'off' && <p className="Body-S">{copy.flash[flash.state]}</p>}
+            </>
           ) : (
             <>
               <p className="Body-M">{copy.body}</p>
-              <Button block icon="zap" disabled={join.isPending} onClick={() => join.mutate()}>
+              {mayHaveFlash() && (
+                <label className="moment__flash Body-S">
+                  <input type="checkbox" checked={withFlash} onChange={(e) => setWithFlash(e.target.checked)} />
+                  {copy.flash.ask}
+                </label>
+              )}
+              <Button
+                block
+                icon="zap"
+                disabled={join.isPending}
+                onClick={() => {
+                  join.mutate()
+                  if (withFlash) void flash.prepare()
+                }}
+              >
                 {copy.join}
               </Button>
               <button type="button" className="fan-link" onClick={() => setHidden(moment.momentId)}>

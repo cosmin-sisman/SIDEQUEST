@@ -2,6 +2,7 @@
 // command at a time. Both hosts (the web mock and the API) run it. No Node or DOM API, no clock
 // and no randomness here: everything comes in through Deps.
 import type { Actor, DomainEvent, ErrorCode, EventType, Festival, StoredEvent } from '@sidequest/contracts';
+import * as accessSlice from './access';
 import * as orgSlice from './org';
 import * as questsSlice from './quests';
 import { slices, type State } from './state';
@@ -134,12 +135,24 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
 
   // Quests are the content's plus the organizer's (quests.ts). Every reader reads them as
   // ctx.content.quests, so this is the one place they are merged; kept until the slice changes.
-  let merged: { quests: questsSlice.QuestsState; content: Festival } | null = null;
+  // What the festival turned off (access.ts) is paused in the same place.
+  type Merge = { quests: questsSlice.QuestsState; festivals: accessSlice.AccessState['festivals'] | undefined; content: Festival };
+  let merged: Merge | null = null;
   const contentOf = (current: StateOf<D>): Festival => {
-    const quests = (current as { quests?: questsSlice.QuestsState }).quests;
+    const { quests, access } = current as { quests?: questsSlice.QuestsState; access?: accessSlice.AccessState };
     if (!quests) return deps.content; // a kernel built without the quests slice (kernel tests)
-    if (merged?.quests !== quests) merged = { quests, content: { ...deps.content, quests: questsSlice.list({ quests }, deps.content) } };
+    if (merged?.quests !== quests || merged.festivals !== access?.festivals) {
+      const all = questsSlice.list({ quests }, deps.content);
+      merged = { quests, festivals: access?.festivals, content: { ...deps.content, quests: access ? accessSlice.applyModules(access, all) : all } };
+    }
     return merged.content;
+  };
+
+  // The one place that decides who may call what, for both hosts: a signed-in account becomes the
+  // kind its role acts as, or the call is refused before the slice sees it.
+  const enter = (current: StateOf<D>, actor: Actor, call: string, input: unknown): Actor => {
+    const { access } = current as { access?: accessSlice.AccessState };
+    return access ? accessSlice.enter(access, deps.now(), actor, call, input) : actor;
   };
 
   const ctxOf = (current: StateOf<D>): Ctx => {
@@ -166,10 +179,10 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
     return run;
   };
 
-  const runCommand = (fn: AnyFn, actor: Actor, input: unknown) =>
+  const runCommand = (call: string, fn: AnyFn, actor: Actor, input: unknown) =>
     serial(async () => {
       const current = await fold();
-      const decision = (await fn(current, ctxOf(current), actor, input)) as Decision<unknown>;
+      const decision = (await fn(current, ctxOf(current), enter(current, actor, call, input), input)) as Decision<unknown>;
       if (decision.events.length > 0) {
         const stored = await deps.log.append(decision.events, deps.now());
         apply(stored);
@@ -179,10 +192,10 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
       return decision.result;
     });
 
-  const runQuery = (fn: AnyFn, actor: Actor, input: unknown) =>
+  const runQuery = (call: string, fn: AnyFn, actor: Actor, input: unknown) =>
     serial(async () => {
       const current = await fold();
-      return fn(current, ctxOf(current), actor, input);
+      return fn(current, ctxOf(current), enter(current, actor, call, input), input);
     });
 
   const app: Record<string, unknown> = {
@@ -195,7 +208,7 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
       const failures: unknown[] = [];
       for (const n of names) {
         const tick = defs[n]!.tick;
-        if (tick) await runCommand(tick, { kind: 'system' }, undefined).catch((error: unknown) => failures.push(error));
+        if (tick) await runCommand(`${n}.tick`, tick, { kind: 'system' }, undefined).catch((error: unknown) => failures.push(error));
       }
       if (failures.length > 0) throw failures[0];
     },
@@ -203,8 +216,8 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
   };
   for (const n of names) {
     const bound: Record<string, unknown> = {};
-    for (const [k, fn] of Object.entries(defs[n]!.queries)) bound[k] = (actor: Actor, input: unknown) => runQuery(fn, actor, input);
-    for (const [k, fn] of Object.entries(defs[n]!.commands)) bound[k] = (actor: Actor, input: unknown) => runCommand(fn, actor, input);
+    for (const [k, fn] of Object.entries(defs[n]!.queries)) bound[k] = (actor: Actor, input: unknown) => runQuery(`${n}.${k}`, fn, actor, input);
+    for (const [k, fn] of Object.entries(defs[n]!.commands)) bound[k] = (actor: Actor, input: unknown) => runCommand(`${n}.${k}`, fn, actor, input);
     app[n] = bound;
   }
   return app as Kernel<D>;

@@ -72,7 +72,7 @@ function MomentRow({ moment: m, timeZone }: { moment: UgcSubmission; timeZone: s
         <p className="Body-Strong">{m.seen ? phone.moderation.saw(m.seen.label, Math.round(m.seen.score * 100)) : phone.moderation.sawNothing}</p>
       )}
       <p className="Body-S console__muted">
-        {copy.sent(formatTime(m.submittedTime, timeZone))} · {copy.consent(m.consent.artist, m.consent.festival)}
+        {copy.sent(formatTime(m.submittedTime, timeZone))} · {copy.consent(m.consent)}
       </p>
       {m.status === 'pending' ? (
         <div className="console__row">

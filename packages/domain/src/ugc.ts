@@ -34,9 +34,6 @@ import type { State } from './state';
 /** How long after a check-in at the quest's station a moment still counts (§9.4). */
 export const ANCHOR_WINDOW_MIN = 30;
 
-/** From this score the recogniser's answer counts on its own (the model's usual cut-off). */
-export const PHOTO_SURE_FROM = 0.5;
-
 // ─── State ─────────────────────────────────────────────────────────────────
 
 export interface Submission {
@@ -243,12 +240,12 @@ const submit: Command<UgcSubmitRequest & { questId: string }, UgcSubmission> = (
     mediaId: input.mediaId,
     durationSec: input.kind === 'clip' ? input.durationSec : null,
     // A photo quest is only a proof: no person looked at it, so it never joins a recap.
-    consent: looks ? { artist: false, festival: false } : { artist: input.consent.artist, festival: input.consent.festival },
+    consent: looks ? { artist: false, festival: false } : { artist: input.consent.artist, festival: input.consent.festival, brand: input.consent.brand ?? false },
     anchor,
     ...(looks ? { seen: input.seen ?? null } : {}),
   };
   const events: NewEvent[] = [newEvent('ugc_submitted', actor, payload)];
-  const sure = looks && input.seen && input.seen.score >= PHOTO_SURE_FROM && quest.photoOf?.includes(input.seen.label);
+  const sure = looks && input.seen && input.seen.score >= state.access.settings.photoSureFrom && quest.photoOf?.includes(input.seen.label);
   if (sure) {
     events.push(newEvent('ugc_moderated', { kind: 'system' }, { submissionId: payload.submissionId, decision: 'approved', reason: null }));
     events.push(...approvalAward(state, ctx, { fanId, questId: quest.id, stationId: anchor.stationId }));

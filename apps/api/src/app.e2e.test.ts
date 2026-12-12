@@ -297,4 +297,33 @@ describe('the API host', () => {
     expect(mine.json()).toMatchObject([{ submissionId, status: 'approved', nickname: null }]);
     expect(mine.json()[0].pointsAwarded).toBeGreaterThan(0);
   });
+
+  test('an invitation becomes an account whose role decides every call, until it is suspended', async () => {
+    const call = (method: 'GET' | 'POST' | 'PATCH', url: string, credential: string, payload?: object) => nest.inject({ method, url, headers: bearer(credential), ...(payload ? { payload } : {}) });
+    const invited = await call('POST', '/api/team/invitations', ORGANIZER_KEY, { name: 'Bogdan', email: 'bogdan@example.test', role: 'brand_owner', scopeIds: ['pulse'] });
+    expect(invited.statusCode).toBe(200);
+    const { token: link } = invited.json() as { token: string };
+
+    const accepted = await nest.inject({ method: 'POST', url: '/api/auth/accept', payload: { token: link } });
+    expect(accepted.statusCode).toBe(200);
+    const { token, account } = accepted.json() as { token: string; account: { id: string } };
+    expect((await nest.inject({ method: 'POST', url: '/api/auth/accept', payload: { token: link } })).statusCode).not.toBe(200);
+
+    expect((await call('GET', '/api/auth/me', token)).json()).toMatchObject({ level: 'brand', account: { membership: { role: 'brand_owner', scopeIds: ['pulse'] } } });
+    expect((await call('GET', '/api/brands/pulse/admin', token)).statusCode).toBe(200);
+    expect((await call('GET', '/api/brands/volta/admin', token)).statusCode).toBe(403);
+    expect((await call('GET', '/api/org/clock', token)).statusCode).toBe(200);
+    for (const url of ['/api/org/brands', '/api/audit', '/api/platform/roles', '/api/org/ugc']) expect((await call('GET', url, token)).statusCode).toBe(403);
+    expect((await call('POST', '/api/org/clock', token, { speed: 0 })).statusCode).toBe(403);
+    expect((await call('GET', '/api/me', token)).statusCode).toBe(403);
+
+    const asked = await call('POST', '/api/brands/pulse/quest-requests', token, {
+      type: 'visit', title: 'Second smoothie', description: 'Come back with a friend.', zoneId: 'D', stationId: 'st-pulse',
+      points: 30, durationMin: 10, window: null, maxPeople: null, rewardId: null,
+    });
+    expect(asked.json()).toMatchObject([{ source: 'brand', status: 'proposed' }]);
+
+    expect((await call('PATCH', `/api/team/accounts/${account.id}`, ORGANIZER_KEY, { status: 'suspended' })).statusCode).toBe(200);
+    expect((await call('GET', '/api/brands/pulse/admin', token)).statusCode).toBe(401);
+  });
 });

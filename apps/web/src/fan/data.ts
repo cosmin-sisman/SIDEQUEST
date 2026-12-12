@@ -11,6 +11,8 @@ import {
   InviteActionResponse,
   MeResponse,
   NightRecap,
+  PublicBrandPages,
+  PublicSettings,
   nowQueryOf,
   NowResponse,
   PutScheduleResponse,
@@ -21,6 +23,7 @@ import {
   UgcSubmission,
   type UgcSubmitRequest,
   type Festival,
+  type FestivalModule,
 } from '@sidequest/contracts'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
@@ -54,6 +57,15 @@ export const keys = {
 export const useFestival = () =>
   useQuery({ queryKey: keys.festival, queryFn: () => api.get('/api/festival', GetFestivalResponse) })
 export const useMe = () => useQuery({ queryKey: keys.me, queryFn: () => api.get('/api/me', MeResponse) })
+/** What the festival turned on, and how sure the photo AI must be. */
+export const useSettings = () => useQuery({ queryKey: ['settings'], queryFn: () => api.get('/api/settings', PublicSettings) })
+/** A module is on until the server says otherwise; the server refuses its calls either way. */
+export const useModule = (module: FestivalModule) => useSettings().data?.modules[module] ?? true
+/** What a brand says about itself, once the festival approved it. */
+export const useBrandPage = (brandId: string | null | undefined) => {
+  const pages = useQuery({ queryKey: ['brand-pages'], queryFn: () => api.get('/api/brand-pages', PublicBrandPages) })
+  return pages.data?.find((p) => p.brandId === brandId)
+}
 /** Now, planned around the copilot's intent when there is one (§11.1). */
 export const useNow = (intent: CopilotIntent | null = null) => {
   const query = nowQueryOf(intent)
