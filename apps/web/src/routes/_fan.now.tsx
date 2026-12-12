@@ -3,6 +3,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { ApiError } from '@/api/client'
 import { errorText, fan as copy } from '@/copy/fan'
+import { map as mapCopy } from '@/copy/map'
 import { Avatar, Button, Chip, NextSetCard, Points, QuestCard } from '@/ds'
 import {
   clock,
@@ -29,8 +30,8 @@ function NowScreen() {
   const look = lookups(festival.data)
 
   return (
-    <div className="fan-stack">
-      <header className="fan-between">
+    <div className="fan-stack fan-now">
+      <header className="fan-between fan-now__header">
         <div className="fan-row">
           <Avatar initials={(me.data?.nickname ?? '?').slice(0, 2)} color="violet" label={me.data?.nickname} />
           <h1 className="Title-M">{me.data ? copy.now.hello(me.data.nickname) : ' '}</h1>
@@ -38,14 +39,12 @@ function NowScreen() {
         {me.data && <Points value={me.data.points} />}
       </header>
 
-      <ZonePicker zoneId={now.data?.zoneId ?? null} />
-
-      {now.data && <ActiveHold now={now.data} />}
-      {now.data && <Invite now={now.data} />}
-
-      {now.data?.zoneId && (
-        <>
-          <section className="fan-section">
+      {/* Two columns from 1024 px; below that both wrappers are display: contents and the
+          blocks keep the phone order through their order classes (fan.css). */}
+      <div className="fan-now__side">
+        <ZonePicker zoneId={now.data?.zoneId ?? null} />
+        {now.data?.zoneId && (
+          <section className="fan-section fan-now__next">
             {/* The card carries its own eyebrow; the empty state needs one here. */}
             {now.data.nextConcert ? (
               <NextSetCard
@@ -68,42 +67,50 @@ function NowScreen() {
               </div>
             )}
           </section>
+        )}
+      </div>
 
-          <section className="fan-section">
-            <p className="Label fan-eyebrow">{copy.now.top}</p>
-            {now.data.items.length === 0 && <p className="Body-M fan-muted">{copy.now.topEmpty}</p>}
-            {now.data.items.map((item) => (
-              <Link key={item.questId} to="/quests/$questId" params={{ questId: item.questId }} className="fan-quest-link">
-                <QuestCard
-                  title={item.title}
-                  meta={copy.now.meta([look.brandName(item.brandId), look.zoneName(item.zoneId), copy.now.walk(item.walkMin)])}
-                  icon="zap"
-                  color={tileColor(item.questId)}
-                  reasons={item.reasons.slice(0, 2)}
-                  points={item.points}
-                  multiplier={item.multiplier > 1 ? item.multiplier : undefined}
-                />
-              </Link>
-            ))}
-          </section>
-
-          {now.data.paused.length > 0 && (
-            <section className="fan-section">
-              <p className="Label fan-eyebrow">{copy.now.paused}</p>
-              {now.data.paused.map((p) => (
-                <QuestCard
-                  key={p.questId}
-                  state="paused"
-                  title={look.quest(p.questId)?.title ?? p.questId}
-                  meta={copy.now.meta([look.zoneName(p.zoneId)])}
-                  pausedNote={copy.now.pausedNote[p.reason]}
-                  pausedLabel={copy.now.paused}
-                />
+      <div className="fan-now__main">
+        {now.data && <ActiveHold now={now.data} />}
+        {now.data && <Invite now={now.data} />}
+        {now.data?.zoneId && (
+          <>
+            <section className="fan-section fan-now__top">
+              <p className="Label fan-eyebrow">{copy.now.top}</p>
+              {now.data.items.length === 0 && <p className="Body-M fan-muted">{copy.now.topEmpty}</p>}
+              {now.data.items.map((item) => (
+                <Link key={item.questId} to="/quests/$questId" params={{ questId: item.questId }} className="fan-quest-link">
+                  <QuestCard
+                    title={item.title}
+                    meta={copy.now.meta([look.brandName(item.brandId), look.zoneName(item.zoneId), copy.now.walk(item.walkMin)])}
+                    icon="zap"
+                    color={tileColor(item.questId)}
+                    reasons={item.reasons.slice(0, 2)}
+                    points={item.points}
+                    multiplier={item.multiplier > 1 ? item.multiplier : undefined}
+                  />
+                </Link>
               ))}
             </section>
-          )}
-        </>
-      )}
+
+            {now.data.paused.length > 0 && (
+              <section className="fan-section fan-now__paused">
+                <p className="Label fan-eyebrow">{copy.now.paused}</p>
+                {now.data.paused.map((p) => (
+                  <QuestCard
+                    key={p.questId}
+                    state="paused"
+                    title={look.quest(p.questId)?.title ?? p.questId}
+                    meta={copy.now.meta([look.zoneName(p.zoneId)])}
+                    pausedNote={copy.now.pausedNote[p.reason]}
+                    pausedLabel={copy.now.paused}
+                  />
+                ))}
+              </section>
+            )}
+          </>
+        )}
+      </div>
     </div>
   )
 }
@@ -117,7 +124,7 @@ function ZonePicker({ zoneId }: { zoneId: string | null }) {
   const picking = open || !zoneId
 
   return (
-    <section className="fan-card">
+    <section className="fan-card fan-now__zone">
       {picking ? (
         <>
           <h2 className="Title-S">{copy.now.whereAreYou}</h2>
@@ -139,9 +146,14 @@ function ZonePicker({ zoneId }: { zoneId: string | null }) {
       ) : (
         <div className="fan-between">
           <span className="Body-Strong">{copy.now.youAreIn(look.zoneName(zoneId) ?? '')}</span>
-          <button type="button" className="fan-link" onClick={() => setOpen(true)}>
-            {copy.now.change}
-          </button>
+          <span className="fan-row">
+            <Link to="/map" className="fan-link">
+              {mapCopy.fan.link}
+            </Link>
+            <button type="button" className="fan-link" onClick={() => setOpen(true)}>
+              {copy.now.change}
+            </button>
+          </span>
         </div>
       )}
     </section>
@@ -162,7 +174,7 @@ function Invite({ now }: { now: NowResponse }) {
   const error = start.error ?? answer.error
 
   return (
-    <section className="fan-card fan-card--accent" aria-live="polite">
+    <section className="fan-card fan-card--accent fan-now__invite" aria-live="polite">
       <p className="Label fan-eyebrow">{copy.now.invite.label}</p>
       <h2 className="Title-M">{quest?.title ?? invite.questId}</h2>
       <p className="Caption fan-muted">
@@ -215,7 +227,7 @@ function ActiveHold({ now }: { now: NowResponse }) {
   const place = look.stationName(quest?.stationId) ?? quest?.title ?? hold.questId
 
   return (
-    <section className="fan-card fan-card--accent" aria-live="polite">
+    <section className="fan-card fan-card--accent fan-now__hold" aria-live="polite">
       <p className="Label fan-eyebrow">{copy.now.hold.title}</p>
       <h2 className="Title-M">{quest?.title ?? hold.questId}</h2>
       <p className="Body-M">

@@ -53,35 +53,39 @@ function QuestsScreen() {
 
       <CodeEntry />
 
-      {open.map((q) => (
-        <div key={q.id} className="fan-stack" style={{ gap: 'var(--space-8)' }}>
-          <Link to="/quests/$questId" params={{ questId: q.id }} className="fan-quest-link">
-            <QuestCard
-              title={q.title}
-              meta={meta(q)}
-              icon={q.status === 'completed' ? 'check' : 'zap'}
-              color={tileColor(q.id)}
-              points={q.points}
-              multiplier={q.multiplier > 1 ? q.multiplier : undefined}
-            />
-          </Link>
-          <QuestActions quest={q} />
-        </div>
-      ))}
+      <div className="fan-grid">
+        {open.map((q) => (
+          <div key={q.id} className="fan-stack" style={{ gap: 'var(--space-8)' }}>
+            <Link to="/quests/$questId" params={{ questId: q.id }} className="fan-quest-link">
+              <QuestCard
+                title={q.title}
+                meta={meta(q)}
+                icon={q.status === 'completed' ? 'check' : 'zap'}
+                color={tileColor(q.id)}
+                points={q.points}
+                multiplier={q.multiplier > 1 ? q.multiplier : undefined}
+              />
+            </Link>
+            <QuestActions quest={q} />
+          </div>
+        ))}
+      </div>
 
       {paused.length > 0 && (
         <section className="fan-section">
           <p className="Label fan-eyebrow">{copy.quests.paused}</p>
-          {paused.map((q) => (
-            <QuestCard
-              key={q.id}
-              state="paused"
-              title={q.title}
-              meta={meta(q)}
-              pausedNote={copy.quests.unavailable[q.unavailableReason!]}
-              pausedLabel={copy.quests.paused}
-            />
-          ))}
+          <div className="fan-grid">
+            {paused.map((q) => (
+              <QuestCard
+                key={q.id}
+                state="paused"
+                title={q.title}
+                meta={meta(q)}
+                pausedNote={copy.quests.unavailable[q.unavailableReason!]}
+                pausedLabel={copy.quests.paused}
+              />
+            ))}
+          </div>
         </section>
       )}
     </div>

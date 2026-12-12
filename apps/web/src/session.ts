@@ -8,7 +8,7 @@ export interface FanSession {
   token: string
 }
 
-export type StaffRole = 'station' | 'organizer' | 'brand'
+export type StaffRole = 'station' | 'organizer' | 'brand' | 'artist'
 
 const FAN_KEY = 'sq-fan'
 const staffKey = (role: StaffRole) => `sq-staff:${role}`

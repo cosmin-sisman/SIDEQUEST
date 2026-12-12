@@ -1,0 +1,64 @@
+/* The schematic zone map. The theme sets the ink; the density bands use the status colours. */
+.zmap {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-sans);
+}
+.zmap--night {
+  --zmap-ink: var(--color-night-text);
+  --zmap-muted: var(--color-night-muted);
+  --zmap-line: var(--color-night-line);
+  --zmap-surface: var(--color-night-raised);
+}
+.zmap--paper {
+  --zmap-ink: var(--color-paper-ink);
+  --zmap-muted: var(--color-paper-muted);
+  --zmap-line: var(--color-paper-line);
+  --zmap-surface: var(--color-paper-surface);
+}
+
+.zmap__alley line {
+  stroke: var(--zmap-muted);
+  stroke-width: 3;
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+}
+.zmap__alley rect {
+  fill: var(--zmap-surface);
+  stroke: var(--zmap-line);
+}
+.zmap__alley text {
+  fill: var(--zmap-muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.zmap__disc {
+  stroke-width: 3;
+  transition: fill 0.4s ease, stroke 0.4s ease;
+}
+.zmap__zone--neutral .zmap__disc { fill: var(--zmap-surface); stroke: var(--zmap-line); }
+.zmap__zone--free .zmap__disc { fill: color-mix(in srgb, var(--color-status-free) 28%, transparent); stroke: var(--color-status-free); }
+.zmap__zone--busy .zmap__disc { fill: color-mix(in srgb, var(--color-status-busy) 28%, transparent); stroke: var(--color-status-busy); }
+.zmap__zone--full .zmap__disc { fill: color-mix(in srgb, var(--color-status-full) 32%, transparent); stroke: var(--color-status-full); }
+
+.zmap__halo {
+  fill: none;
+  stroke: var(--color-accent-lime);
+  stroke-width: 4;
+}
+.zmap__zone--here .zmap__disc { stroke: var(--color-accent-lime); }
+
+.zmap text { text-anchor: middle; }
+.zmap__letter { fill: var(--zmap-ink); font-size: 28px; font-weight: 800; }
+.zmap__percent { fill: var(--zmap-ink); font-size: 15px; font-weight: 600; }
+.zmap__name { fill: var(--zmap-ink); font-size: 17px; font-weight: 700; }
+.zmap__tag { fill: var(--zmap-muted); font-size: 13px; }
+.zmap__tag--stage { font-style: italic; }
+.zmap__here { fill: var(--color-accent-lime); font-size: 14px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; }
+
+/* The fan's map keeps a readable width and scrolls sideways on a phone. */
+.zmap-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.zmap-scroll > .zmap { min-width: 760px; }

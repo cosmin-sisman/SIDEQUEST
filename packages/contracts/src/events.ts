@@ -4,7 +4,7 @@ import { FraudDecision, FraudFlag, ZoneSource } from './api';
 
 // ─── The stored event (fixed shape) ────────────────────────────────────────
 
-export const ActorKind = z.enum(['fan', 'staff', 'organizer', 'brand', 'system']);
+export const ActorKind = z.enum(['fan', 'staff', 'organizer', 'brand', 'artist', 'system']);
 export type ActorKind = z.infer<typeof ActorKind>;
 
 export const Actor = z.object({ kind: ActorKind, id: Id.optional() });

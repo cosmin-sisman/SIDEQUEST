@@ -73,13 +73,15 @@ function ScheduleScreen() {
         {mine.length === 0 ? (
           <p className="Body-S fan-muted">{own.mineEmpty}</p>
         ) : (
-          mine.map((c) => (
-            <ConcertRow key={c.id} concert={c} festival={f} showDay>
-              <button type="button" className="fan-link" disabled={setSchedule.isPending} onClick={() => toggle(c.id)}>
-                {own.remove}
-              </button>
-            </ConcertRow>
-          ))
+          <div className="fan-grid">
+            {mine.map((c) => (
+              <ConcertRow key={c.id} concert={c} festival={f} showDay>
+                <button type="button" className="fan-link" disabled={setSchedule.isPending} onClick={() => toggle(c.id)}>
+                  {own.remove}
+                </button>
+              </ConcertRow>
+            ))}
+          </div>
         )}
       </section>
 
@@ -92,23 +94,25 @@ function ScheduleScreen() {
             </Chip>
           ))}
         </div>
-        {stages.map((stage) => (
-          <div key={stage.id}>
-            <p className="Body-Strong">{stage.name}</p>
-            {ofDay
-              .filter((c) => c.stageId === stage.id)
-              .map((c) => (
-                <ConcertRow key={c.id} concert={c} festival={f}>
-                  <Chip
-                    kind={chosen.has(c.id) ? 'selected' : 'default'}
-                    onClick={setSchedule.isPending ? undefined : () => toggle(c.id)}
-                  >
-                    {chosen.has(c.id) ? copy.schedule.added : copy.schedule.add}
-                  </Chip>
-                </ConcertRow>
-              ))}
-          </div>
-        ))}
+        <div className="fan-grid">
+          {stages.map((stage) => (
+            <div key={stage.id}>
+              <p className="Body-Strong">{stage.name}</p>
+              {ofDay
+                .filter((c) => c.stageId === stage.id)
+                .map((c) => (
+                  <ConcertRow key={c.id} concert={c} festival={f}>
+                    <Chip
+                      kind={chosen.has(c.id) ? 'selected' : 'default'}
+                      onClick={setSchedule.isPending ? undefined : () => toggle(c.id)}
+                    >
+                      {chosen.has(c.id) ? copy.schedule.added : copy.schedule.add}
+                    </Chip>
+                  </ConcertRow>
+                ))}
+            </div>
+          ))}
+        </div>
       </section>
     </div>
   )

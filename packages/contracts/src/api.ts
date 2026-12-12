@@ -359,6 +359,35 @@ export const BrandStats = z.object({
 });
 export type BrandStats = z.infer<typeof BrandStats>;
 
+// ─── Artist ────────────────────────────────────────────────────────────────
+
+/**
+ * GET /api/artists/{id}/stats (§10.1–10.2, §13.9): totals of distinct fans, no names. The
+ * Deezer preview, streaming link and recap steps of §10.2 are not built, so they are not counted.
+ */
+export const ArtistStats = z.object({
+  artistId: Id,
+  artistName: z.string(),
+  sets: z.array(z.object({ concertId: Id, stageName: z.string(), start: IsoDateTime, end: IsoDateTime })),
+  funnel: z.object({
+    /** Fans who were shown a quest of the artist on Now, or notified about one. */
+    recommended: z.number().int().nonnegative(),
+    /** Of those, fans who saw it: on Now, or by opening the notification. */
+    seen: z.number().int().nonnegative(),
+    started: z.number().int().nonnegative(),
+    /** Of those recommended, fans who then checked in at the artist's set. */
+    checkedIn: z.number().int().nonnegative(),
+    /** Of those, fans who had not picked the artist before the recommendation (§10.1). */
+    newFans: z.number().int().nonnegative(),
+  }),
+  /** Where the new fans came from: their zone when recommended, and the quest that recommended the artist. */
+  sources: z.array(z.object({ zoneId: Id.nullable(), questId: Id, title: z.string(), newFans: z.number().int().positive() })),
+  /** The §10.1 definition, one line per condition, shown on the panel as written. */
+  definition: z.array(z.string()),
+  source: z.literal('events'),
+});
+export type ArtistStats = z.infer<typeof ArtistStats>;
+
 // ─── Organizer and admin ───────────────────────────────────────────────────
 
 /** GET /api/org/density */
@@ -542,3 +571,32 @@ export const FraudDecideRequest = z
     path: ['reason'],
   });
 export type FraudDecideRequest = z.infer<typeof FraudDecideRequest>;
+
+// ─── "Your night" recap (F14) ────────────────────────────────────────────────
+
+/**
+ * GET /api/me/recap: the fan's night, only from their own events. The titles come from a template;
+ * the API may rewrite them with a model (`aiAssisted`), keeping only numbers from the facts.
+ */
+export const NightRecap = z.object({
+  nickname: z.string(),
+  festivalName: z.string(),
+  /** The festival day of the fan's first check-in (or today), in the festival's time zone: "Saturday". */
+  day: z.string(),
+  /** Sets the fan checked in at, in check-in order. */
+  artists: z.array(z.object({ artistId: Id, name: z.string(), stageName: z.string(), start: IsoDateTime })),
+  /**
+   * The first artist the fan saw who was not among their artists at join or in their schedule, or
+   * null. §10.1 also asks that a recommendation showed the artist first; the log does not record
+   * what was shown yet (`quests_shown` has no writer), so that part is not checked.
+   */
+  discovered: z.object({ artistId: Id, name: z.string(), genres: z.array(Genre) }).nullable(),
+  questsDone: z.number().int().nonnegative(),
+  points: z.number().int(),
+  rewards: z.array(z.object({ rewardId: Id, name: z.string() })),
+  /** Brand stands with a check-in, once each. */
+  brands: z.array(z.object({ brandId: Id, name: z.string(), stationName: z.string() })),
+  titles: z.object({ opening: z.string(), quests: z.string(), closing: z.string() }),
+  aiAssisted: z.boolean(),
+});
+export type NightRecap = z.infer<typeof NightRecap>;
