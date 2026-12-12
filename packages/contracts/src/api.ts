@@ -46,8 +46,8 @@ export type ErrorBody = z.infer<typeof ErrorBody>;
 /** `GET /api/now` and `POST /api/org/clock`. */
 export const Clock = z.object({
   festivalTime: IsoDateTime,
-  /** 1× to 60× (§12.3). */
-  speed: z.number().min(1).max(60),
+  /** 1× to 60× (§12.3); 0 pauses festival time, so the demo can hold a moment for the jury. */
+  speed: z.number().min(0).max(60),
 });
 export type Clock = z.infer<typeof Clock>;
 
@@ -174,7 +174,7 @@ export type QuestInvite = z.infer<typeof QuestInvite>;
 export const NowResponse = z.object({
   generatedAt: IsoDateTime,
   festivalTime: IsoDateTime,
-  speed: z.number().min(1).max(60),
+  speed: z.number().min(0).max(60),
   zoneId: Id.nullable(),
   nextConcert: NextConcert.nullable(),
   /** Top 3, at most one per brand. */
@@ -302,6 +302,18 @@ export type StationQrResponse = z.infer<typeof StationQrResponse>;
 
 // ─── Brand ─────────────────────────────────────────────────────────────────
 
+/** A quest's notification funnel: totals of distinct fans, no names. Shared by the console and the brand panel. */
+export const QuestFunnel = z.object({
+  notified: z.number().int().nonnegative(),
+  opened: z.number().int().nonnegative(),
+  started: z.number().int().nonnegative(),
+  arrived: z.number().int().nonnegative(),
+  fromOtherZone: z.number().int().nonnegative(),
+  /** Median minutes from start to the stand; `null` before the first arrival. */
+  medianMinToStand: z.number().nonnegative().nullable(),
+});
+export type QuestFunnel = z.infer<typeof QuestFunnel>;
+
 /** GET /api/brands/{id}/stats (§13.6, without boosts, proximity and UGC, which are not built). */
 export const BrandStats = z.object({
   brandId: Id,
@@ -326,6 +338,23 @@ export const BrandStats = z.object({
   /** AI summary, labelled; `null` until it exists or when the number guard rejects it (§13.6). */
   aiSummary: z.object({ text: z.string(), numbersVerified: z.boolean() }).nullable(),
   source: z.enum(['events', 'events+sim']),
+  /** Per festival quest of the brand: its place limit and notification funnel. */
+  quests: z.array(
+    z.object({ questId: Id, title: z.string(), maxPeople: z.number().int().nonnegative().nullable(), funnel: QuestFunnel }),
+  ),
+  /** Per reward of the brand. */
+  rewards: z.array(
+    z.object({
+      rewardId: Id,
+      name: z.string(),
+      stock: z.number().int().nonnegative(),
+      claimed: z.number().int().nonnegative(),
+      redeemed: z.number().int().nonnegative(),
+      stockLeft: z.number().int().nonnegative(),
+    }),
+  ),
+  /** A summary written from a template over the numbers above, no model; labelled as such on screen. */
+  summary: z.object({ label: z.string(), text: z.string() }),
 });
 export type BrandStats = z.infer<typeof BrandStats>;
 
@@ -372,7 +401,7 @@ export type PatchConcertResponse = z.infer<typeof PatchConcertResponse>;
 
 /** POST /api/org/clock: either or both. */
 export const SetClockRequest = z
-  .object({ festivalTime: IsoDateTime.optional(), speed: z.number().min(1).max(60).optional() })
+  .object({ festivalTime: IsoDateTime.optional(), speed: z.number().min(0).max(60).optional() })
   .refine((b) => b.festivalTime !== undefined || b.speed !== undefined, {
     message: 'set festivalTime or speed',
   });
@@ -409,15 +438,7 @@ export const AdminFlowResponse = z.object({
       questId: Id,
       campaignActive: z.boolean(),
       wavesSent: z.number().int().nonnegative(),
-      funnel: z.object({
-        notified: z.number().int().nonnegative(),
-        opened: z.number().int().nonnegative(),
-        started: z.number().int().nonnegative(),
-        arrived: z.number().int().nonnegative(),
-        fromOtherZone: z.number().int().nonnegative(),
-        /** Median minutes from start to the stand; `null` before the first arrival. */
-        medianMinToStand: z.number().nonnegative().nullable(),
-      }),
+      funnel: QuestFunnel,
     }),
   ),
 });

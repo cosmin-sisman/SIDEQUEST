@@ -178,8 +178,12 @@
 
 .console__max {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: var(--space-8);
+}
+
+.console__field--tight {
+  gap: var(--space-4);
 }
 
 .console__counts {

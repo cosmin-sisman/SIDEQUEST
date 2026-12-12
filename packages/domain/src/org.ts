@@ -85,7 +85,9 @@ const setClock: Command<SetClockRequest, Clock> = (state, ctx, actor, input) => 
     return { events: [], error: new DomainError('bad_request', 'Set festivalTime or speed') };
   }
   const speed = input.speed ?? state.org.clock?.speed ?? 1;
-  if (speed < 1 || speed > 60) return { events: [], error: new DomainError('bad_request', 'Speed is 1 to 60') };
+  if (!(speed === 0 || (speed >= 1 && speed <= 60))) {
+    return { events: [], error: new DomainError('bad_request', 'Speed is 0 (paused) or 1 to 60') };
+  }
   const festivalTime = input.festivalTime ?? iso(ctx.festivalNowMs);
   return {
     events: [newEvent('clock_set', actor, { festivalTime, speed })],
@@ -135,9 +137,14 @@ export function festivalNowMs(state: Pick<State, 'org'>, realNowMs: number): num
 
 /** Density ρ per zone id: the console's override, else the engine's simulation from each zone's base and the sets playing at its stage. */
 export function densityByZone(state: State, ctx: Ctx): Record<string, number> {
+  return { ...simulatedDensityAt(state, ctx, ctx.festivalNowMs), ...state.org.densityOverride };
+}
+
+/** The simulated density ρ per zone id at festival time `atMs`, without the console's override. */
+export function simulatedDensityAt(state: State, ctx: Ctx, atMs: number): Record<string, number> {
   const zoneOfStage = new Map(ctx.content.stages.map((stage) => [stage.id, stage.zoneId]));
-  const simulated = simulatedDensity({
-    nowMs: ctx.festivalNowMs,
+  return simulatedDensity({
+    nowMs: atMs,
     baseByZone: Object.fromEntries(ctx.content.zones.map((zone) => [zone.id, zone.baseRho])),
     sets: concerts(state, ctx).flatMap((concert) => {
       const stageZoneId = zoneOfStage.get(concert.stageId);
@@ -145,7 +152,6 @@ export function densityByZone(state: State, ctx: Ctx): Record<string, number> {
       return [{ stageZoneId, startMs: Date.parse(concert.start), endMs: Date.parse(concert.end), popularity: concert.popularity }];
     }),
   });
-  return { ...simulated, ...state.org.densityOverride };
 }
 
 /** The concerts with their current times: content, with the organizer's moves applied. */

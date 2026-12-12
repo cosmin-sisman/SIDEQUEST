@@ -47,7 +47,10 @@ function ClockPanel({ festival }: { festival: Festival }) {
   const speed = clock.data?.speed
 
   return (
-    <Panel eyebrow={copy.clock.eyebrow} aside={speed ? <Chip kind="paper">{copy.clock.speed(speed)}</Chip> : null}>
+    <Panel
+      eyebrow={copy.clock.eyebrow}
+      aside={speed === undefined ? null : <Chip kind={speed === 0 ? 'boost' : 'paper'}>{speed === 0 ? copy.clock.paused : copy.clock.speed(speed)}</Chip>}
+    >
       {now === null ? (
         <Pending error={clock.error} />
       ) : (
@@ -64,6 +67,9 @@ function ClockPanel({ festival }: { festival: Festival }) {
       </div>
       <div className="console__row">
         <span className="Label console__muted">{copy.clock.speedLabel}</span>
+        <Chip kind={speed === 0 ? 'selected' : 'paper'} onClick={() => setClock.mutate({ speed: 0 })}>
+          {copy.clock.pause}
+        </Chip>
         <Chip kind={speed === 1 ? 'selected' : 'paper'} onClick={() => setClock.mutate({ speed: 1 })}>
           {copy.clock.speed1}
         </Chip>

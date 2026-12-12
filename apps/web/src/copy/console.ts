@@ -19,6 +19,8 @@ export const consoleCopy = {
     sat1800: 'Sat 18:00',
     sat2120: 'Sat 21:20',
     speedLabel: 'Speed',
+    pause: 'Pause',
+    paused: 'Paused',
     speed1: '1×',
     speed10: '10×',
   },

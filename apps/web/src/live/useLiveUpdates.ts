@@ -1,6 +1,7 @@
 // Keeps the screens fresh: every live message invalidates the queries it names, or every
 // active query when it names none. In http mode the messages come from the SSE stream at
-// /api/events; in mock mode from the mock handlers, in this tab and the others.
+// /api/events; in mock mode from the mock handlers, in this tab and the others. In http
+// mode a silent stream falls back to polling (quietPoll).
 
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
@@ -22,7 +23,44 @@ export function useLiveUpdates(): void {
     [queryClient],
   )
 
-  useEffect(() => (apiMode === 'http' ? openStream() : undefined), [])
+  useEffect(() => {
+    if (apiMode !== 'http') return undefined
+    // A stream that stays silent (a proxy that buffers it, such as a Cloudflare quick tunnel,
+    // or one that never opened) must not freeze the screens: poll until a message arrives.
+    const poll = quietPoll({ quietMs: QUIET_MS, everyMs: POLL_MS, onPoll: () => void queryClient.invalidateQueries() })
+    const unsubscribe = subscribe(poll.heard)
+    const close = openStream()
+    return () => {
+      unsubscribe()
+      close()
+      poll.stop()
+    }
+  }, [queryClient])
+}
+
+const QUIET_MS = 10_000
+const POLL_MS = 5_000
+
+/**
+ * Calls `onPoll` every `everyMs` once `quietMs` pass with no `heard()`; each `heard()` stops
+ * the polling and starts the quiet window again. The window starts when it is created.
+ */
+export function quietPoll({ quietMs, everyMs, onPoll }: { quietMs: number; everyMs: number; onPoll: () => void }) {
+  let quiet: ReturnType<typeof setTimeout> | undefined
+  let polling: ReturnType<typeof setInterval> | undefined
+  const stop = () => {
+    clearTimeout(quiet)
+    clearInterval(polling)
+  }
+  const heard = () => {
+    stop()
+    quiet = setTimeout(() => {
+      onPoll()
+      polling = setInterval(onPoll, everyMs)
+    }, quietMs)
+  }
+  heard()
+  return { heard, stop }
 }
 
 /**
