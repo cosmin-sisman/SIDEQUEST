@@ -7,6 +7,7 @@
 3. `pnpm install`
 4. Run once yourself: `git config core.hooksPath .githooks` (the secret scan and the pre-push check; agents may not run it).
 5. `pnpm dev` starts the API and the web app; `pnpm check` runs the English check, typecheck and tests.
+6. Publish the web (mock mode) to Vercel: `pnpm deploy:web`. It needs `vercel login` and, once, `cd apps/web && vercel link --project sidequest` on the personal account.
 
 ## Agent blueprint
 
