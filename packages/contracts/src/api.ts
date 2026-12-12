@@ -742,6 +742,28 @@ export const UgcMoment = z.object({
 });
 export type UgcMoment = z.infer<typeof UgcMoment>;
 
+// ─── Recaps from fans' moments (#75) ─────────────────────────────────────────
+
+/**
+ * GET /api/artists/{id}/fan-recap and GET /api/org/fan-recap: up to 8 moments in story order, each
+ * with a short caption. Only moments approved by moderation and consented for this audience at
+ * upload. The order and captions come from a template; the API may let a model choose and order
+ * them (`aiEdited`). A model never generates people, faces or voices.
+ */
+export const FanRecap = z.object({
+  audience: z.enum(['artist', 'festival']),
+  artistId: Id.nullable(),
+  title: z.string(),
+  tagline: z.string(),
+  moments: z.array(UgcMoment.extend({ caption: z.string() })).max(8),
+  /** Every moment this audience may use, before the pick of 8. */
+  shared: z.number().int().nonnegative(),
+  aiEdited: z.boolean(),
+  /** A generated abstract background for the first card (no people), when a provider made one. */
+  titleCard: z.object({ url: z.url() }).nullable(),
+});
+export type FanRecap = z.infer<typeof FanRecap>;
+
 // ─── The brand's campaign assistant (F17) ──────────────────────────────────
 
 /** One proposed quest: every field of the editor's form, for the brand that proposes it. */

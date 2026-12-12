@@ -15,3 +15,4 @@ export * as copilot from './copilot';
 export * as quests from './quests';
 export * as assistant from './assistant';
 export * as ugc from './ugc';
+export * as fanRecap from './ugc-recap';

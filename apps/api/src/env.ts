@@ -47,6 +47,8 @@ const Env = z.object({
   GOOGLE_GENERATIVE_AI_API_KEY: OptionalKey,
   OPENAI_API_KEY: OptionalKey,
   ANTHROPIC_API_KEY: OptionalKey,
+  /** Optional: `<key id>:<key secret>` for Higgsfield's generated recap backgrounds (#75). Unset = the plain card, no call. */
+  HIGGSFIELD_API_KEY: OptionalKey,
 });
 export type Env = z.infer<typeof Env>;
 

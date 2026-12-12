@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
 import type { Actor, Festival } from '@sidequest/contracts';
 import { createApp, createMemoryLog, type App, type EventLog } from '@sidequest/domain';
-import { Ai, modelsFromEnv } from './ai';
+import { Ai, higgsfieldTitleCards, modelsFromEnv } from './ai';
 import type { Env } from './env';
 
 export const ENV = Symbol('ENV');
@@ -25,7 +25,8 @@ export class DomainHost implements OnApplicationBootstrap, OnModuleDestroy {
     @Inject(EVENT_LOG) readonly log: EventLog,
   ) {
     this.app = createApp({ log, content, secret: env.APP_SECRET, now: Date.now, newId: randomUUID });
-    this.ai = new Ai(modelsFromEnv(env), (message) => this.logger.warn(message));
+    const warn = (message: string) => this.logger.warn(message);
+    this.ai = new Ai(modelsFromEnv(env), warn, higgsfieldTitleCards({ key: env.HIGGSFIELD_API_KEY, log: warn }));
   }
 
   /** The AI functions (#20): models from the keys in env, else each function's stub. */

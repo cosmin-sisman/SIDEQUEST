@@ -1,10 +1,12 @@
-import { ArtistStats, Festival } from '@sidequest/contracts'
+import { ArtistStats, FanRecap, Festival } from '@sidequest/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, ApiError, apiMode } from '@/api/client'
 import { artistCopy as copy } from '@/copy/artist'
-import { Panel, WriteError } from '@/console/StaffFrame'
+import { Panel, Pending, WriteError } from '@/console/StaffFrame'
+import { fanRecapCopy } from '@/copy/fan-recap'
+import { FanRecapBody } from '@/recap/FanMomentsStory'
 import { formatTime } from '@/console/time'
 import { Button, StatCard } from '@/ds'
 import { clearStaffKey, getStaffKey, setStaffKey } from '@/session'
@@ -150,6 +152,22 @@ function Panelled({ artistId, onRefused }: { artistId: string; onRefused: () => 
           </ul>
         )}
       </Panel>
+
+      <FanRecapPanel artistId={artistId} />
     </div>
+  )
+}
+
+/** "Your fans' night" (#75): the story from moments fans shared with this artist. */
+function FanRecapPanel({ artistId }: { artistId: string }) {
+  const recap = useQuery({
+    queryKey: ['artist', artistId, 'fan-recap'],
+    queryFn: () => api.get(`/api/artists/${encodeURIComponent(artistId)}/fan-recap`, FanRecap, { as: 'artist' }),
+    refetchInterval: 10_000,
+  })
+  return (
+    <Panel eyebrow={fanRecapCopy.artistSection}>
+      {recap.data ? <FanRecapBody recap={recap.data} /> : <Pending error={recap.error} />}
+    </Panel>
   )
 }

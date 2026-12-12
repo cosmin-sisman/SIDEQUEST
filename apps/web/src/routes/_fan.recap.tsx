@@ -1,22 +1,17 @@
 import type { NightRecap, UgcSubmission } from '@sidequest/contracts'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { recap as copy } from '@/copy/recap'
 import { Button, Chip, Icon } from '@/ds'
 import { ugc as ugcCopy } from '@/copy/ugc'
 import { clock, lookups, useFestival, useMyUgc, useRecap } from '@/fan/data'
 import { MediaView } from '@/fan/Ugc'
 import '@/fan/fan.css'
-import '@/fan/recap.css'
+import { StoryPlayer, type StoryCard } from '@/recap/StoryPlayer'
 
 export const Route = createFileRoute('/_fan/recap')({
   component: RecapScreen,
 })
-
-/** How long a card stays before the next one, unless the fan taps first. */
-const CARD_MS = 5000
-
-type Card = { id: string; tone: 'violet' | 'coral' | 'sky' | 'lime' | 'sun'; body: ReactNode }
 
 /** F14 "Your night": a 9:16 story of the fan's own night that plays card by card; a tap moves it on. */
 function RecapScreen() {
@@ -31,63 +26,22 @@ function Story({ recap }: { recap: NightRecap }) {
   const timeZone = lookups(useFestival().data).timeZone
   // "Your moment" (F18): the fan's first approved photo or clip; never one they took back.
   const moment = useMyUgc().data?.filter((s) => s.status === 'approved').at(-1)
-  const cards = storyCards(recap, timeZone, moment)
-  const [index, setIndex] = useState(0)
-  // Auto-play stops once the fan takes over, and never starts for someone who asked for less motion.
-  const [auto, setAuto] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const last = cards.length - 1
-
-  useEffect(() => {
-    if (!auto || index >= last) return
-    const timer = window.setTimeout(() => setIndex((i) => Math.min(i + 1, last)), CARD_MS)
-    return () => window.clearTimeout(timer)
-  }, [auto, index, last])
-
-  const go = (step: 1 | -1) => {
-    setAuto(false)
-    setIndex((i) => Math.max(0, Math.min(last, i + step)))
-  }
-
-  const card = cards[index]!
   return (
-    <section
-      className={`recap-story recap-story--${card.tone}`}
-      aria-label={copy.label}
-      aria-roledescription="carousel"
-      onKeyDown={(e) => {
-        if (e.key === 'ArrowRight') go(1)
-        if (e.key === 'ArrowLeft') go(-1)
-      }}
-    >
-      <div className="recap-progress" aria-hidden="true">
-        {cards.map((c, i) => (
-          <span key={c.id} className="recap-progress__track">
-            <span
-              key={`${c.id}-${index}-${auto}`}
-              className={`recap-progress__fill ${i < index ? 'is-done' : i === index ? (auto && i < last ? 'is-playing' : 'is-done') : ''}`}
-              style={{ animationDuration: `${CARD_MS}ms` }}
-            />
-          </span>
-        ))}
-      </div>
-
-      <Link to="/rewards" className="recap-close" aria-label={copy.close}>
-        <Icon name="x" size={22} />
-      </Link>
-
-      <button type="button" className="recap-tap recap-tap--back" aria-label={copy.previous} onClick={() => go(-1)} />
-      <button type="button" className="recap-tap recap-tap--next" aria-label={copy.next} onClick={() => go(1)} />
-
-      <div className="recap-card" key={card.id} role="group" aria-roledescription="slide" aria-label={copy.card(index + 1, cards.length)}>
-        {card.body}
-      </div>
-    </section>
+    <StoryPlayer
+      cards={storyCards(recap, timeZone, moment)}
+      label={copy.label}
+      close={
+        <Link to="/rewards" className="recap-close" aria-label={copy.close}>
+          <Icon name="x" size={22} />
+        </Link>
+      }
+    />
   )
 }
 
 /** The cards: always the opening, the artists, the quests and the closing; the discovery and the stands when there are some. */
-function storyCards(r: NightRecap, timeZone: string, moment?: UgcSubmission): Card[] {
-  const cards: (Card | null | false)[] = [
+function storyCards(r: NightRecap, timeZone: string, moment?: UgcSubmission): StoryCard[] {
+  const cards: (StoryCard | null | false)[] = [
     {
       id: 'opening',
       tone: 'violet',

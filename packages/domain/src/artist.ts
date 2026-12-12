@@ -106,7 +106,7 @@ export const NEW_FAN_DEFINITION = [
 ];
 
 /** The organizer sees every artist; an artist only itself. */
-function requireArtistReader(actor: Actor, artistId: string): void {
+export function requireArtistReader(actor: Actor, artistId: string): void {
   if (actor.kind === 'organizer') return;
   if (actor.kind === 'artist' && actor.id === artistId) return;
   throw new DomainError('forbidden', 'This panel belongs to another artist');

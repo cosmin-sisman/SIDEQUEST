@@ -6,6 +6,7 @@ import {
   AdminOverviewResponse,
   CampaignResponse,
   Clock,
+  FanRecap,
   Festival,
   FraudFlagView,
   FraudFlagsResponse,
@@ -34,6 +35,7 @@ export const keys = {
   flow: ['admin', 'flow'],
   overview: ['admin', 'overview'],
   fraud: ['admin', 'fraud'],
+  fanRecap: ['org', 'fan-recap'],
   ugc: ['org', 'ugc'],
 } as const
 
@@ -112,6 +114,9 @@ export const useCampaign = () =>
     [keys.flow, keys.overview],
   )
 
+/** The festival's recap from fans' moments (#75). Re-read now and then: new approvals, and the title card once generated. */
+export const useFestivalFanRecap = () =>
+  useQuery({ queryKey: keys.fanRecap, queryFn: () => api.get('/api/org/fan-recap', FanRecap, { as }), refetchInterval: 10_000 })
 /** UGC moments waiting for review first (F18). */
 export const useUgcQueue = () =>
   useQuery({ queryKey: keys.ugc, queryFn: () => api.get('/api/org/ugc', z.array(UgcSubmission), { as }), refetchInterval: LIVE_MS })
@@ -120,5 +125,5 @@ export const useModerateUgc = () =>
   useWrite(
     ({ submissionId, ...body }: { submissionId: string } & UgcModerateRequest) =>
       api.post(`/api/org/ugc/${encodeURIComponent(submissionId)}/moderate`, body, z.object({ submissionId: z.string(), status: UgcStatus }), { as }),
-    [keys.ugc, keys.overview],
+    [keys.ugc, keys.overview, keys.fanRecap],
   )
