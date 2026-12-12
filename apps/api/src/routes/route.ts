@@ -1,4 +1,4 @@
-import type { ActorKind } from '@sidequest/contracts';
+import type { Actor, ActorKind } from '@sidequest/contracts';
 import type { z } from 'zod';
 
 /** Who may call a route: anyone, a fan token, or one of these role keys. */
@@ -17,11 +17,16 @@ export type Route = {
   name: string | ((input: Record<string, unknown>) => string);
   body?: z.ZodType;
   query?: z.ZodType;
+  /** For the rare route that spans two functions: called instead of `app.<slice>.<name>`. */
+  call?: (app: DomainApp, actor: Actor, input: Record<string, unknown>) => Promise<unknown>;
 };
+
+/** The domain app as the router sees it: functions a slice has not written yet are undefined. */
+export type DomainApp = Record<string, Record<string, ((actor: Actor, input: unknown) => Promise<unknown>) | undefined>>;
 
 const route =
   (method: Route['method']) =>
-  (url: string, auth: Auth, slice: string, name: Route['name'], schemas: Pick<Route, 'body' | 'query'> = {}): Route => ({
+  (url: string, auth: Auth, slice: string, name: Route['name'], schemas: Pick<Route, 'body' | 'query' | 'call'> = {}): Route => ({
     method,
     url,
     auth,

@@ -95,6 +95,28 @@ describe('the API host', () => {
     expect(res.json().error.code).toBe('bad_request');
   });
 
+  test('the organizer sets the clock through the console slice', async () => {
+    const res = await nest.inject({
+      method: 'POST',
+      url: '/api/org/clock',
+      headers: bearer(ORGANIZER_KEY),
+      payload: { festivalTime: '2027-07-10T22:00:00+03:00', speed: 10 },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ speed: 10 });
+  });
+
+  test('a zone patch sets the density override and the limit, and reads both back', async () => {
+    const zoneId = aurora.zones[0]!.id;
+
+    const both = await nest.inject({ method: 'PATCH', url: `/api/admin/zones/${zoneId}`, headers: bearer(ORGANIZER_KEY), payload: { maxPeople: 3, densityOverride: 0.9 } });
+    const limitOnly = await nest.inject({ method: 'PATCH', url: `/api/admin/zones/${zoneId}`, headers: bearer(ORGANIZER_KEY), payload: { maxPeople: 5 } });
+
+    expect(both.json()).toEqual({ zoneId, maxPeople: 3, densityOverride: 0.9 });
+    expect(limitOnly.json()).toEqual({ zoneId, maxPeople: 5, densityOverride: 0.9 });
+  });
+
   test('a connected stream receives the events a POST records', async () => {
     await nest.listen(0, '127.0.0.1');
     const address = nest.getHttpServer().address() as { port: number };
