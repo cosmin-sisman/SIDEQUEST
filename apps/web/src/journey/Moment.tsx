@@ -13,6 +13,9 @@ const COLOR_MS = 3_000
 
 export type MomentStage = 'calling' | 'live' | 'over'
 
+/** How long "42 phones. One light." stays before the fan gets the app back. */
+const OVER_MS = 7_000
+
 /** Where a moment is now, from real time: every screen that reads it is on the same second. */
 export function useMomentStage(moment: MomentView | null | undefined): { stage: MomentStage; secondsLeft: number; color: string } | null {
   const [now, setNow] = useState(() => Date.now())
@@ -38,7 +41,7 @@ export function MomentOverlay() {
   const join = useJoinMoment()
   const [hidden, setHidden] = useState<string | null>(null)
   const at = useMomentStage(moment)
-  if (!moment || !at || hidden === moment.momentId || (at.stage === 'over' && !moment.me)) return null
+  if (!moment || !at || hidden === moment.momentId || (at.stage === 'over' && (!moment.me || Date.now() > Date.parse(moment.endsAt) + OVER_MS))) return null
   const lit = moment.me && at.stage !== 'calling'
 
   return (
@@ -48,6 +51,9 @@ export function MomentOverlay() {
           <p className="moment__big">{copy.over(moment.joined)}</p>
           <p className="Title-S">{copy.overNote}</p>
           {moment.simulated > 0 && <p className="Caption">{copy.simulated(moment.simulated)}</p>}
+          <Button kind="ink" onClick={() => setHidden(moment.momentId)}>
+            {copy.back}
+          </Button>
         </>
       ) : lit ? (
         <>

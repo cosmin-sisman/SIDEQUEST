@@ -264,7 +264,7 @@ function mateView(state: State, fanId: string): MateView {
 function momentView(state: State, ctx: Ctx, fanId: string | null): MomentView | null {
   const moment = state.journey.moments.at(-1);
   // It stays a few seconds after the end, so the last screen can say how many lit up.
-  if (!moment || ctx.nowMs > Date.parse(moment.endsAt) + 10_000) return null;
+  if (!moment || ctx.nowMs > Date.parse(moment.endsAt) + 10_000 || phaseOf(ctx).phase !== 'live') return null;
   const { fanIds, ...facts } = moment;
   return {
     ...facts,

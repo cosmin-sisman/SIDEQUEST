@@ -113,6 +113,7 @@ export const journey = {
     join: 'I’m in',
     waiting: 'You’re in. Hold it up.',
     watch: 'Not now',
+    back: 'Back to the night',
     lights: (n: number) => (n === 1 ? 'light' : 'lights'),
     live: 'together, right now',
     over: (n: number) => `${n} phones. One light.`,
