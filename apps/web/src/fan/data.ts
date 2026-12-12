@@ -9,6 +9,7 @@ import {
   Id,
   InviteActionResponse,
   MeResponse,
+  NightRecap,
   NowResponse,
   PutScheduleResponse,
   PutZoneResponse,
@@ -42,6 +43,7 @@ export const keys = {
   schedule: ['me', 'schedule'] as const,
   chains: ['me', 'chains'] as const,
   rewards: ['rewards'] as const,
+  recap: ['me', 'recap'] as const,
 }
 
 export const useFestival = () =>
@@ -54,6 +56,7 @@ export const useMySchedule = () =>
 export const useChains = () => useQuery({ queryKey: keys.chains, queryFn: () => api.get('/api/me/chains', ChainsResponse) })
 export const useRewards = () =>
   useQuery({ queryKey: keys.rewards, queryFn: () => api.get('/api/rewards', GetRewardsResponse), retry: false })
+export const useRecap = () => useQuery({ queryKey: keys.recap, queryFn: () => api.get('/api/me/recap', NightRecap) })
 
 /** A write that refreshes every fan screen afterwards (a write can move points, Now and chains). */
 function useWrite<I, R>(write: (input: I) => Promise<R>) {
