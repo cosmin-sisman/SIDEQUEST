@@ -30,7 +30,10 @@ function QuestScreen() {
             ])}
           </p>
           {quest.description && <p className="Body-M">{quest.description}</p>}
-          <Points value={quest.points} multiplier={quest.multiplier > 1 ? quest.multiplier : undefined} />
+          {/* A block wrapper keeps the points at the left edge, with the text. */}
+          <div>
+            <Points value={quest.points} multiplier={quest.multiplier > 1 ? quest.multiplier : undefined} />
+          </div>
           <QuestActions quest={quest} />
         </>
       )}

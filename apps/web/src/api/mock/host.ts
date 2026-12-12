@@ -6,6 +6,7 @@ import type { Actor, StoredEvent } from '@sidequest/contracts';
 import { aurora } from '@sidequest/content';
 import { createApp, newEvent, type App, type EventLog, type NewEvent } from '@sidequest/domain';
 import { publish } from '@/live/bus';
+import { clearFan } from '@/session';
 import type { MockContext } from './registry';
 
 export const LOG_KEY = 'sq-log';
@@ -62,17 +63,28 @@ export function actorOf(c: MockContext): Actor {
   return c.actor;
 }
 
-/** Forget every event and this tab's session, as a fresh festival. */
+/**
+ * Starts the festival again, for every tab of this browser: the log goes, so the next read
+ * reseeds the clock at the demo's opening time. Each tab forgets its fan (that fan no longer
+ * exists) and reloads, so no tab keeps a state folded from the old log. Staff keys stay.
+ */
 export function resetMock(): void {
   localStorage.removeItem(LOG_KEY);
-  publish({ type: 'log_reset' });
+  restartTab();
+}
+
+function restartTab() {
+  clearFan();
+  window.location.reload();
 }
 
 /** This tab's own writes, and other tabs' writes (the storage event), refresh the screens. */
 function startLiveUpdates(app: App) {
   app.subscribe((events) => publish({ type: events.at(-1)?.type ?? 'events' }, { localOnly: true }));
   window.addEventListener('storage', (event) => {
-    if (event.key === LOG_KEY) publish({ type: 'log_changed' }, { localOnly: true });
+    // Another tab reset the demo (or storage was cleared): start this tab over too.
+    if ((event.key === LOG_KEY && event.newValue === null) || event.key === null) restartTab();
+    else if (event.key === LOG_KEY) publish({ type: 'log_changed' }, { localOnly: true });
   });
 }
 

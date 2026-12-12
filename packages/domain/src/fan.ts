@@ -246,8 +246,10 @@ function now(state: State, ctx: Ctx, fanId: string, profile: FanProfile): NowRes
     });
   }
 
+  // The fan's plan: the sets they scheduled, and the sets of the artists they follow (a fan who
+  // joined for Nova Kairo plans around her set before adding anything to the schedule).
   const sets = concerts
-    .filter((c) => profile.scheduleSetIds.includes(c.id))
+    .filter((c) => profile.scheduleSetIds.includes(c.id) || profile.favoriteIds.includes(c.artistId))
     .map((c) => ({ setId: c.id, stageZoneId: stageZone.get(c.stageId) ?? profile.zoneId!, startMs: Date.parse(c.start) }));
 
   const result = planNow({

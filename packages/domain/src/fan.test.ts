@@ -97,6 +97,23 @@ describe('fan slice', () => {
     expect(now.items.find((i) => i.questId === 'q-pulse')!.reasons[0]).toBe('2 min walk, in time for Nova Kairo (22:00)');
   });
 
+  it('plans around a followed artist before any schedule (the 4-minute demo skips D2)', async () => {
+    const app = setup();
+    const mara = await joinMara(app);
+    await app.fan.setZone(mara, { zoneId: 'E', source: 'manual' });
+    const now = await app.fan.now(mara, undefined);
+
+    expect(now.nextConcert).toMatchObject({ artistName: 'Nova Kairo', walkMin: 4 });
+    expect(Date.parse(now.nextConcert!.start)).toBe(Date.parse('2027-07-10T22:00:00+03:00'));
+    expect(now.items.map((i) => [i.questId, i.pointsShown, i.slackMin])).toEqual(
+      expect.arrayContaining([
+        ['q-pulse', 80, 19],
+        ['q-ostra-set', 120, 1],
+        ['q-taco', 80, 14],
+      ]),
+    );
+  });
+
   it('lists quests by phase with their chains', async () => {
     const app = setup();
     const mara = await joinMara(app);
