@@ -1,0 +1,51 @@
+/* SIDEQUEST — generated from tokens.json */
+:root, [data-theme="core"] {
+  --color-night-bg: #100c24;
+  --color-night-surface: #1b1638;
+  --color-night-raised: #262050;
+  --color-night-line: #3a3368;
+  --color-night-text: #f7f3ea;
+  --color-night-muted: #a9a3c9;
+  --color-paper-bg: #f4efe4;
+  --color-paper-surface: #ffffff;
+  --color-paper-line: #e2dccd;
+  --color-paper-ink: #15112b;
+  --color-paper-muted: #6b6588;
+  --color-accent-lime: #d4ff3a;
+  --color-accent-coral: #ff5b3a;
+  --color-accent-violet: #8c6bff;
+  --color-accent-sky: #4cd3ff;
+  --color-accent-sun: #ffc83a;
+  --color-status-free: #3ddc84;
+  --color-status-busy: #ffb020;
+  --color-status-full: #ff3b5c;
+  --color-on-accent: #100c24;
+}
+:root {
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+.Display-XL { font-family: var(--font-display); font-size: 44px; line-height: 46px; font-weight: 800; letter-spacing: -1.5px; }
+.Display-L { font-family: var(--font-display); font-size: 30px; line-height: 32px; font-weight: 800; letter-spacing: -0.8px; }
+.Title-M { font-family: var(--font-display); font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: -0.3px; }
+.Title-S { font-family: var(--font-display); font-size: 16px; line-height: 20px; font-weight: 700; letter-spacing: -0.2px; }
+.Body-M { font-family: var(--font-sans); font-size: 15px; line-height: 21px; font-weight: 400; }
+.Body-Strong { font-family: var(--font-sans); font-size: 15px; line-height: 21px; font-weight: 600; }
+.Body-S { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 400; }
+.Caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 500; }
+.Label { font-family: var(--font-sans); font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: 1.2px; }
+.Mono-XL { font-family: var(--font-mono); font-size: 40px; line-height: 44px; font-weight: 700; letter-spacing: 4px; }
+.Mono-M { font-family: var(--font-mono); font-size: 14px; line-height: 18px; font-weight: 700; }

@@ -24,6 +24,7 @@ The owner's principles, each quoted with "Decided by `<login>`, <YYYY-MM-DD>" an
 | UI language | _TBD_ (e.g. Romanian in the UI, English keys in the code) |
 | Ticket zones (title prefix) | _TBD_ (e.g. `Auth`, `Programări`, `Pacienți`, `Admin`, `Infrastructură`, `Documentație`) |
 | Commit scopes | _TBD_ (e.g. `auth`, `booking`, `db`, `ui`, `deploy`, `agents`, `deps`, `docs`) |
+| Design system | [design-system/](../../design-system/). Sources: `tokens.json`, `icons.json`, `components/` (`bundle.css`, `bundle.js`, a `README.md` and a `preview.html` per component). `node design-system/build.mjs` regenerates `tokens.css`, `assets/Icons/*.svg`, the icon block of `components/bundle.js` and `index.html` (the page; it opens from disk). Read from the Figma file <https://www.figma.com/design/zOSG96gdzuwzKfE0q58HSy/> (page `Componente`). Also published as the Claude Design System artifact <https://claude.ai/artifact/DxS3BY6PRzVtF5X2hFwARq> (private to the owner); republish it after a change, as its type says (uploads first, the index last). |
 
 ## Checks (what `/pr` runs)
 

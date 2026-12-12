@@ -1,0 +1,156 @@
+/* SIDEQUEST components. Sizes are the ones drawn in the Figma file (page "Componente").
+   A value that is a token is written as its variable (tokens.css); the rest are the file's own numbers. */
+
+/* Surfaces: night for the fan app, paper for the dashboards. */
+.sq-night { background: var(--color-night-bg); color: var(--color-night-text); --sq-focus: var(--color-accent-lime); }
+.sq-paper { background: var(--color-paper-bg); color: var(--color-paper-ink); --sq-focus: var(--color-paper-ink); }
+
+/* Icon: 24px grid, 2px stroke that keeps its weight at every size, as the file's instances do. */
+.sq-icon { flex: none; display: inline-block; vertical-align: middle; }
+.sq-icon path { vector-effect: non-scaling-stroke; }
+
+/* Logo */
+.sq-logo { display: inline-flex; align-items: center; gap: var(--space-8); text-decoration: none; }
+.sq-logo__mark { flex: none; display: block; }
+.sq-logo__tile { fill: var(--color-accent-lime); }
+.sq-logo__glyph { fill: var(--color-on-accent); }
+.sq-logo__word { font: 700 22px/24px var(--font-display); letter-spacing: -0.6px; }
+.sq-logo__side { color: var(--color-night-text); }
+.sq-logo__quest { color: var(--color-accent-lime); }
+.sq-logo--paper .sq-logo__side { color: var(--color-paper-ink); }
+.sq-logo--paper .sq-logo__quest { color: var(--color-accent-violet); }
+
+/* Button */
+.sq-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8);
+  padding: 15px var(--space-24); border: 0; border-radius: var(--radius-pill);
+  font: 600 15px/21px var(--font-sans); text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.sq-btn--primary { background: var(--color-accent-lime); color: var(--color-on-accent); }
+.sq-btn--secondary { background: var(--color-night-raised); color: var(--color-night-text); }
+.sq-btn--ink { background: var(--color-paper-ink); color: var(--color-night-text); }
+.sq-btn--block { display: flex; width: 100%; }
+.sq-btn:disabled, .sq-btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+.sq-btn:focus-visible, .sq-chip:focus-visible, .sq-tab:focus-visible {
+  outline: 2px solid var(--sq-focus, var(--color-accent-lime)); outline-offset: 2px;
+}
+
+/* Chip */
+.sq-chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px var(--space-12); border: 0; border-radius: var(--radius-pill);
+  background: var(--color-night-raised); color: var(--color-night-muted);
+  font: 500 12px/16px var(--font-sans); white-space: nowrap;
+}
+button.sq-chip { cursor: pointer; }
+.sq-chip--selected, .sq-chip--boost { background: var(--color-accent-lime); color: var(--color-on-accent); }
+.sq-chip--reason { background: var(--color-night-bg); color: var(--color-night-text); border: 1px solid var(--color-night-line); }
+.sq-chip--reason .sq-icon { color: var(--color-accent-lime); }
+.sq-chip--paper { background: var(--color-paper-bg); color: var(--color-paper-ink); border: 1px solid var(--color-paper-line); }
+
+/* Density */
+.sq-density {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px var(--space-12) 6px 10px; border: 1px solid currentColor; border-radius: var(--radius-pill);
+  background: var(--color-night-bg); font: 500 12px/16px var(--font-sans); white-space: nowrap;
+}
+.sq-density__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.sq-density--free { color: var(--color-status-free); }
+.sq-density--busy { color: var(--color-status-busy); }
+.sq-density--full { color: var(--color-status-full); }
+
+/* Avatar */
+.sq-avatar {
+  flex: none; box-sizing: border-box; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid var(--color-night-bg); border-radius: var(--radius-pill);
+  color: var(--color-on-accent); font: 700 11px/14px var(--font-sans); letter-spacing: 0.4px; text-transform: uppercase;
+}
+.sq-avatar--violet { background: var(--color-accent-violet); }
+.sq-avatar--coral { background: var(--color-accent-coral); }
+.sq-avatar--sky { background: var(--color-accent-sky); }
+.sq-avatar--sun { background: var(--color-accent-sun); }
+
+/* Points */
+.sq-points { flex: none; display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+.sq-points__value { color: var(--color-accent-lime); font: 700 18px/18px var(--font-mono); }
+.sq-points__boost {
+  padding: 2px 6px; border-radius: 6px; background: var(--color-accent-lime); color: var(--color-on-accent);
+  font: 700 11px/14px var(--font-sans); letter-spacing: 1.2px; text-transform: uppercase;
+}
+
+/* StatusBar: a phone status bar for mockups only. A real device draws its own. */
+.sq-statusbar {
+  box-sizing: border-box; height: 44px; padding: 0 var(--space-24) 0 28px; display: flex; align-items: center; justify-content: space-between;
+  color: var(--color-night-text); font: 600 15px/21px var(--font-sans);
+}
+.sq-statusbar__right { display: flex; align-items: center; gap: 2px; }
+.sq-statusbar__right i { display: block; width: 3px; border-radius: 1px; background: currentColor; }
+.sq-statusbar__battery { box-sizing: border-box; width: 24px; height: 12px; padding: 0.8px; border: 1.2px solid currentColor; border-radius: 3px; display: flex; align-items: center; justify-content: center; }
+.sq-statusbar__battery b { display: block; width: 16px; height: 8px; border-radius: 1.5px; background: currentColor; }
+
+/* TabItem and TabBar */
+.sq-tabbar {
+  box-sizing: border-box; height: 84px; padding: 0 var(--space-12); display: flex; align-items: flex-start; justify-content: space-between;
+  background: var(--color-night-surface); border-top: 1px solid var(--color-night-line);
+}
+.sq-tab {
+  width: 72px; padding: 10px 0 var(--space-4); display: flex; flex-direction: column; align-items: center; gap: var(--space-4);
+  border: 0; background: none; color: var(--color-night-muted); font: 500 12px/16px var(--font-sans); text-decoration: none; cursor: pointer;
+}
+.sq-tab--active, .sq-tab[aria-current="page"] { color: var(--color-accent-lime); }
+
+/* QuestCard */
+.sq-quest {
+  box-sizing: border-box; display: flex; align-items: flex-start; gap: 14px; padding: var(--space-16);
+  background: var(--color-night-surface); border: 1px solid var(--color-night-line); border-radius: var(--radius-lg);
+}
+.sq-quest__tile { flex: none; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-md); }
+.sq-quest__tile--violet { background: var(--color-accent-violet); color: var(--color-night-text); }
+.sq-quest__tile--coral { background: var(--color-accent-coral); color: var(--color-on-accent); }
+.sq-quest__tile--sky { background: var(--color-accent-sky); color: var(--color-on-accent); }
+.sq-quest__tile--paused { background: var(--color-night-raised); color: var(--color-night-muted); }
+.sq-quest__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.sq-quest__title { margin: 0; color: var(--color-night-text); font: 700 16px/20px var(--font-display); letter-spacing: -0.2px; }
+.sq-quest__meta { margin: 0; color: var(--color-night-muted); font: 500 12px/16px var(--font-sans); }
+.sq-quest__reasons { display: flex; flex-wrap: wrap; gap: 6px; }
+.sq-quest__paused { flex: none; color: var(--color-status-full); font: 700 11px/14px var(--font-sans); letter-spacing: 1.2px; text-transform: uppercase; }
+.sq-quest--paused { border-color: transparent; }
+.sq-quest--paused .sq-quest__title { color: var(--color-night-muted); }
+
+/* NextSetCard. The gradient is the file's: violet at the top left, coral reached at 62.5% of a 143deg line. */
+.sq-nextset {
+  box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 18px var(--space-20); border-radius: 24px;
+  background: linear-gradient(143deg, var(--color-accent-violet) 0%, var(--color-accent-coral) 62.5%); color: var(--color-on-accent);
+}
+.sq-nextset__label { margin: 0; opacity: 0.7; font: 700 11px/14px var(--font-sans); letter-spacing: 1.2px; text-transform: uppercase; }
+.sq-nextset__artist { margin: 0; font: 800 30px/32px var(--font-display); letter-spacing: -0.8px; }
+.sq-nextset__row { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.sq-nextset__where { margin: 0; font: 600 15px/21px var(--font-sans); }
+.sq-nextset__eta {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--radius-pill);
+  background: var(--color-night-bg); color: var(--color-night-text); font: 500 12px/16px var(--font-sans);
+}
+.sq-nextset__eta .sq-icon { color: var(--color-accent-lime); }
+
+/* ChainProgress */
+.sq-chain {
+  box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-12); padding: 18px var(--space-20); border-radius: 24px;
+  background: var(--color-night-surface); color: var(--color-night-text);
+}
+.sq-chain__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-12); }
+.sq-chain__title { margin: 0; font: 700 20px/24px var(--font-display); letter-spacing: -0.3px; }
+.sq-chain__count { flex: none; color: var(--color-accent-lime); font: 700 22px/18px var(--font-mono); }
+.sq-chain__segments { display: flex; gap: 6px; }
+.sq-chain__segments i { flex: 1; height: 8px; border-radius: 4px; background: var(--color-night-raised); }
+.sq-chain__segments i.is-done { background: var(--color-accent-lime); }
+.sq-chain__reward { margin: 0; display: flex; align-items: center; gap: var(--space-8); color: var(--color-night-muted); font: 400 13px/18px var(--font-sans); }
+.sq-chain__reward .sq-icon { color: var(--color-accent-sun); }
+
+/* StatCard (paper) */
+.sq-stat {
+  box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 18px var(--space-20);
+  background: var(--color-paper-surface); border: 1px solid var(--color-paper-line); border-radius: 16px;
+}
+.sq-stat__label { margin: 0; color: var(--color-paper-muted); font: 700 11px/14px var(--font-sans); letter-spacing: 1.2px; text-transform: uppercase; }
+.sq-stat__value { margin: 0; color: var(--color-paper-ink); font: 800 30px/32px var(--font-display); letter-spacing: -0.8px; }
+.sq-stat__delta { margin: 0; color: var(--color-status-free); font: 500 12px/16px var(--font-sans); }
