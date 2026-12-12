@@ -172,6 +172,75 @@ export const QuestInvite = z.object({
 });
 export type QuestInvite = z.infer<typeof QuestInvite>;
 
+/** A concert the fan cares about (in the schedule, or a followed artist) that the festival moved (B15). */
+export const ConcertNotice = z.object({
+  concertId: Id,
+  artistName: z.string(),
+  stageName: z.string(),
+  /** The start in the programme. */
+  from: IsoDateTime,
+  /** The start now. */
+  to: IsoDateTime,
+});
+export type ConcertNotice = z.infer<typeof ConcertNotice>;
+
+// ─── Copilot (F16, §11.1, §13.8) ─────────────────────────────────────────────
+
+/** What a fan can ask the copilot for: a brand's category (food, drink, merch), an artist's quest, or a quiet zone. */
+export const CopilotWant = z.enum(['food', 'drink', 'merch', 'artist', 'quiet']);
+export type CopilotWant = z.infer<typeof CopilotWant>;
+
+/**
+ * The fan's sentence as constraints for the planner (§13.8). The planner still picks the quests,
+ * computes the times and writes the reasons; this only filters. `null` = no constraint.
+ */
+export const CopilotIntent = z.object({
+  /** Minutes the fan has. */
+  minutes: z.number().int().positive().max(600).nullable(),
+  wants: z.array(CopilotWant),
+  /** A concert the fan wants to make: the plan must leave time to reach it. */
+  mustAttendSetId: Id.nullable(),
+  maxWalkMin: z.number().int().positive().max(60).nullable(),
+});
+export type CopilotIntent = z.infer<typeof CopilotIntent>;
+
+/** POST /api/copilot: the fan's sentence; the answer is a CopilotIntent. */
+export const CopilotRequest = z.object({ text: z.string().trim().min(1).max(300) });
+export type CopilotRequest = z.infer<typeof CopilotRequest>;
+
+/**
+ * GET /api/now's optional query: a CopilotIntent, flat (`?minutes=40&wants=food,quiet&set=s-08&maxWalk=5`).
+ * Parsed to `{ intent }`, or `{}` when it holds none of them.
+ */
+export const NowQuery = z
+  .object({
+    minutes: z.coerce.number().int().positive().max(600).optional(),
+    wants: z
+      .string()
+      .optional()
+      .transform((s) => (s ? s.split(',').filter(Boolean) : []))
+      .pipe(z.array(CopilotWant)),
+    set: Id.optional(),
+    maxWalk: z.coerce.number().int().positive().max(60).optional(),
+  })
+  .transform(({ minutes, wants, set, maxWalk }): { intent?: CopilotIntent } =>
+    minutes === undefined && wants.length === 0 && set === undefined && maxWalk === undefined
+      ? {}
+      : { intent: { minutes: minutes ?? null, wants, mustAttendSetId: set ?? null, maxWalkMin: maxWalk ?? null } },
+  );
+
+/** The query string GET /api/now takes for an intent; empty without one. */
+export function nowQueryOf(intent: CopilotIntent | null): string {
+  if (!intent) return '';
+  const params = new URLSearchParams();
+  if (intent.minutes !== null) params.set('minutes', String(intent.minutes));
+  if (intent.wants.length > 0) params.set('wants', intent.wants.join(','));
+  if (intent.mustAttendSetId !== null) params.set('set', intent.mustAttendSetId);
+  if (intent.maxWalkMin !== null) params.set('maxWalk', String(intent.maxWalkMin));
+  const query = params.toString();
+  return query ? `?${query}` : '';
+}
+
 export const NowResponse = z.object({
   generatedAt: IsoDateTime,
   festivalTime: IsoDateTime,
@@ -186,6 +255,10 @@ export const NowResponse = z.object({
   invite: QuestInvite.nullable(),
   /** false = fallback list sorted by points (§6.5). */
   personalized: z.boolean(),
+  /** Moved concerts the fan cares about and has not dismissed; absent from older servers. */
+  notices: z.array(ConcertNotice).optional(),
+  /** The intent this plan follows, and its "Understood" line ("40 min · food · Nova Kairo 22:00"); absent without one. */
+  copilot: z.object({ intent: CopilotIntent, understood: z.string() }).optional(),
 });
 export type NowResponse = z.infer<typeof NowResponse>;
 
