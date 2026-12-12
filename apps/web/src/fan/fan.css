@@ -122,6 +122,18 @@
   display: block;
 }
 
+/* A planner reason can be longer than a phone card: let it wrap instead of overflowing. */
+.sq-night .sq-quest .sq-chip--reason {
+  white-space: normal;
+  max-width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.sq-night .sq-quest .sq-chip--reason .sq-icon {
+  flex: none;
+}
+
 .fan-concert {
   display: grid;
   grid-template-columns: 52px 1fr auto;

@@ -46,7 +46,7 @@ function NowScreen() {
       {now.data?.zoneId && (
         <>
           <section className="fan-section">
-            <p className="Label fan-eyebrow">{copy.now.nextSet}</p>
+            {/* The card carries its own eyebrow; the empty state needs one here. */}
             {now.data.nextConcert ? (
               <NextSetCard
                 label={copy.now.nextSet}
@@ -60,6 +60,7 @@ function NowScreen() {
               />
             ) : (
               <div className="fan-card">
+                <p className="Label fan-eyebrow">{copy.now.nextSet}</p>
                 <p className="Body-M fan-muted">{copy.now.noNextSet}</p>
                 <Link to="/schedule" className="fan-link">
                   {copy.now.pickConcerts}
