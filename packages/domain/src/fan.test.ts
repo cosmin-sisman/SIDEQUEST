@@ -59,6 +59,17 @@ describe('fan slice', () => {
     await expect(app.fan.completeQuest(mara, { questId: 'q-pulse' })).rejects.toBeInstanceOf(DomainError);
   });
 
+  it('refuses "Done" when the quest is unavailable to the fan', async () => {
+    const selfQuest = aurora.quests.find((q) => q.verification === 'self')!;
+    const adultOnly = { ...aurora, quests: aurora.quests.map((q) => (q.id === selfQuest.id ? { ...q, minAge: 18 } : q)) };
+    let n = 0;
+    const strict = createApp({ log: createMemoryLog(), content: adultOnly, secret: 's', now: () => REAL_NOW, newId: () => `x-${++n}` });
+    const teo = await strict.session.join({ kind: 'fan' }, { nickname: 'Teo', isAdult: false });
+    await expect(strict.fan.completeQuest({ kind: 'fan', id: teo.fan.id }, { questId: selfQuest.id })).rejects.toMatchObject({
+      code: 'too_young',
+    });
+  });
+
   it('plans Now for Mara in the food court at Saturday 21:20 (D6)', async () => {
     const app = setup();
     const mara = await joinMara(app);

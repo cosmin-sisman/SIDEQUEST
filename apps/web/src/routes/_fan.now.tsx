@@ -126,7 +126,9 @@ function ZonePicker({ zoneId }: { zoneId: string | null }) {
               <Chip
                 key={zone.id}
                 kind={zone.id === zoneId ? 'selected' : 'default'}
-                onClick={() => setZone.mutate(zone.id, { onSuccess: () => setOpen(false) })}
+                onClick={() =>
+                  zone.id === zoneId ? setOpen(false) : setZone.mutate(zone.id, { onSuccess: () => setOpen(false) })
+                }
               >
                 {zone.name}
               </Chip>
