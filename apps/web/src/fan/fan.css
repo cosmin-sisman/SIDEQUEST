@@ -165,6 +165,11 @@
 .fan-now__next { order: 4; }
 .fan-now__top { order: 5; }
 .fan-now__paused { order: 6; }
+/* `.fan-section:first-child` must not see the wrappers: on a phone these sections keep their space. */
+.fan-now__side > .fan-section:first-child,
+.fan-now__main > .fan-section:first-child {
+  margin-top: var(--space-32);
+}
 
 /* A list that becomes a grid of cards on wide screens; on a phone it is not a box at all. */
 .fan-grid {
@@ -193,7 +198,8 @@
   }
   /* In a column the first section needs no extra space above it. */
   .fan-now__main > .fan-section:first-child,
-  .fan-now__side > .fan-section {
+  .fan-now__side > .fan-section,
+  .fan-now__side > .fan-section:first-child {
     margin-top: 0;
   }
 
