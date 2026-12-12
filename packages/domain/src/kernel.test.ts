@@ -124,6 +124,25 @@ describe('the domain kernel', () => {
     expect(await app.counter.festivalNow(organizer, undefined)).toBe(Date.parse('2027-07-10T22:10:00+03:00'));
   });
 
+  test('density rises in the zone whose stage is playing', async () => {
+    const { deps } = makeDeps();
+    deps.content = {
+      ...content,
+      zones: [
+        { id: 'zone-f', name: 'Zone F', capacity: 1000, baseRho: 0.15 },
+        { id: 'zone-b', name: 'Zone B', capacity: 1000, baseRho: 0.3 },
+      ],
+      stages: [{ id: 'stage-f', name: 'Stage F', zoneId: 'zone-f' }],
+      concerts: [{ id: 'set-1', artistId: 'artist-1', stageId: 'stage-f', start: '2027-07-10T21:00:00+03:00', end: '2027-07-10T22:00:00+03:00' }],
+    } as Festival;
+    const app = createKernel(deps, { org, counter: { ...counter, queries: { density: (state: any, ctx: Ctx) => org.densityByZone(state, ctx) } } });
+
+    const density = await app.counter.density(organizer, undefined);
+
+    expect(density['zone-f']).toBeCloseTo(0.55);
+    expect(density['zone-b']).toBeCloseTo(0.3);
+  });
+
   test('createApp exposes every slice and notifies subscribers', async () => {
     const { deps } = makeDeps();
     const app = createApp(deps);

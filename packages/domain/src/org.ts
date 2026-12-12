@@ -1,5 +1,6 @@
 // The console slice: clock, density, moved concerts. Owner: the console slice.
 import type { Concert, StoredEvent } from '@sidequest/contracts';
+import { simulatedDensity } from '@sidequest/engine';
 import { payloadOf, type Command, type Ctx, type Query, type ReduceCtx } from './kernel';
 import type { State } from './state';
 
@@ -30,9 +31,21 @@ export function festivalNowMs(state: Pick<State, 'org'>, realNowMs: number): num
   return clock.festivalMs + (realNowMs - clock.realMs) * clock.speed;
 }
 
-/** Density ρ per zone id. Default: 0 for every zone, since content has no base density yet. */
-export function densityByZone(_state: State, ctx: Ctx): Record<string, number> {
-  return Object.fromEntries(ctx.content.zones.map((zone) => [zone.id, 0]));
+/** Content has no artist popularity yet: every set draws fully until it does. */
+const DEFAULT_POPULARITY = 1;
+
+/** Density ρ per zone id. Default: the engine's simulation from each zone's base and the sets playing at its stage. */
+export function densityByZone(state: State, ctx: Ctx): Record<string, number> {
+  const zoneOfStage = new Map(ctx.content.stages.map((stage) => [stage.id, stage.zoneId]));
+  return simulatedDensity({
+    nowMs: ctx.festivalNowMs,
+    baseByZone: Object.fromEntries(ctx.content.zones.map((zone) => [zone.id, zone.baseRho])),
+    sets: concerts(state, ctx).flatMap((concert) => {
+      const stageZoneId = zoneOfStage.get(concert.stageId);
+      if (!stageZoneId) return [];
+      return [{ stageZoneId, startMs: Date.parse(concert.start), endMs: Date.parse(concert.end), popularity: DEFAULT_POPULARITY }];
+    }),
+  });
 }
 
 /** The concerts with their current times. Default: content, unmoved. */
