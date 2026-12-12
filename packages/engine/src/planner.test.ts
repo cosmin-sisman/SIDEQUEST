@@ -239,3 +239,38 @@ describe('planNow', () => {
     expect(result).toEqual({ ok: false, error: { code: 'unknown_walk', from: 'A', to: 'Z' } });
   });
 });
+
+describe('planNow with a copilot intent (§11.1)', () => {
+  const ids = (over: Partial<PlannerInput>) => plan(over).items.map((i) => i.questId);
+
+  it('an empty intent plans exactly as no intent', () => {
+    expect(plan({ intent: {} })).toEqual(plan());
+  });
+
+  it('wants keeps the quests of a matching brand category, an artist or a quiet zone', () => {
+    const quests = [here, full, tooLong, burgerLong, { ...burger, category: 'food' }, { ...freeZone, category: 'drinks' }];
+    expect(ids({ quests, intent: { wants: ['food'] } })).toEqual(['q-burger']);
+    expect(ids({ quests, intent: { wants: ['drink', 'food'] } })).toEqual(['q-free-zone', 'q-burger']);
+    // Only zone D (30%) pays 2× now.
+    expect(ids({ intent: { wants: ['quiet'] } })).toEqual(['q-free-zone']);
+    expect(ids({ quests: [...quests, quest({ questId: 'q-set', zoneId: 'C', artistId: 'a1' })], intent: { wants: ['artist'] } })).toEqual(['q-set']);
+  });
+
+  it('maxWalkMin drops the quests farther away', () => {
+    expect(ids({ intent: { maxWalkMin: 3 } })).toEqual(['q-free-zone', 'q-here']);
+  });
+
+  it('minutes must hold the walk, the quest, the walk on to the set and the buffer', () => {
+    // q-free-zone 3 + 5 + 3 + 10 = 21, q-here 0 + 5 + 6 + 10 = 21, q-burger 4 + 10 + 5 + 10 = 29.
+    expect(ids({ intent: { minutes: 25 } })).toEqual(['q-free-zone', 'q-here']);
+    // Without a set: the walk and the quest only.
+    expect(ids({ sets: [], intent: { minutes: 9 } })).toEqual(['q-free-zone', 'q-here']);
+  });
+
+  it('mustAttendSetId plans around that set, even past the 120-minute lookahead', () => {
+    const later = { setId: 's2', stageZoneId: 'D', startMs: NOW + 150 * MIN };
+    const p = plan({ sets: [input().sets[0]!, later], intent: { mustAttendSetId: 's2' } });
+    expect(p.nextSet).toEqual({ ...later, walkMin: 3 });
+    expect(p.items.every((i) => i.reasons[0]?.code === 'fits_before_set' && i.reasons[0].setId === 's2')).toBe(true);
+  });
+});

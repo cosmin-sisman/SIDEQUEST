@@ -1,5 +1,6 @@
-import type { BrandStats, NightRecap } from '@sidequest/contracts';
+import { CopilotIntent, type BrandStats, type NightRecap } from '@sidequest/contracts';
 import { brandSummarySystem } from './prompts/brand-summary';
+import { copilotIntentSystem } from './prompts/copilot-intent';
 import { nightRecapSystem } from './prompts/night-recap';
 import type { AiFunction } from './router';
 
@@ -100,4 +101,49 @@ export const nightRecap: AiFunction<NightRecap> = {
   accept: (text, input) => titleLines(text) !== null && onlyKnownNumbers(text, nightFacts(input)),
   // Without a model, the domain's template titles stand.
   stub: ({ titles }) => [titles.opening, titles.quests, titles.closing].join('\n'),
+};
+
+/** What copilotIntent reads: the fan's sentence, the upcoming sets it may name, and the keyword reading (the stub). */
+export type CopilotIntentInput = {
+  text: string;
+  sets: readonly { setId: string; artistName: string; start: string }[];
+  keywords: CopilotIntent;
+};
+
+/** The model's JSON as a CopilotIntent, or null when it is not one (a code fence around it is tolerated). */
+export function parseIntentJson(text: string): CopilotIntent | null {
+  const body = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  try {
+    const parsed = CopilotIntent.safeParse(JSON.parse(body));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The guards: valid JSON for the schema, a set from the list, and only numbers the fan wrote. */
+export function acceptIntent(text: string, input: CopilotIntentInput): boolean {
+  const intent = parseIntentJson(text);
+  if (!intent) return false;
+  if (intent.mustAttendSetId !== null && !input.sets.some((s) => s.setId === intent.mustAttendSetId)) return false;
+  const written = new Set(numbersIn(input.text));
+  // "an hour" and "nearby" carry no digit: a model may turn them into 60 and 5, as the keyword parser does.
+  const allowed = (n: number | null, extra: readonly number[]) => n === null || written.has(n) || extra.includes(n);
+  return allowed(intent.minutes, [60, 90, 120]) && allowed(intent.maxWalkMin, [5]);
+}
+
+export const copilotIntent: AiFunction<CopilotIntentInput> = {
+  name: 'copilotIntent',
+  // Tried in order; a provider without a key in env is skipped. A short JSON answer: small, fast models.
+  routes: [
+    { model: 'google:gemini-3.8-flash', reasoning: 'low', maxOutputTokens: 200 },
+    { model: 'openai:gpt-5.4-mini', reasoning: 'low', maxOutputTokens: 200 },
+    { model: 'anthropic:claude-haiku-5-5', reasoning: 'low', maxOutputTokens: 200 },
+  ],
+  system: copilotIntentSystem,
+  prompt: ({ text, sets }) =>
+    `Upcoming sets:\n${sets.map((s) => `${s.setId} | ${s.artistName} | ${festivalClock(s.start)}`).join('\n')}\n\nFan: ${text}`,
+  accept: acceptIntent,
+  // Without a model, the domain's keyword reading stands.
+  stub: ({ keywords }) => JSON.stringify(keywords),
 };
