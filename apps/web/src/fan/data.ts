@@ -122,6 +122,9 @@ export function clock(iso: string, timeZone: string): string {
 export const minutesBetween = (fromIso: string, toIso: string) =>
   Math.max(0, Math.round((Date.parse(toIso) - Date.parse(fromIso)) / 60_000))
 
+/** Slack under this many minutes shows in the warning tone: the fan barely makes the next concert. */
+export const TIGHT_SLACK_MIN = 5
+
 /** A quest tile colour, stable per quest. */
 export const tileColor = (id: string): 'violet' | 'coral' | 'sky' =>
   (['violet', 'coral', 'sky'] as const)[[...id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 3]!
