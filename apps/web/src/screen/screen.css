@@ -1,0 +1,87 @@
+/* The big screen: read from 5 m, so everything is large and high-contrast. */
+
+.screen {
+  min-height: calc(100dvh - 2 * var(--space-48));
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-48);
+}
+
+.screen__qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-32);
+  background: var(--color-paper-surface);
+  border: 1px solid var(--color-paper-line);
+  border-radius: var(--radius-lg);
+}
+
+.screen__svg {
+  width: min(62vh, 560px);
+  height: auto;
+  display: block;
+}
+
+.screen__url {
+  font-size: 28px;
+  line-height: 34px;
+}
+
+.screen__muted {
+  color: var(--color-paper-muted);
+}
+
+.screen__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.screen__title {
+  margin: 0;
+  font: 800 88px/92px var(--font-display);
+  letter-spacing: -2.5px;
+}
+
+.screen__clock {
+  font: 700 72px/76px var(--font-mono);
+  letter-spacing: 3px;
+}
+
+.screen__count {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-16);
+}
+
+.screen__countValue {
+  font: 800 120px/120px var(--font-display);
+  letter-spacing: -3px;
+}
+
+.screen__unlock {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-8);
+  max-width: 520px;
+}
+
+.screen__unlock label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  flex: 1;
+}
+
+@media (max-width: 900px) {
+  .screen {
+    grid-template-columns: 1fr;
+  }
+  .screen__title {
+    font-size: 56px;
+    line-height: 60px;
+  }
+}
