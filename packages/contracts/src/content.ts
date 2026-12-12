@@ -31,6 +31,9 @@ export const Zone = z.object({
   capacity: z.number().int().positive(),
   /** The simulated density ρ the zone shows without an override (demo scenarios §1, e.g. 0.35). */
   baseRho: z.number().nonnegative(),
+  /** Centre on the schematic map (a 1000 × 760 canvas, not to scale; demo scenarios §1.3). Optional: a zone without it is not drawn. */
+  x: z.number().min(0).max(1000).optional(),
+  y: z.number().min(0).max(760).optional(),
 });
 export type Zone = z.infer<typeof Zone>;
 
@@ -182,6 +185,10 @@ export type Chain = z.infer<typeof Chain>;
 export const WalkMinutes = z.record(Id, z.record(Id, Minutes));
 export type WalkMinutes = z.infer<typeof WalkMinutes>;
 
+/** A drawn alley between two zones on the schematic map; its minutes are walkMinutes[from][to]. */
+export const Alley = z.object({ from: Id, to: Id });
+export type Alley = z.infer<typeof Alley>;
+
 /** The whole festival as content (§15) and as `GET /api/festival` returns it (§13.2). */
 export const Festival = z.object({
   id: Id,
@@ -201,5 +208,7 @@ export const Festival = z.object({
   rewards: z.array(Reward),
   chains: z.array(Chain),
   walkMinutes: WalkMinutes,
+  /** The alleys the map draws (demo scenarios §1.3). Optional: without it the map shows the zones only. */
+  alleys: z.array(Alley).optional(),
 });
 export type Festival = z.infer<typeof Festival>;

@@ -146,3 +146,44 @@ describe('aurora content', () => {
     ]);
   });
 });
+
+describe('the schematic map (demo scenarios §1.3)', () => {
+  it('places every zone on the 1000 × 760 canvas, with D where the document draws it', () => {
+    for (const zone of aurora.zones) {
+      expect(zone.x, zone.id).toBeGreaterThanOrEqual(0);
+      expect(zone.x, zone.id).toBeLessThanOrEqual(1000);
+      expect(zone.y, zone.id).toBeGreaterThanOrEqual(0);
+      expect(zone.y, zone.id).toBeLessThanOrEqual(760);
+    }
+    expect(aurora.zones.find((z) => z.id === 'D')).toMatchObject({ x: 630, y: 266 });
+  });
+
+  it('draws each alley once, between two zones that have a walking time', () => {
+    const alleys = aurora.alleys ?? [];
+    expect(alleys).toHaveLength(11);
+    const pairs = alleys.map(({ from, to }) => [from, to].sort().join('-'));
+    expect(new Set(pairs).size).toBe(pairs.length);
+    for (const { from, to } of alleys) {
+      expect(aurora.walkMinutes[from]?.[to], `${from}-${to}`).toBeGreaterThan(0);
+      expect(aurora.walkMinutes[to]?.[from], `${to}-${from}`).toBe(aurora.walkMinutes[from]?.[to]);
+    }
+  });
+
+  it('connects every zone through the alleys', () => {
+    const seen = new Set(['A']);
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const { from, to } of aurora.alleys ?? []) {
+        if (seen.has(from) !== seen.has(to)) {
+          seen.add(from).add(to);
+          grew = true;
+        }
+      }
+    }
+    expect([...seen].sort()).toEqual(aurora.zones.map((z) => z.id).sort());
+  });
+
+  it('still parses as a Festival', () => {
+    expect(Festival.safeParse(aurora).success).toBe(true);
+  });
+});
