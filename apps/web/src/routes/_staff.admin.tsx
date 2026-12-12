@@ -46,7 +46,7 @@ function AdminScreen() {
     <div className="console">
       <h1 className="Display-L">{copy.title}</h1>
       <p className="Body-M console__muted">{copy.lead}</p>
-      <div className="console__grid">
+      <div className="console__hubgrid">
         {GROUPS.map(({ role, screens }) => (
           <Panel
             key={role}
