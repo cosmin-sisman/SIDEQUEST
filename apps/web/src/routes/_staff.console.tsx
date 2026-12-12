@@ -105,7 +105,13 @@ function DensityPanel({ festival }: { festival: Festival }) {
 function DensityRow({ zone, name, onSet }: { zone: ZoneDensity; name: string; onSet: (rho: number | null) => void }) {
   const percent = Math.round(zone.rho * 100)
   const state = densityState(zone.rho)
-  const preset = zone.overridden ? (zone.rho >= DENSITY_PRESETS.fill ? 'fill' : 'empty') : 'auto'
+  const preset = !zone.overridden
+    ? 'auto'
+    : zone.rho === DENSITY_PRESETS.fill
+      ? 'fill'
+      : zone.rho === DENSITY_PRESETS.empty
+        ? 'empty'
+        : null
   return (
     <li className="console__zone">
       <div className="console__zonehead">
@@ -152,7 +158,7 @@ function SetsPanel({ festival }: { festival: Festival }) {
           {upcoming.map((concert) => (
             <li key={concert.id} className="console__set">
               <span className="Mono-M">
-                {formatTime(concert.start, festival.timezone)}–{formatTime(concert.end, festival.timezone)}
+                {formatDayTime(concert.start, festival.timezone)}–{formatTime(concert.end, festival.timezone)}
               </span>
               <span className="console__setname">
                 <span className="Title-S">{artist(concert.artistId)}</span>
