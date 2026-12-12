@@ -3,9 +3,28 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node -e \"console.log('web: no dev server yet (issue #12)')\"",
-    "build": "node -e \"console.log('web: no build yet (issue #12)')\"",
-    "test": "vitest run --passWithNoTests",
-    "typecheck": "tsc --noEmit"
+    "dev": "vite",
+    "build": "tsr generate && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "tsr generate && vitest run",
+    "typecheck": "tsr generate && tsc --noEmit"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.7",
+    "@tanstack/react-router": "^1.171.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tanstack/router-cli": "^1.168.2",
+    "@tanstack/router-plugin": "^1.170.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.2.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }
