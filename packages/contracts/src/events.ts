@@ -130,6 +130,9 @@ export const FraudDecided = event('fraud_decided', {
   pointsCancelled: z.number().int().nonnegative(),
 });
 
+/** POST /api/me/notices/{concertId}/dismiss: the fan closed the "moved" banner of this concert at this new start (B15). */
+export const NoticeDismissed = event('notice_dismissed', { fanId: Id, concertId: Id, start: IsoDateTime });
+
 export const DomainEvent = z.discriminatedUnion('type', [
   FanJoined,
   FanTastesSet,
@@ -153,6 +156,7 @@ export const DomainEvent = z.discriminatedUnion('type', [
   NotificationOpened,
   NotificationDismissed,
   FraudDecided,
+  NoticeDismissed,
 ]);
 export type DomainEvent = z.infer<typeof DomainEvent>;
 export type FanJoined = z.infer<typeof FanJoined>;
@@ -177,6 +181,7 @@ export type CampaignSet = z.infer<typeof CampaignSet>;
 export type NotificationWaveSent = z.infer<typeof NotificationWaveSent>;
 export type NotificationOpened = z.infer<typeof NotificationOpened>;
 export type FraudDecided = z.infer<typeof FraudDecided>;
+export type NoticeDismissed = z.infer<typeof NoticeDismissed>;
 export type EventType = DomainEvent['type'];
 /** The payload of one event type, e.g. `EventPayload<'clock_set'>`. */
 export type EventPayload<T extends EventType> = Extract<DomainEvent, { type: T }>['payload'];

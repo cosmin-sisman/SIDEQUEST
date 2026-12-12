@@ -77,7 +77,11 @@ export const useAnswerInvite = () =>
   useWrite(({ waveId, action }: { waveId: string; action: 'open' | 'dismiss' }) =>
     api.post(`/api/invites/${encodeURIComponent(waveId)}`, { action }, InviteActionResponse),
   )
-export const useCheckinCode = () => useWrite((code: string) => api.post('/api/checkins', { code }, CheckinResult))
+export const useDismissNotice = () =>
+  useWrite((concertId: string) =>
+    api.post(`/api/me/notices/${encodeURIComponent(concertId)}/dismiss`, undefined, z.object({ concertId: Id })),
+  )
+export const useCheckinCode =() => useWrite((code: string) => api.post('/api/checkins', { code }, CheckinResult))
 export const useClaimReward = () =>
   useWrite((rewardId: string) => api.post(`/api/rewards/${encodeURIComponent(rewardId)}/claim`, undefined, ClaimRewardResponse))
 

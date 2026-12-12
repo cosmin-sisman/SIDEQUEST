@@ -171,6 +171,18 @@ export const QuestInvite = z.object({
 });
 export type QuestInvite = z.infer<typeof QuestInvite>;
 
+/** A concert the fan cares about (in the schedule, or a followed artist) that the festival moved (B15). */
+export const ConcertNotice = z.object({
+  concertId: Id,
+  artistName: z.string(),
+  stageName: z.string(),
+  /** The start in the programme. */
+  from: IsoDateTime,
+  /** The start now. */
+  to: IsoDateTime,
+});
+export type ConcertNotice = z.infer<typeof ConcertNotice>;
+
 export const NowResponse = z.object({
   generatedAt: IsoDateTime,
   festivalTime: IsoDateTime,
@@ -185,6 +197,8 @@ export const NowResponse = z.object({
   invite: QuestInvite.nullable(),
   /** false = fallback list sorted by points (§6.5). */
   personalized: z.boolean(),
+  /** Moved concerts the fan cares about and has not dismissed; absent from older servers. */
+  notices: z.array(ConcertNotice).optional(),
 });
 export type NowResponse = z.infer<typeof NowResponse>;
 
