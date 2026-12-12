@@ -18,6 +18,7 @@ const GROUPS = [
       { id: 'overview', link: linkOptions({ to: '/overview' }) },
       { id: 'zones', link: linkOptions({ to: '/zones' }) },
       { id: 'fraud', link: linkOptions({ to: '/fraud' }) },
+      { id: 'questEditor', link: linkOptions({ to: '/quest-editor' }) },
       { id: 'simulator', link: linkOptions({ to: '/simulator' }) },
     ],
   },
