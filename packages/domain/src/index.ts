@@ -12,3 +12,4 @@ export * as fraud from './fraud';
 export * as recap from './recap';
 export * as artist from './artist';
 export * as quests from './quests';
+export * as assistant from './assistant';

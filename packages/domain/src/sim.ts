@@ -60,9 +60,12 @@ export type SimReport = {
 };
 
 /** The simulator's input from the festival content. */
-export function simInput(content: Festival): Omit<CrowdSimInput, 'nudges' | 'compliance'> {
-  const startMs = Date.parse(SIM_SCENARIO.from);
-  const endMs = Date.parse(SIM_SCENARIO.to);
+export function simInput(
+  content: Festival,
+  span: { from: string; to: string } = SIM_SCENARIO,
+): Omit<CrowdSimInput, 'nudges' | 'compliance'> {
+  const startMs = Date.parse(span.from);
+  const endMs = Date.parse(span.to);
   const stageZone = new Map(content.stages.map((s) => [s.id, s.zoneId]));
   const artist = new Map(content.artists.map((a) => [a.id, a]));
   const quests: PlannerQuest[] = content.quests.flatMap((q) =>
