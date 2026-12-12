@@ -1,10 +1,89 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { Placeholder } from '@/components/Placeholder'
+import type { QuestPhase, QuestView } from '@sidequest/contracts'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { useState } from 'react'
+import { fan as copy } from '@/copy/fan'
+import { ChainProgress, Chip, QuestCard } from '@/ds'
+import { lookups, tileColor, useChains, useFestival, useQuests } from '@/fan/data'
+import { CodeEntry, QuestActions } from '@/fan/QuestActions'
+import '@/fan/fan.css'
 
-export const Route = createFileRoute('/_fan/quests/')({
-  component: QuestsScreen,
-})
+export const Route = createFileRoute('/_fan/quests/')({ component: QuestsScreen })
+
+const PAUSED = new Set(['zone_full', 'organizer', 'no_places'])
 
 function QuestsScreen() {
-  return <Placeholder title="Quests" slice="Now" />
+  const quests = useQuests()
+  const chains = useChains()
+  const festival = useFestival()
+  const look = lookups(festival.data)
+  const [phase, setPhase] = useState<QuestPhase>('festival')
+
+  const list = (quests.data ?? []).filter((q) => q.phase === phase)
+  const paused = list.filter((q) => q.status !== 'completed' && q.unavailableReason && PAUSED.has(q.unavailableReason))
+  const open = list.filter((q) => !paused.includes(q))
+
+  const meta = (q: QuestView) =>
+    copy.now.meta([
+      look.brandName(q.brandId),
+      q.location.kind === 'zone' ? look.zoneName(q.location.zoneId) : copy.quests.where[q.location.kind as 'app' | 'city'],
+    ])
+
+  return (
+    <div className="fan-stack">
+      <h1 className="Title-M">{copy.quests.title}</h1>
+      <div className="fan-row" role="tablist">
+        {(['pre', 'festival'] as const).map((p) => (
+          <Chip key={p} kind={phase === p ? 'selected' : 'default'} onClick={() => setPhase(p)}>
+            {p === 'pre' ? copy.quests.before : copy.quests.during}
+          </Chip>
+        ))}
+      </div>
+
+      {(chains.data ?? [])
+        .filter((c) => c.phase === phase)
+        .map((c) => (
+          <ChainProgress
+            key={c.chainId}
+            title={c.name}
+            done={c.done}
+            total={c.total}
+            reward={c.rewardName ? copy.quests.chainReward(c.rewardName) : undefined}
+          />
+        ))}
+
+      <CodeEntry />
+
+      {open.map((q) => (
+        <div key={q.id} className="fan-stack" style={{ gap: 'var(--space-8)' }}>
+          <Link to="/quests/$questId" params={{ questId: q.id }} className="fan-quest-link">
+            <QuestCard
+              title={q.title}
+              meta={meta(q)}
+              icon={q.status === 'completed' ? 'check' : 'zap'}
+              color={tileColor(q.id)}
+              points={q.points}
+              multiplier={q.multiplier > 1 ? q.multiplier : undefined}
+            />
+          </Link>
+          <QuestActions quest={q} />
+        </div>
+      ))}
+
+      {paused.length > 0 && (
+        <section className="fan-section">
+          <p className="Label fan-eyebrow">{copy.quests.paused}</p>
+          {paused.map((q) => (
+            <QuestCard
+              key={q.id}
+              state="paused"
+              title={q.title}
+              meta={meta(q)}
+              pausedNote={copy.quests.unavailable[q.unavailableReason!]}
+              pausedLabel={copy.quests.paused}
+            />
+          ))}
+        </section>
+      )}
+    </div>
+  )
 }

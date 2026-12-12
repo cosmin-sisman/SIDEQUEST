@@ -6,6 +6,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createAppRouter, createQueryClient } from './router'
+import { fan } from './copy/fan'
 import { setFan } from './session'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -68,7 +69,7 @@ describe('/join', () => {
     })
 
     const heading = await waitFor(() =>
-      [...container!.querySelectorAll('h1')].find((h) => h.textContent === 'Join'),
+      [...container!.querySelectorAll('h1')].find((h) => h.textContent === fan.join.title),
     )
     expect(heading.closest('.sq-night')).not.toBeNull()
     expect(container.querySelector('nav[aria-label="Main"]')).toBeNull()
