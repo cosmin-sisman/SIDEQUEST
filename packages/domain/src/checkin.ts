@@ -30,7 +30,8 @@ import {
 } from '@sidequest/engine';
 import * as campaign from './campaign';
 import * as fan from './fan';
-import { DomainError, type Command, type Ctx, type Decision, type NewEvent, type Query, type State } from './kernel';
+import { DomainError, type Command, type Ctx, type Decision, type NewEvent, type Query, type ReduceCtx } from './kernel';
+import type { State } from './state';
 import * as org from './org';
 
 // ─── State ─────────────────────────────────────────────────────────────────
@@ -63,7 +64,7 @@ export interface CheckinState {
 
 export const initial: CheckinState = { completions: [], claims: [] };
 
-export function reduce(slice: CheckinState, event: StoredEvent): CheckinState {
+export function reduce(slice: CheckinState, event: StoredEvent, _ctx: ReduceCtx): CheckinState {
   const p = event.payload as Record<string, unknown>;
   const atMs = Date.parse(event.at);
   switch (event.type) {
@@ -111,7 +112,8 @@ export function points(state: State, fanId: string): number {
   return state.checkin.completions.reduce((sum, c) => (c.fanId === fanId ? sum + c.pointsAwarded : sum), 0);
 }
 
-export type AwardVia = 'qr' | 'code' | 'self' | 'schedule';
+/** How a quest was completed: a station scan, its 6-character code, or the fan's own confirmation. */
+export type AwardVia = 'qr' | 'code' | 'self';
 
 /**
  * The events that grant a quest's points: its base points, doubled while its zone is under
@@ -147,7 +149,7 @@ export function award(
     {
       type: 'quest_completed',
       actor,
-      payload: { fanId, questId, method: via === 'schedule' ? 'schedule' : 'self', pointsAwarded },
+      payload: { fanId, questId, method: quest.verification === 'schedule' ? 'schedule' : 'self', pointsAwarded },
     },
   ];
 }
@@ -332,7 +334,7 @@ const redeemReward: Command<{ code: string }, RedeemResponse> = (state, ctx, act
   };
 };
 
-export const commands = { scan, code, claimReward, redeemReward };
+export const commands = { scan, code, claimReward, redeemReward } satisfies Record<string, Command<any, any>>;
 
 // ─── Queries ───────────────────────────────────────────────────────────────
 
@@ -379,4 +381,4 @@ const rewards: Query<void, RewardView[]> = (state, ctx, actor) => {
   });
 };
 
-export const queries = { station, rewards };
+export const queries = { station, rewards } satisfies Record<string, Query<any, any>>;

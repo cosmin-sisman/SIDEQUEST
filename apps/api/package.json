@@ -15,6 +15,7 @@
     "@nestjs/platform-fastify": "11.2.12",
     "@sidequest/content": "workspace:*",
     "@sidequest/contracts": "workspace:*",
+    "@sidequest/domain": "workspace:*",
     "@sidequest/engine": "workspace:*",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
