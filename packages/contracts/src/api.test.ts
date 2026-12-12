@@ -5,6 +5,7 @@ import {
   ErrorBody,
   NowResponse,
   PatchZoneRequest,
+  RedeemResponse,
   SetClockRequest,
 } from './api';
 
@@ -83,5 +84,12 @@ describe('api', () => {
   it('keeps the fixed error body', () => {
     expect(ErrorBody.safeParse({ error: { code: 'no_places', message: 'No places left' } }).success).toBe(true);
     expect(ErrorBody.safeParse({ code: 'no_places' }).success).toBe(false);
+  });
+
+  it('gives the stand the nickname and the stock left on a redemption (scenario C5)', () => {
+    const redeemed = { rewardId: 'r-smoothie', rewardName: 'Free smoothie', redeemedAt: '2027-07-11T21:25:00+03:00' };
+    expect(RedeemResponse.safeParse({ ...redeemed, nickname: 'Mara', stockLeft: 399 }).success).toBe(true);
+    expect(RedeemResponse.safeParse({ ...redeemed, nickname: null, stockLeft: 0 }).success).toBe(true);
+    expect(RedeemResponse.safeParse(redeemed).success).toBe(false);
   });
 });

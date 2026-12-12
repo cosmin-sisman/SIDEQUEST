@@ -276,6 +276,10 @@ export const RedeemResponse = z.object({
   rewardId: Id,
   rewardName: z.string(),
   redeemedAt: IsoDateTime,
+  /** The stand sees whose reward it hands over (scenario C5). `null` if the fan left no profile. */
+  nickname: z.string().nullable(),
+  /** The reward's stock after this redemption (scenario C5: 399). */
+  stockLeft: z.number().int().nonnegative(),
 });
 export type RedeemResponse = z.infer<typeof RedeemResponse>;
 
