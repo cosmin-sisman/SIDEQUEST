@@ -8,6 +8,8 @@
 4. Run once yourself: `git config core.hooksPath .githooks` (the secret scan and the pre-push check; agents may not run it).
 5. `pnpm dev` starts the API and the web app; `pnpm check` runs the English check, typecheck and tests.
 6. Publish the web (mock mode) to Vercel: `pnpm deploy:web`. It needs `vercel login` and, once, `cd apps/web && vercel link --project sidequest` on the personal account.
+7. Keep the events in Postgres: `supabase start` (only the db, on port 56322), then set `DATABASE_URL` in `apps/api/.env` (see `.env.example`).
+8. A public link for phones: start the API, then `pnpm tunnel`. It prints a `trycloudflare.com` URL that serves the web in http mode and the API on one origin. Live updates (SSE) do not cross a quick tunnel.
 
 ## Agent blueprint
 

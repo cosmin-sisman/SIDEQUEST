@@ -21,7 +21,8 @@ export default defineConfig(({ mode }) => {
       fs: { allow: [repoRoot] },
       proxy: { '/api': { target: env.API_PROXY_TARGET || 'http://localhost:3000', changeOrigin: true } },
     },
-    preview: { port: 5174, strictPort: true },
+    // `pnpm tunnel` serves the build to phones through a trycloudflare.com host; /api uses server.proxy.
+    preview: { port: 5174, strictPort: true, allowedHosts: ['.trycloudflare.com'] },
     test: { environment: 'jsdom' },
   }
 })
