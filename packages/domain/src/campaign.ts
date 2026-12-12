@@ -10,6 +10,7 @@ import type {
   PatchQuestResponse,
   PatchZoneResponse,
   Quest,
+  QuestFunnel,
   QuestInvite,
   StartQuestResponse,
   StoredEvent,
@@ -231,21 +232,6 @@ const flow: Query<void, AdminFlowResponse> = (state, ctx, actor) => {
     .map((quest) => {
       const { held, arrived } = questCount(state, ctx, quest.id);
       const maxPeople = c.questLimit[quest.id];
-      const waves = c.waves.filter((w) => w.questId === quest.id);
-      const notified = new Set(waves.flatMap((w) => w.fanIds));
-      const opened = new Set(waves.flatMap((w) => c.opened[w.waveId] ?? []));
-      const starts = c.starts.filter((s) => s.questId === quest.id);
-      const startedFans = new Set(starts.map((s) => s.fanId));
-      const arrivals = c.arrivals.filter((a) => a.questId === quest.id && startedFans.has(a.fanId));
-      const zoneId = zoneOfQuest(quest);
-      const fromOtherZone = arrivals.filter((a) => {
-        const start = starts.find((s) => s.fanId === a.fanId);
-        return start?.fromZoneId != null && start.fromZoneId !== zoneId;
-      }).length;
-      const minutes = arrivals
-        .map((a) => (a.festMs - (starts.find((s) => s.fanId === a.fanId)?.startedMs ?? a.festMs)) / MIN)
-        .sort((x, y) => x - y);
-      const median = minutes.length === 0 ? null : minutes[Math.floor((minutes.length - 1) / 2)]!;
       return {
         questId: quest.id,
         maxPeople: maxPeople ?? null,
@@ -253,8 +239,8 @@ const flow: Query<void, AdminFlowResponse> = (state, ctx, actor) => {
         arrived,
         free: freeOf(maxPeople, held + arrived),
         campaignActive: c.active[quest.id] ?? false,
-        wavesSent: waves.length,
-        funnel: { notified: notified.size, opened: opened.size, started: startedFans.size, arrived: arrivals.length, fromOtherZone, medianMinToStand: median },
+        wavesSent: c.waves.filter((w) => w.questId === quest.id).length,
+        funnel: questFunnel(state, ctx, quest.id),
       };
     });
   // Mock mode: every joined fan has the app open; nobody has phone notifications yet.
@@ -453,6 +439,41 @@ const answerInvite: Command<{ waveId: string; action: 'open' | 'dismiss' }, Invi
 export const commands = { setQuestLimit, setZoneLimit, setCampaign, startQuest, cancelQuest, answerInvite } satisfies Record<string, Command<any, any>>;
 
 // ─── Selectors ───────────────────────────────────────────────────────────────
+
+/**
+ * A quest's notification funnel, in distinct fans: notified by a wave, opened it, started the
+ * quest, arrived at its stand after starting, and of those, came from another zone.
+ */
+export function questFunnel(state: State, ctx: Ctx, questId: string): QuestFunnel {
+  const c = state.campaign;
+  const quest = ctx.content.quests.find((q) => q.id === questId);
+  const waves = c.waves.filter((w) => w.questId === questId);
+  const notified = new Set(waves.flatMap((w) => w.fanIds));
+  const opened = new Set(waves.flatMap((w) => c.opened[w.waveId] ?? []));
+  const starts = c.starts.filter((s) => s.questId === questId);
+  const startedFans = new Set(starts.map((s) => s.fanId));
+  const arrivals = c.arrivals.filter((a) => a.questId === questId && startedFans.has(a.fanId));
+  const zoneId = quest ? zoneOfQuest(quest) : null;
+  const fromOtherZone = arrivals.filter((a) => {
+    const start = starts.find((s) => s.fanId === a.fanId);
+    return start?.fromZoneId != null && start.fromZoneId !== zoneId;
+  }).length;
+  const minutes = arrivals
+    .map((a) => (a.festMs - (starts.find((s) => s.fanId === a.fanId)?.startedMs ?? a.festMs)) / MIN)
+    .sort((x, y) => x - y);
+  const median = minutes.length === 0 ? null : minutes[Math.floor((minutes.length - 1) / 2)]!;
+  return { notified: notified.size, opened: opened.size, started: startedFans.size, arrived: arrivals.length, fromOtherZone, medianMinToStand: median };
+}
+
+/** Festival times of the accepted check-ins at these stations. */
+export function arrivalTimesAt(state: State, stationIds: ReadonlySet<string>): number[] {
+  return state.campaign.arrivals.filter((a) => stationIds.has(a.stationId)).map((a) => a.festMs);
+}
+
+/** The quest's place limit; `null` without one. */
+export function placesLimit(state: State, questId: string): number | null {
+  return state.campaign.questLimit[questId] ?? null;
+}
 
 /** Places left under the quest's or its zone's limit, whichever is tighter; `null` = no limit. */
 export function placesLeft(state: State, ctx: Ctx, questId: string): number | null {
