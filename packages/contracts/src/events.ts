@@ -73,7 +73,8 @@ export const CheckinRecorded = event('checkin_recorded', {
   fanId: Id,
   questId: Id,
   stationId: Id,
-  zoneId: Id,
+  /** `null` at a station in the city (no festival zone). */
+  zoneId: Id.nullable(),
   method: z.enum(['qr', 'code']),
   pointsAwarded: z.number().int().nonnegative(),
   multiplier: z.number().positive(),

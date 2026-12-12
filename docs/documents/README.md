@@ -10,6 +10,7 @@ The team's planning documents for HACKSTAGE 2026, written in Romanian. The folde
 | Work breakdown structure | `v1/SIDEQUEST-WBS.html` | 2.3 | `v1/SIDEQUEST-WBS.pdf` (2.2) | `v1/SIDEQUEST-WBS.md` |
 | Feature list | `v1/SIDEQUEST-Functionalitati.html` | 1.5 | `v1/SIDEQUEST-Functionalitati.pdf` (1.4) | `v1/SIDEQUEST-Functionalitati.md` |
 | Ticket backlog | `v1/SIDEQUEST-Tichete.html` | 1.0 | none | `v1/SIDEQUEST-Tichete.md` |
+| Demo scenarios | none (the PDF is the source) | 1.1 | `v1/SIDEQUEST-Scenarii-demo.pdf` (1.1) | `v1/SIDEQUEST-Scenarii-demo.txt`: a raw `pdftotext -layout` copy, with tables that wrap across lines. Its "merge" ("works today") statuses describe an app that is not in this repo. The Aurora data of its §1 lives in `packages/content`. |
 
 - **The HTML is the source.** Each PDF is one version older than its HTML.
 - **Agents read the Markdown copy.** Most of each HTML file is embedded fonts (61–85% of three of them), so reading one directly wastes the context.
