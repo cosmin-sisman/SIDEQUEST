@@ -34,16 +34,16 @@ describe('campaign assistant (F17)', () => {
       expect(p.estimate.brandVisits).toBeGreaterThanOrEqual(p.estimate.extraVisits);
       // Simulated over the objective's hours, the quest brings visits the same evening without it lacks.
       expect(p.estimate.extraVisits).toBeGreaterThan(0);
-      expect(Date.parse(p.estimate.from)).toBe(Date.parse('2027-07-10T15:00:00+03:00'));
+      expect(Date.parse(p.estimate.from)).toBe(Date.parse('2027-07-11T15:00:00+03:00'));
     }
-    // The objective's hours and prizes: Sat 15:00 → 18:00, 200 places (the smoothie stock is 400).
+    // The objective's hours and prizes: 15:00 → 18:00 has ended by Sat 21:20, so Sunday's; 200 places (the smoothie stock is 400).
     const [first] = proposals;
-    expect(Date.parse(first!.draft.window!.start)).toBe(Date.parse('2027-07-10T15:00:00+03:00'));
-    expect(Date.parse(first!.draft.window!.end)).toBe(Date.parse('2027-07-10T18:00:00+03:00'));
+    expect(Date.parse(first!.draft.window!.start)).toBe(Date.parse('2027-07-11T15:00:00+03:00'));
+    expect(Date.parse(first!.draft.window!.end)).toBe(Date.parse('2027-07-11T18:00:00+03:00'));
     expect(first!.draft).toMatchObject({ stationId: 'st-pulse', rewardId: 'r-smoothie', maxPeople: 200 });
     expect(ms).toBeLessThan(5_000);
 
-    expect((await app.assistant.mine(pulse, { brandId: 'pulse' })).map((p) => p.id)).toEqual([...proposals].reverse().map((p) => p.id));
+    expect((await app.assistant.mine(pulse, { brandId: 'pulse' })).map((p) => p.id)).toEqual(proposals.map((p) => p.id));
     expect(await app.assistant.pending(organizer, undefined)).toHaveLength(3);
   });
 

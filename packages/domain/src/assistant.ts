@@ -52,7 +52,7 @@ export type CampaignContext = {
   /** Rewards the brand may give (its own and the festival's), with what is left. */
   rewards: { id: string; name: string; stockLeft: number }[];
   /** A window must sit inside these festival hours. */
-  festival: { opens: string; closes: string; timezone: string; offset: string };
+  festival: { opens: string; closes: string; timezone: string; offset: string; now: string };
   /** 3 drafts from the brand's category, used when no model answers. */
   templates: CampaignDraft[];
 };
@@ -79,13 +79,17 @@ function demoHour(content: Festival, hour: number): string {
   return new Date(base + (hour < 6 ? hour + 24 : hour) * HOUR_MS).toISOString();
 }
 
-/** "between 15 and 18", "15-18", "15:00 to 18:00": a window on the demo day; otherwise Sat 16:00 → Mon 02:00. */
-function windowFromObjective(content: Festival, objective: string): NonNullable<Quest['window']> {
+/**
+ * "between 15 and 18", "15-18", "15:00 to 18:00": the next such window that has not ended at
+ * festival time `nowMs` (the demo day, else a day later); otherwise Sat 16:00 → Mon 02:00.
+ */
+function windowFromObjective(content: Festival, objective: string, nowMs: number): NonNullable<Quest['window']> {
   const m = objective.match(/\b([01]?\d|2[0-3])(?::00)?\s*(?:-|–|to|and|until)\s*([01]?\d|2[0-3])(?::00)?\b/i);
   if (m) {
-    const start = demoHour(content, Number(m[1]));
-    const end = demoHour(content, Number(m[2]));
-    if (Date.parse(end) > Date.parse(start)) return { start, end };
+    const startMs = Date.parse(demoHour(content, Number(m[1])));
+    const endMs = Date.parse(demoHour(content, Number(m[2])));
+    const shift = endMs <= nowMs ? 24 * HOUR_MS : 0;
+    if (endMs > startMs) return { start: new Date(startMs + shift).toISOString(), end: new Date(endMs + shift).toISOString() };
   }
   return { start: demoHour(content, 16), end: new Date(Date.parse(demoHour(content, 2)) + 24 * HOUR_MS).toISOString() };
 }
@@ -139,7 +143,7 @@ export function templateDrafts(context: Omit<CampaignContext, 'templates'>, cont
   const reward = rewards.find((r) => r.stockLeft > 0 && content.rewards.find((x) => x.id === r.id)?.brandId === brand.id) ?? null;
   const asked = placesFromObjective(objective);
   const places = asked === null ? null : reward ? Math.min(asked, reward.stockLeft) : asked;
-  const window = windowFromObjective(content, objective);
+  const window = windowFromObjective(content, objective, Date.parse(context.festival.now));
   const fill = (s: string) => s.replaceAll('{brand}', brand.name);
   const [a, b, c] = TEMPLATES[brand.category] ?? DEFAULT_TEMPLATES;
   const minAge = brand.isAlcohol ? 18 : 0;
@@ -160,7 +164,8 @@ export function contextOf(state: State, ctx: Ctx, brandId: string, objective: st
     .filter((r) => r.brandId === null || r.brandId === brandId)
     .map((r) => ({ id: r.id, name: r.name, stockLeft: checkin.stockLeft(state, r) }));
   const zones = content.zones.map((z) => ({ id: z.id, name: z.name }));
-  const festival = { ...festivalHours(content), timezone: content.timezone, offset: offsetOf(content) };
+  const now = new Date(ctx.festivalNowMs).toISOString();
+  const festival = { ...festivalHours(content), timezone: content.timezone, offset: offsetOf(content), now };
   const base = { brand, stations, zones, rewards, festival };
   return { ...base, templates: templateDrafts(base, content, objective) };
 }
@@ -190,6 +195,8 @@ export function problemsOf(draft: CampaignDraft, context: CampaignContext): stri
     const { opens, closes } = context.festival;
     if (Date.parse(draft.window.start) < Date.parse(opens) || Date.parse(draft.window.end) > Date.parse(closes)) {
       problems.push('The window is outside the festival hours.');
+    } else if (Date.parse(draft.window.end) <= Date.parse(context.festival.now)) {
+      problems.push('The window has already ended.');
     }
   }
   return problems;
@@ -232,7 +239,8 @@ function requireOrganizer(actor: Actor): void {
   if (actor.kind !== 'organizer') throw new DomainError('forbidden', 'Only the organizer decides on proposals');
 }
 
-const newestFirst = (list: CampaignProposal[]) => [...list].reverse();
+/** Newest batch first; a batch keeps the order it was drafted in (sort is stable). */
+const newestFirst = (list: CampaignProposal[]) => [...list].sort((a, b) => Date.parse(b.proposedAt) - Date.parse(a.proposedAt));
 
 export const queries = {
   /** What a model may draft from (the API's prompt) and the templates (its fallback, and mock mode's answer). */

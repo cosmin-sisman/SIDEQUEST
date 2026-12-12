@@ -36,7 +36,7 @@ const draft = (title: string, stationId: string | null, extra: object = {}) => (
   stationId,
   points: 60,
   durationMin: 5,
-  window: { start: '2027-07-10T15:00:00+03:00', end: '2027-07-10T18:00:00+03:00' },
+  window: { start: '2027-07-11T15:00:00+03:00', end: '2027-07-11T18:00:00+03:00' }, // Sunday: still ahead at Sat 21:20
   maxPeople: 200,
   rewardId: 'r-smoothie',
   minAge: 0,
@@ -53,11 +53,14 @@ describe('campaignProposals', () => {
     expect(result.drafts?.map((d) => d.title)).toEqual(['Pulse tasting', 'Pulse break', 'Pulse with friends']);
   });
 
-  it("refuses drafts that use another brand's station or more places than the stock, and falls back to the templates", async () => {
+  it("refuses drafts that use another brand's station, more places than the stock or an ended window, and falls back to the templates", async () => {
     const i = await input();
     const zone = i.context.stations[0]!.zoneId;
     const bad = [draft('A', 'st-taco'), draft('B', 'st-pulse', { maxPeople: 5000 }), draft('C', null)].map((d) => ({ ...d, zoneId: zone }));
     expect(await new Ai(only(answer(JSON.stringify(bad)))).campaignProposals(i)).toEqual({ source: 'template' });
+    const ended = { start: '2027-07-10T15:00:00+03:00', end: '2027-07-10T18:00:00+03:00' }; // over by Sat 21:20
+    const past = [draft('A', 'st-pulse', { window: ended }), draft('B', 'st-pulse'), draft('C', null)].map((d) => ({ ...d, zoneId: zone }));
+    expect(await new Ai(only(answer(JSON.stringify(past)))).campaignProposals(i)).toEqual({ source: 'template' });
     expect(await new Ai(only(answer('Here are three ideas: ...'))).campaignProposals(i)).toEqual({ source: 'template' });
   });
 

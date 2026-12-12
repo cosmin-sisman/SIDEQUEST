@@ -28,3 +28,12 @@
   margin: 0;
   padding-left: var(--space-16);
 }
+
+/* On a phone the chips go under the title instead of squeezing it into a narrow column. */
+.assistant__card .console__zonehead {
+  flex-wrap: wrap;
+}
+
+.assistant__card .console__zonehead .Title-M {
+  flex: 1 1 220px;
+}
