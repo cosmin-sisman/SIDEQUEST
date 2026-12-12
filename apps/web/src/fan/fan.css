@@ -285,6 +285,69 @@
   text-decoration: none;
 }
 
+/* UGC missions (F18): the upload card and a stored photo or clip. */
+.fan-ugc {
+  gap: var(--space-12);
+}
+.fan-ugc__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.fan-media {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--color-night-line);
+}
+.fan-media--empty {
+  aspect-ratio: 9 / 16;
+  max-height: 240px;
+}
+.fan-ugc__pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: var(--space-12);
+  border: 1px dashed currentColor;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.fan-ugc__file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.fan-ugc__pick:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.fan-ugc__share {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: var(--space-12);
+  border: 1px solid var(--color-night-line);
+  border-radius: var(--radius-sm);
+}
+.fan-ugc__consent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 44px;
+}
+.fan-ugc__consent input {
+  width: 20px;
+  height: 20px;
+}
+
 /* The slack chip is the last reason chip on a top-3 card; under 5 minutes to spare it takes the warning tone. */
 .fan-quest-link--tight .sq-quest__reasons > :last-child {
   color: var(--color-status-busy);

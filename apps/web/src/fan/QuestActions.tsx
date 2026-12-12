@@ -4,6 +4,7 @@ import { ApiError } from '@/api/client'
 import { errorText, fan as copy } from '@/copy/fan'
 import { Button, Chip } from '@/ds'
 import { useCancelQuest, useCheckinCode, useCompleteQuest, useStartQuest } from './data'
+import { UgcMission } from './Ugc'
 
 const errorOf = (error: unknown) => errorText(error instanceof ApiError ? error.code : undefined)
 
@@ -19,8 +20,13 @@ export function Earned({ result }: { result: CheckinResult }) {
   )
 }
 
-/** The action a quest offers now: done, a held place, Start quest, or "I did it". */
+/** The action a quest offers now: done, a held place, Start quest, "I did it", or a UGC moment to send. */
 export function QuestActions({ quest }: { quest: QuestView }) {
+  if (quest.verification === 'ugc_review') return <UgcMission quest={quest} />
+  return <QuestButtons quest={quest} />
+}
+
+function QuestButtons({ quest }: { quest: QuestView }) {
   const complete = useCompleteQuest()
   const start = useStartQuest()
   const cancel = useCancelQuest()

@@ -24,6 +24,7 @@ export const adminCopy = {
     overview: { name: 'Overview', does: 'The night in numbers: fans, check-ins, rewards and fraud flags.' },
     zones: { name: 'Zones', does: 'The schematic map with walking times and live density.' },
     fraud: { name: 'Fraud', does: "Flagged check-ins waiting for a person's decision." },
+    moderation: { name: 'Moderation', does: 'Fans\' UGC photos and clips: approve for points, or reject with a reason.' },
     questEditor: { name: 'Quest editor', does: 'Every quest, a new one, and edits that reach the fans at once.' },
     simulator: { name: 'Simulator', does: 'Crowd flow without and with notifications, in under a second.' },
     station: { name: 'Pulse stand tablet', does: 'The check-in QR that changes every few seconds, and the last check-ins.' },

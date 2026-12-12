@@ -48,6 +48,8 @@ export interface Completion {
   multiplier: number;
   /** Real time of the event, epoch ms. */
   atMs: number;
+  /** The event's place in the log (a UGC moment's anchor points at it). */
+  seq: number;
 }
 
 export interface Claim {
@@ -82,6 +84,7 @@ export function reduce(slice: CheckinState, event: StoredEvent, _ctx: ReduceCtx)
             pointsAwarded: p.pointsAwarded as number,
             multiplier: event.type === 'checkin_recorded' ? (p.multiplier as number) : 1,
             atMs,
+            seq: event.seq,
           },
         ],
       };
@@ -125,8 +128,8 @@ export function points(state: State, fanId: string): number {
   return earned - fraud.cancelledPoints(state, fanId);
 }
 
-/** How a quest was completed: a station scan, its 6-character code, or the fan's own confirmation. */
-export type AwardVia = 'qr' | 'code' | 'self';
+/** How a quest was completed: a station scan, its 6-character code, the fan's own confirmation, or an approved UGC moment. */
+export type AwardVia = 'qr' | 'code' | 'self' | 'ugc';
 
 /**
  * The events that grant a quest's points: its base points, doubled while its zone is under
@@ -162,7 +165,7 @@ export function award(
     {
       type: 'quest_completed',
       actor,
-      payload: { fanId, questId, method: quest.verification === 'schedule' ? 'schedule' : 'self', pointsAwarded },
+      payload: { fanId, questId, method: quest.verification === 'schedule' ? 'schedule' : via === 'ugc' ? 'ugc' : 'self', pointsAwarded },
     },
   ];
 }

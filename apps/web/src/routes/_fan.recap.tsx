@@ -1,9 +1,11 @@
-import type { NightRecap } from '@sidequest/contracts'
+import type { NightRecap, UgcSubmission } from '@sidequest/contracts'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useState, type ReactNode } from 'react'
 import { recap as copy } from '@/copy/recap'
 import { Button, Chip, Icon } from '@/ds'
-import { clock, lookups, useFestival, useRecap } from '@/fan/data'
+import { ugc as ugcCopy } from '@/copy/ugc'
+import { clock, lookups, useFestival, useMyUgc, useRecap } from '@/fan/data'
+import { MediaView } from '@/fan/Ugc'
 import '@/fan/fan.css'
 import '@/fan/recap.css'
 
@@ -27,7 +29,9 @@ function RecapScreen() {
 
 function Story({ recap }: { recap: NightRecap }) {
   const timeZone = lookups(useFestival().data).timeZone
-  const cards = storyCards(recap, timeZone)
+  // "Your moment" (F18): the fan's first approved photo or clip; never one they took back.
+  const moment = useMyUgc().data?.filter((s) => s.status === 'approved').at(-1)
+  const cards = storyCards(recap, timeZone, moment)
   const [index, setIndex] = useState(0)
   // Auto-play stops once the fan takes over, and never starts for someone who asked for less motion.
   const [auto, setAuto] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -82,7 +86,7 @@ function Story({ recap }: { recap: NightRecap }) {
 }
 
 /** The cards: always the opening, the artists, the quests and the closing; the discovery and the stands when there are some. */
-function storyCards(r: NightRecap, timeZone: string): Card[] {
+function storyCards(r: NightRecap, timeZone: string, moment?: UgcSubmission): Card[] {
   const cards: (Card | null | false)[] = [
     {
       id: 'opening',
@@ -147,6 +151,17 @@ function storyCards(r: NightRecap, timeZone: string): Card[] {
               </ul>
             </>
           )}
+        </>
+      ),
+    },
+    moment !== undefined && {
+      id: 'moment',
+      tone: 'coral',
+      body: (
+        <>
+          <p className="Label recap-eyebrow">{ugcCopy.recap.eyebrow}</p>
+          <MediaView mediaId={moment.mediaId} kind={moment.kind} className="recap-moment" />
+          <p className="Title-S recap-sub">{ugcCopy.recap.caption(moment.questTitle)}</p>
         </>
       ),
     },

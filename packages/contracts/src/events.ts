@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Genre, Id, IsoDateTime, Quest, TimeWindow } from './content';
+import { Genre, Id, IsoDateTime, Quest, TimeWindow, UgcKind } from './content';
 import { CampaignProposal, FraudDecision, FraudFlag, ZoneSource } from './api';
 
 // ─── The stored event (fixed shape) ────────────────────────────────────────
@@ -84,7 +84,7 @@ export const CheckinRecorded = event('checkin_recorded', {
 export const QuestCompleted = event('quest_completed', {
   fanId: Id,
   questId: Id,
-  method: z.enum(['self', 'schedule']),
+  method: z.enum(['self', 'schedule', 'ugc']),
   pointsAwarded: z.number().int().nonnegative(),
 });
 /** A refused check-in (overview "rejected"). `reason` is an `ErrorCode`. */
@@ -151,6 +151,33 @@ export const FraudDecided = event('fraud_decided', {
 /** POST /api/me/notices/{concertId}/dismiss: the fan closed the "moved" banner of this concert at this new start (B15). */
 export const NoticeDismissed = event('notice_dismissed', { fanId: Id, concertId: Id, start: IsoDateTime });
 
+// ─── UGC missions (F18, §9.4) ───────────────────────────────────────────────
+
+/**
+ * POST /api/quests/{id}/ugc: a fan's photo or clip for a UGC quest, with what they agreed to at upload.
+ * `anchor` is the check-in that proves where it was made (`null`s for a quest without a station).
+ */
+export const UgcSubmitted = event('ugc_submitted', {
+  submissionId: Id,
+  fanId: Id,
+  questId: Id,
+  kind: UgcKind,
+  mediaId: Id,
+  durationSec: z.number().nonnegative().nullable(),
+  consent: z.object({ artist: z.boolean(), festival: z.boolean() }),
+  anchor: z.object({ stationId: z.string().nullable(), checkinSeq: z.number().int().nonnegative().nullable() }),
+});
+
+/** POST /api/org/ugc/{submissionId}/moderate: the organizer approves (points) or rejects (with a reason) a moment. */
+export const UgcModerated = event('ugc_moderated', {
+  submissionId: Id,
+  decision: z.enum(['approved', 'rejected']),
+  reason: z.string().nullable(),
+});
+
+/** POST /api/me/ugc/{submissionId}/withdraw: the fan takes back their consent; the moment leaves every recap. */
+export const UgcWithdrawn = event('ugc_withdrawn', { submissionId: Id, fanId: Id });
+
 export const DomainEvent = z.discriminatedUnion('type', [
   FanJoined,
   FanTastesSet,
@@ -179,6 +206,9 @@ export const DomainEvent = z.discriminatedUnion('type', [
   NotificationDismissed,
   FraudDecided,
   NoticeDismissed,
+  UgcSubmitted,
+  UgcModerated,
+  UgcWithdrawn,
 ]);
 export type DomainEvent = z.infer<typeof DomainEvent>;
 export type FanJoined = z.infer<typeof FanJoined>;
@@ -208,6 +238,9 @@ export type NotificationWaveSent = z.infer<typeof NotificationWaveSent>;
 export type NotificationOpened = z.infer<typeof NotificationOpened>;
 export type FraudDecided = z.infer<typeof FraudDecided>;
 export type NoticeDismissed = z.infer<typeof NoticeDismissed>;
+export type UgcSubmitted = z.infer<typeof UgcSubmitted>;
+export type UgcModerated = z.infer<typeof UgcModerated>;
+export type UgcWithdrawn = z.infer<typeof UgcWithdrawn>;
 export type EventType = DomainEvent['type'];
 /** The payload of one event type, e.g. `EventPayload<'clock_set'>`. */
 export type EventPayload<T extends EventType> = Extract<DomainEvent, { type: T }>['payload'];

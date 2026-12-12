@@ -10,6 +10,7 @@ import {
   QuestPhase,
   Reward,
   TimeWindow,
+  UgcKind,
 } from './content';
 
 // ─── Errors ────────────────────────────────────────────────────────────────
@@ -32,6 +33,8 @@ export const ErrorCode = z.enum([
   'already_claimed', // 409: the fan already claimed this reward
   'code_used', // 409: the reward code was already redeemed
   'rate_limited', // 429: more than 10 check-in attempts a minute
+  'no_anchor', // 409: a UGC quest needs a check-in at its station in the last 30 min
+  'bad_media', // 409: a photo where a clip is asked (or the reverse), or a clip outside its length
   'internal', // 500
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -675,6 +678,69 @@ export const NightRecap = z.object({
   aiAssisted: z.boolean(),
 });
 export type NightRecap = z.infer<typeof NightRecap>;
+
+// ─── UGC missions (F18, §9.4) ────────────────────────────────────────────────
+
+/** What the fan agreed to at upload: their moment may join the artist's fan recap, the festival recap. Off by default. */
+export const UgcConsent = z.object({ artist: z.boolean(), festival: z.boolean() });
+export type UgcConsent = z.infer<typeof UgcConsent>;
+
+/** POST /api/media answers with the stored file's id (mock mode keeps the file in the browser). */
+export const MediaUploaded = z.object({ mediaId: Id });
+export type MediaUploaded = z.infer<typeof MediaUploaded>;
+
+/** POST /api/quests/{questId}/ugc: the uploaded file and the fan's consent. */
+export const UgcSubmitRequest = z.object({
+  mediaId: Id,
+  kind: UgcKind,
+  /** A clip's length, read by the browser; `null` for a photo. */
+  durationSec: z.number().nonnegative().max(600).nullable(),
+  consent: UgcConsent,
+});
+export type UgcSubmitRequest = z.infer<typeof UgcSubmitRequest>;
+
+export const UgcStatus = z.enum(['pending', 'approved', 'rejected', 'withdrawn']);
+export type UgcStatus = z.infer<typeof UgcStatus>;
+
+/** One moment, as the fan (GET /api/me/ugc) and the moderation queue (GET /api/org/ugc) see it. */
+export const UgcSubmission = z.object({
+  submissionId: Id,
+  questId: Id,
+  questTitle: z.string(),
+  kind: UgcKind,
+  mediaId: Id,
+  durationSec: z.number().nullable(),
+  consent: UgcConsent,
+  /** The check-in that anchors it: station and its festival time; `null`s for a quest without a station. */
+  anchor: z.object({ stationId: Id.nullable(), stationName: z.string().nullable(), checkinTime: IsoDateTime.nullable() }),
+  status: UgcStatus,
+  /** Why it was rejected; `null` otherwise. */
+  reason: z.string().nullable(),
+  pointsAwarded: z.number().int().nonnegative().nullable(),
+  submittedTime: IsoDateTime,
+  /** The fan's nickname (moderation only); `null` in the fan's own list. */
+  nickname: z.string().nullable(),
+});
+export type UgcSubmission = z.infer<typeof UgcSubmission>;
+
+/** POST /api/org/ugc/{submissionId}/moderate. A rejection carries a reason. */
+export const UgcModerateRequest = z.discriminatedUnion('decision', [
+  z.object({ decision: z.literal('approved') }),
+  z.object({ decision: z.literal('rejected'), reason: z.string().trim().min(1).max(200) }),
+]);
+export type UgcModerateRequest = z.infer<typeof UgcModerateRequest>;
+
+/** An approved moment shared with one audience: what the artist and festival recaps are cut from (#75). */
+export const UgcMoment = z.object({
+  submissionId: Id,
+  questId: Id,
+  kind: UgcKind,
+  mediaId: Id,
+  artistId: Id.nullable(),
+  stageZoneId: Id.nullable(),
+  festivalTime: IsoDateTime,
+});
+export type UgcMoment = z.infer<typeof UgcMoment>;
 
 // ─── The brand's campaign assistant (F17) ──────────────────────────────────
 

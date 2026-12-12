@@ -17,6 +17,9 @@ import {
   PutZoneResponse,
   QuestPhase,
   StartQuestResponse,
+  UgcStatus,
+  UgcSubmission,
+  type UgcSubmitRequest,
   type Festival,
 } from '@sidequest/contracts'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -94,6 +97,19 @@ export const useDismissNotice = () =>
 export const useCheckinCode =() => useWrite((code: string) => api.post('/api/checkins', { code }, CheckinResult))
 export const useClaimReward = () =>
   useWrite((rewardId: string) => api.post(`/api/rewards/${encodeURIComponent(rewardId)}/claim`, undefined, ClaimRewardResponse))
+
+/** The fan's UGC moments (F18), newest first. */
+export const useMyUgc = () => useQuery({ queryKey: ['me', 'ugc'], queryFn: () => api.get('/api/me/ugc', z.array(UgcSubmission)) })
+/** Sends a stored file (`uploadMedia`) for a UGC quest, with the fan's consent. */
+export const useSubmitUgc = () =>
+  useWrite(({ questId, ...body }: UgcSubmitRequest & { questId: string }) =>
+    api.post(`/api/quests/${encodeURIComponent(questId)}/ugc`, body, UgcSubmission),
+  )
+/** Takes a moment back: it leaves the artist and festival recaps. */
+export const useWithdrawUgc = () =>
+  useWrite((submissionId: string) =>
+    api.post(`/api/me/ugc/${encodeURIComponent(submissionId)}/withdraw`, undefined, z.object({ submissionId: Id, status: UgcStatus })),
+  )
 
 /** Names and places from the festival content, for the screens' labels. */
 export function lookups(festival: Festival | undefined) {
