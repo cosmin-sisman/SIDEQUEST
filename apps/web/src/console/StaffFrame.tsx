@@ -2,7 +2,9 @@ import { Link } from '@tanstack/react-router'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from '@/ds'
 import { consoleCopy as copy } from '@/copy/console'
-import { getStaffKey, setStaffKey } from '@/session'
+import { Clock } from '@sidequest/contracts'
+import { api } from '@/api/client'
+import { clearStaffKey, getStaffKey, setStaffKey } from '@/session'
 import './console.css'
 
 /** The organizer screens' frame: asks for the organizer key once, then shows the nav and the screen. */
@@ -31,11 +33,19 @@ export function StaffFrame({ title, children }: { title: string; children: React
 
 function KeyGate({ onDone }: { onDone: () => void }) {
   const [key, setKey] = useState('')
-  const submit = (event: FormEvent) => {
+  const [error, setError] = useState<Error | null>(null)
+  // The key is tried once on an organizer read, so a wrong key never gets past the gate.
+  const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (!key.trim()) return
     setStaffKey('organizer', key.trim())
-    onDone()
+    try {
+      await api.get('/api/org/clock', Clock, { as: 'organizer' })
+      onDone()
+    } catch (failure) {
+      clearStaffKey('organizer')
+      setError(failure as Error)
+    }
   }
   return (
     <form className="console console__gate" onSubmit={submit}>
@@ -48,6 +58,7 @@ function KeyGate({ onDone }: { onDone: () => void }) {
       <Button kind="ink" type="submit">
         {copy.gate.submit}
       </Button>
+      <WriteError error={error} />
     </form>
   )
 }
