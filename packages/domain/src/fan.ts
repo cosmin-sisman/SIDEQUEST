@@ -312,6 +312,11 @@ export const queries = {
     const { fanId, profile } = fanOf(state, actor);
     return questViews(state, ctx, fanId, profile, input.phase);
   },
+  /** GET /api/me/schedule: the concerts the fan marked, and the zone they said they are in. */
+  schedule: (state, _ctx, actor, _input: void) => {
+    const { profile } = fanOf(state, actor);
+    return { concertIds: profile.scheduleSetIds, zoneId: profile.zoneId };
+  },
   /** GET /api/me/chains: each chain with this fan's progress. */
   chains: (state, ctx, actor, _input: void) => chains(state, ctx, fanOf(state, actor).fanId),
 } satisfies Record<string, Query<any, any>>;
