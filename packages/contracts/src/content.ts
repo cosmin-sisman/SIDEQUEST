@@ -1,1 +1,192 @@
-export {};
+import { z } from 'zod';
+
+/** Every id is a plain, non-empty string. */
+export const Id = z.string().min(1);
+export type Id = z.infer<typeof Id>;
+
+/** An instant as ISO 8601 with an offset or `Z`, e.g. `2027-07-11T21:20:00+03:00`. */
+export const IsoDateTime = z.iso.datetime({ offset: true });
+export type IsoDateTime = z.infer<typeof IsoDateTime>;
+
+/** A calendar day, `YYYY-MM-DD`. */
+export const IsoDate = z.iso.date();
+export type IsoDate = z.infer<typeof IsoDate>;
+
+/** A duration in whole minutes. */
+export const Minutes = z.number().int().nonnegative();
+export type Minutes = z.infer<typeof Minutes>;
+
+export const TimeWindow = z.object({ start: IsoDateTime, end: IsoDateTime });
+export type TimeWindow = z.infer<typeof TimeWindow>;
+
+/** A music genre tag, lowercase, e.g. `house`. */
+export const Genre = z.string().min(1);
+export type Genre = z.infer<typeof Genre>;
+
+// §15, §13.2. Stages are zones (§7.5), so a stage points at its zone.
+export const Zone = z.object({
+  id: Id,
+  name: z.string().min(1),
+  /** People the zone holds; density ρ = people / capacity (§7.1). */
+  capacity: z.number().int().positive(),
+});
+export type Zone = z.infer<typeof Zone>;
+
+export const Stage = z.object({
+  id: Id,
+  name: z.string().min(1),
+  zoneId: Id,
+});
+export type Stage = z.infer<typeof Stage>;
+
+export const Brand = z.object({
+  id: Id,
+  name: z.string().min(1),
+  /** Free text such as `drinks`, `food`, `telecom` (§13.2 `category`). */
+  category: z.string().min(1),
+  isAlcohol: z.boolean(),
+  /**
+   * Assumption: the brand's target check-ins per festival hour, the input of
+   * `brand pace` in the planner score (§6.3). The specification names the
+   * target but not where it lives.
+   */
+  targetCheckinsPerHour: z.number().nonnegative(),
+});
+export type Brand = z.infer<typeof Brand>;
+
+/** A brand's tablet at a stand, showing the rotating QR (§8). */
+export const Station = z.object({
+  id: Id,
+  name: z.string().min(1),
+  zoneId: Id,
+  brandId: Id.nullable(),
+});
+export type Station = z.infer<typeof Station>;
+
+/** Assumption: the specification keeps the artist as a name on the set; a separate record gives it an id for tastes and follows. */
+export const Artist = z.object({
+  id: Id,
+  name: z.string().min(1),
+  genres: z.array(Genre),
+});
+export type Artist = z.infer<typeof Artist>;
+
+/** A set on a stage (§13.2 `sets`). */
+export const Concert = z.object({
+  id: Id,
+  artistId: Id,
+  stageId: Id,
+  start: IsoDateTime,
+  end: IsoDateTime,
+});
+export type Concert = z.infer<typeof Concert>;
+
+export const QuestPhase = z.enum(['pre', 'festival']);
+export type QuestPhase = z.infer<typeof QuestPhase>;
+
+export const QuestType = z.enum([
+  'visit',
+  'digital',
+  'photo',
+  'music_discover',
+  'music_nowplaying',
+  'crew',
+  'ugc',
+]);
+export type QuestType = z.infer<typeof QuestType>;
+
+/** Where a quest happens: a festival zone, or a place in the city before the festival (§13.3). */
+export const QuestLocation = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('zone'), zoneId: Id }),
+  z.object({
+    kind: z.literal('city'),
+    lat: z.number().min(-90).max(90),
+    lng: z.number().min(-180).max(180),
+    address: z.string().min(1),
+  }),
+]);
+export type QuestLocation = z.infer<typeof QuestLocation>;
+
+export const VerificationMethod = z.enum([
+  'rotating_qr',
+  'answer',
+  'self',
+  'photo_ai',
+  'crew_qr',
+  'ugc_review',
+]);
+export type VerificationMethod = z.infer<typeof VerificationMethod>;
+
+/**
+ * §13.3. The planner (§6) reads `location` (zone), `durationMin`, `points`,
+ * `tags`, `window`, `stock`, and the brand's pace through `brandId`.
+ */
+export const Quest = z.object({
+  id: Id,
+  phase: QuestPhase,
+  type: QuestType,
+  brandId: Id.nullable(),
+  /** Assumption: the taste bonus (§6.3) counts a favourite artist; this links the quest to one. */
+  artistId: Id.nullable(),
+  title: z.string().min(1),
+  description: z.string(),
+  location: QuestLocation,
+  stationId: Id.nullable(),
+  points: z.number().int().positive(),
+  durationMin: Minutes,
+  tags: z.array(Genre),
+  window: TimeWindow.nullable(),
+  /** Completions left; `null` means unlimited. */
+  stock: z.number().int().nonnegative().nullable(),
+  minAge: z.number().int().nonnegative(),
+  verification: VerificationMethod,
+  chainId: Id.nullable(),
+});
+export type Quest = z.infer<typeof Quest>;
+
+/** A prize (§5 F4). Small ones are claimed with a code; big ones go to a raffle. */
+export const Reward = z.object({
+  id: Id,
+  name: z.string().min(1),
+  description: z.string(),
+  kind: z.enum(['claim', 'raffle']),
+  /** Initial stock. */
+  stock: z.number().int().nonnegative(),
+  brandId: Id.nullable(),
+});
+export type Reward = z.infer<typeof Reward>;
+
+/** A chain is complete when every quest with its `chainId` is completed; that unlocks its reward (SQ-401). */
+export const Chain = z.object({
+  id: Id,
+  name: z.string().min(1),
+  phase: QuestPhase,
+  rewardId: Id,
+});
+export type Chain = z.infer<typeof Chain>;
+
+/** Symmetric walking minutes between zones: `walkMinutes[a][b]` (§13.2 `walk_min`). */
+export const WalkMinutes = z.record(Id, z.record(Id, Minutes));
+export type WalkMinutes = z.infer<typeof WalkMinutes>;
+
+/** The whole festival as content (§15) and as `GET /api/festival` returns it (§13.2). */
+export const Festival = z.object({
+  id: Id,
+  name: z.string().min(1),
+  /** IANA zone the festival's local times are shown in, e.g. `Europe/Bucharest`. Assumption. */
+  timezone: z.string().min(1),
+  days: z.array(IsoDate).min(1),
+  /** The festival time the demo clock opens at, e.g. Saturday 21:20 (§12.3, §17). */
+  demoOpensAt: IsoDateTime,
+  zones: z.array(Zone),
+  stages: z.array(Stage),
+  stations: z.array(Station),
+  brands: z.array(Brand),
+  artists: z.array(Artist),
+  concerts: z.array(Concert),
+  quests: z.array(Quest),
+  rewards: z.array(Reward),
+  chains: z.array(Chain),
+  walkMinutes: WalkMinutes,
+});
+export type Festival = z.infer<typeof Festival>;
