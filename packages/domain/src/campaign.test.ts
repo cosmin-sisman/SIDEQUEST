@@ -88,6 +88,8 @@ describe('campaign', () => {
     await app.campaign.setZoneLimit(organizer, { zoneId: 'F', maxPeople: 1 });
     await app.campaign.startQuest(fanActor('f-1'), { questId: 'q-sonic' });
     await expect(app.campaign.startQuest(fanActor('f-2'), { questId: 'q-ostra-set' })).rejects.toMatchObject({ code: 'zone_full' });
+    // The fan holding the zone's only place may switch quests inside it: the new start replaces the hold.
+    await expect(app.campaign.startQuest(fanActor('f-1'), { questId: 'q-ostra-set' })).resolves.toMatchObject({ replacedQuestId: 'q-sonic' });
 
     await app.org.setZoneDensity(organizer, { zoneId: 'B', rho: 0.95 });
     await expect(app.campaign.startQuest(fanActor('f-3'), { questId: 'q-taco' })).rejects.toMatchObject({ code: 'quest_paused' });

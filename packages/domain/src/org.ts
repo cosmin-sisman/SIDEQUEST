@@ -98,7 +98,10 @@ const moveConcert: Command<PatchConcertRequest & { concertId: string }, Concert>
   requireOrganizer(actor);
   const concert = concerts(state, ctx).find((c) => c.id === input.concertId);
   if (!concert) return { events: [], error: new DomainError('not_found', `No concert ${input.concertId}`) };
-  if (Date.parse(input.end) <= Date.parse(input.start)) {
+  const start = Date.parse(input.start);
+  const end = Date.parse(input.end);
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return { events: [], error: new DomainError('bad_request', 'Start and end are ISO times') };
+  if (end <= start) {
     return { events: [], error: new DomainError('bad_request', 'A concert ends after it starts') };
   }
   return {

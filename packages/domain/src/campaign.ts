@@ -166,16 +166,19 @@ function liveHolds(state: State, nowMs: number): (Hold & { fanId: string })[] {
     .map(([fanId, h]) => ({ ...h, fanId }));
 }
 
-/** Quest limit: everyone holding a place now plus everyone who arrived (§7.5). */
-function questCount(state: State, ctx: Ctx, questId: string) {
-  const held = liveHolds(state, ctx.festivalNowMs).filter((h) => h.questId === questId).length;
+/**
+ * Quest limit: everyone holding a place now plus everyone who arrived (§7.5).
+ * `exceptFanId` leaves out that fan's own hold, which a new start would replace.
+ */
+function questCount(state: State, ctx: Ctx, questId: string, exceptFanId?: string) {
+  const held = liveHolds(state, ctx.festivalNowMs).filter((h) => h.questId === questId && h.fanId !== exceptFanId).length;
   const arrived = state.campaign.arrivals.filter((a) => a.questId === questId).length;
   return { held, arrived };
 }
 
 /** Zone limit: holds on the zone's quests plus check-ins in the zone in the last 30 festival minutes (§7.5). */
-function zoneCount(state: State, ctx: Ctx, zoneId: string) {
-  const held = liveHolds(state, ctx.festivalNowMs).filter((h) => zoneOfQuest(questById(ctx, h.questId)) === zoneId).length;
+function zoneCount(state: State, ctx: Ctx, zoneId: string, exceptFanId?: string) {
+  const held = liveHolds(state, ctx.festivalNowMs).filter((h) => h.fanId !== exceptFanId && zoneOfQuest(questById(ctx, h.questId)) === zoneId).length;
   const since = ctx.festivalNowMs - CAMPAIGN_RULES.zoneWindowMin * MIN;
   const arrived = state.campaign.arrivals.filter((a) => a.zoneId === zoneId && a.festMs > since && a.festMs <= ctx.festivalNowMs).length;
   return { held, arrived };
@@ -307,7 +310,12 @@ function nextWave(state: State, ctx: Ctx, quest: Quest): NewEvent | null {
   // Start rate: assumed for the first wave, measured afterwards.
   const notified = new Set(waves.flatMap((w) => w.fanIds));
   const started = new Set(c.starts.filter((s) => s.questId === quest.id).map((s) => s.fanId));
-  const rate = notified.size === 0 ? rules.firstWaveStartRate : Math.max(started.size / notified.size, rules.minStartRate);
+  // Measured only among the notified: fans who started on their own would push the rate past 1.
+  const startedNotified = [...started].filter((f) => notified.has(f)).length;
+  const rate =
+    notified.size === 0
+      ? rules.firstWaveStartRate
+      : Math.min(1, Math.max(startedNotified / notified.size, rules.minStartRate));
   // Invites still open are expected to fill part of the places.
   const pending = waves
     .filter((w) => w.expiresMs > now)
@@ -432,9 +440,10 @@ const cancelQuest: Command<{ questId: string }, CancelQuestResponse> = (state, c
 };
 
 /** POST /api/invites/{waveId}: the fan opens the invite or answers "Not now". */
-const answerInvite: Command<{ waveId: string; action: 'open' | 'dismiss' }, InviteActionResponse> = (state, _ctx, actor, input) => {
+const answerInvite: Command<{ waveId: string; action: 'open' | 'dismiss' }, InviteActionResponse> = (state, ctx, actor, input) => {
   const fanId = requireFan(state, actor);
-  const wave = state.campaign.waves.find((w) => w.waveId === input.waveId && w.fanIds.includes(fanId));
+  // Only an open invite: an expired, dismissed or already started one would inflate the funnel.
+  const wave = openInvites(state, ctx, fanId).find((w) => w.waveId === input.waveId);
   if (!wave) return { events: [], error: new DomainError('not_found', 'No such invite') };
   const payload = { waveId: wave.waveId, questId: wave.questId, fanId };
   const event = input.action === 'open' ? newEvent('notification_opened', actor, payload) : newEvent('notification_dismissed', actor, payload);
@@ -470,17 +479,20 @@ export function invite(state: State, ctx: Ctx, fanId: string): QuestInvite | nul
   return wave ? { waveId: wave.waveId, questId: wave.questId, expiresAt: iso(wave.expiresMs) } : null;
 }
 
-/** Why the fan may not start the quest (no places, zone full); a fan holding a place on it passes. */
+/**
+ * Why the fan may not start the quest (no places, zone full); a fan holding a place on it passes.
+ * The fan's own hold elsewhere is not counted: starting this quest replaces it.
+ */
 export function refusal(state: State, ctx: Ctx, fanId: string, questId: string): ErrorCode | null {
   if (activeHold(state, ctx, fanId)?.questId === questId) return null;
   const c = state.campaign;
-  const q = questCount(state, ctx, questId);
+  const q = questCount(state, ctx, questId, fanId);
   const max = c.questLimit[questId];
   if (max !== undefined && q.held + q.arrived >= max) return 'no_places';
   const zoneId = zoneOfQuest(questById(ctx, questId));
   const zoneMax = zoneId ? c.zoneLimit[zoneId] : undefined;
   if (zoneId && zoneMax !== undefined) {
-    const z = zoneCount(state, ctx, zoneId);
+    const z = zoneCount(state, ctx, zoneId, fanId);
     if (z.held + z.arrived >= zoneMax) return 'zone_full';
   }
   return null;
