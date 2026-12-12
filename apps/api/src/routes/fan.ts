@@ -3,7 +3,8 @@ import { get, post, put } from './route';
 
 export const fanRoutes = [
   get('/api/festival', 'public', 'org', 'festival'),
-  get('/api/now', 'fan', 'fan', 'now'),
+  // Now through the artist slice, which records the artist quests it recommends (§10.1).
+  get('/api/now', 'fan', 'artist', 'now'),
   get('/api/quests', 'fan', 'fan', 'quests', { query: GetQuestsQuery }),
   get('/api/me/schedule', 'fan', 'fan', 'schedule'),
   get('/api/me/chains', 'fan', 'fan', 'chains'),

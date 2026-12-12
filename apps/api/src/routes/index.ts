@@ -2,6 +2,7 @@ import type { Actor } from '@sidequest/contracts';
 import type { DomainHost } from '../domain-host';
 import type { FastifyInstance } from '../fastify';
 import { HttpError, toErrorResponse } from '../errors';
+import { artistRoutes } from './artist';
 import { brandRoutes } from './brand';
 import { campaignRoutes } from './campaign';
 import { checkinRoutes } from './checkin';
@@ -12,7 +13,7 @@ import { domainFn, type DomainApp, type Route } from './route';
 import { sessionRoutes } from './session';
 
 /** Every route of the API. A slice's routes live in its own file. */
-export const routes: Route[] = [...sessionRoutes, ...fanRoutes, ...checkinRoutes, ...orgRoutes, ...campaignRoutes, ...brandRoutes, ...fraudRoutes];
+export const routes: Route[] = [...sessionRoutes, ...fanRoutes, ...checkinRoutes, ...orgRoutes, ...campaignRoutes, ...brandRoutes, ...fraudRoutes, ...artistRoutes];
 
 
 function parse(schema: Route['body'], value: unknown, what: string): Record<string, unknown> {

@@ -8,7 +8,7 @@ const modules = import.meta.glob<{ handlers?: MockHandlers }>(['./handlers/*.ts'
   eager: true,
 });
 
-const STAFF_KIND = { station: 'staff', organizer: 'organizer', brand: 'brand' } as const;
+const STAFF_KIND = { station: 'staff', organizer: 'organizer', brand: 'brand', artist: 'artist' } as const;
 
 /**
  * The caller, as the API would authenticate it: a fan token through session.fanIdForToken, a
