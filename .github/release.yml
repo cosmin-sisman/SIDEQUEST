@@ -1,0 +1,14 @@
+# Sorts the auto-generated release notes (`gh release create … --generate-notes`) by the PR
+# type label that `.claude/scripts/gh-meta.mjs pr <N>` sets from the Conventional Commit title.
+changelog:
+  categories:
+    - title: Features
+      labels: [enhancement]
+    - title: Fixes
+      labels: [bug]
+    - title: Documentation
+      labels: [documentation]
+    - title: Maintenance
+      labels: [chore]
+    - title: Other changes
+      labels: ['*']

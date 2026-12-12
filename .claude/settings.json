@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"$CLAUDE_PROJECT_DIR/.claude/scripts/orchestrator.mjs\" ] || node \"$CLAUDE_PROJECT_DIR/.claude/scripts/orchestrator.mjs\" hook session-start",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f \"$CLAUDE_PROJECT_DIR/.claude/orchestrator/session.json\" ] && [ -f \"$CLAUDE_PROJECT_DIR/.claude/scripts/orchestrator.mjs\" ]; then node \"$CLAUDE_PROJECT_DIR/.claude/scripts/orchestrator.mjs\" hook guard; fi",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"$CLAUDE_PROJECT_DIR/.claude/scripts/guards.mjs\" ] || node \"$CLAUDE_PROJECT_DIR/.claude/scripts/guards.mjs\" pre-tool-use",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

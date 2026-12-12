@@ -1,0 +1,10 @@
+#!/bin/sh
+# pre-commit hook. The commit secret scan runs in commit-msg, which every
+# commit runs next with the same index (git sets GIT_INDEX_FILE for both hooks, for `-a`,
+# `-- <paths>` and `--amend` too): the staged changes and the message in one pass, one node
+# start per commit (.claude/scripts/secret-scan.mjs --message-file).
+# `--no-verify` skips both hooks; the agents' guard (.claude/scripts/guards.mjs) refuses it.
+#
+# The hook stays, doing nothing, so that whoever looks for the scan here is pointed to
+# commit-msg.
+exit 0

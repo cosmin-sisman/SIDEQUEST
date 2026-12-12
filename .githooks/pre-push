@@ -1,0 +1,54 @@
+#!/bin/sh
+# pre-push hook: the project's `check` script (package.json → scripts.check, run with pnpm)
+# before anything leaves the machine. Without CI this is the safety net (docs/agents/project.md
+# → Checks). A project with no `check` script yet pushes with a note: add one when the project
+# has checks to run. It sits next to commit-msg (the secret scan) under core.hooksPath=.githooks and
+# does not replace it. POSIX sh: Git for Windows runs hooks with its own sh.
+#
+# The check runs on the working tree, so the hook refuses when the working tree is not what is
+# being pushed: a pushed ref (a tag is peeled to its commit) other than the checked-out HEAD,
+# uncommitted changes to tracked files, or untracked files that the check would pick up.
+# A push that only deletes refs checks nothing.
+# `git push --no-verify` skips this hook.
+
+head=$(git rev-parse HEAD)
+pushes_code=no
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case $local_sha in
+    *[!0]*) ;;
+    *) continue ;; # all zeros: a delete
+  esac
+  if [ "$(git rev-parse "$local_sha^{commit}" 2>/dev/null)" != "$head" ]; then
+    echo "pre-push: refused: $local_ref is not the checked-out HEAD, so pnpm check would test other code. Check it out and push from there." >&2
+    exit 1
+  fi
+  pushes_code=yes
+done
+
+[ "$pushes_code" = yes ] || exit 0
+
+if [ ! -f package.json ] || ! grep -q '"check"[[:space:]]*:' package.json; then
+  echo "pre-push: no \"check\" script in package.json, so nothing ran. Add one (docs/agents/project.md → Checks) to check every push." >&2
+  exit 0
+fi
+
+if ! git diff --quiet HEAD --; then
+  echo "pre-push: refused: tracked files have uncommitted changes, so pnpm check would not test what you push. Commit or discard them first." >&2
+  exit 1
+fi
+
+if [ -n "$(git ls-files --others --exclude-standard)" ]; then
+  echo "pre-push: refused: untracked files would be checked but not pushed (git status lists them). Commit, delete or ignore them first." >&2
+  exit 1
+fi
+
+if ! command -v pnpm >/dev/null 2>&1; then
+  echo "pre-push: refused: pnpm is not on PATH, so pnpm check can't run (the hooks need node and pnpm)." >&2
+  exit 1
+fi
+
+if ! pnpm check; then
+  echo "pre-push: refused: pnpm check failed (above). Fix it and push again; run pnpm install first if node_modules is missing." >&2
+  exit 1
+fi

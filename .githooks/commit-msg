@@ -1,0 +1,34 @@
+#!/bin/sh
+# commit-msg hook: the commit secret scan, all of it, once per commit. It
+# scans what this commit adds (the index git built for it: `-a`, `-- <paths>`, `--amend`, a
+# merge being concluded; for a merge, only what the merge itself adds) and the commit message
+# ($1, the file git wrote), with .claude/scripts/secret-scan.mjs --message-file "$1", and
+# refuses the commit when it finds a likely secret, when it could not scan, or when node is
+# missing. git runs it through core.hooksPath=.githooks, which each clone sets once
+# (git config core.hooksPath .githooks). POSIX sh: Git for Windows runs hooks with its own sh.
+#
+# Why here and not in pre-commit: git points GIT_INDEX_FILE at the commit's index for this
+# hook as it does for pre-commit, so one node start covers the diff and the message. And a
+# merge git commits by itself runs pre-merge-commit before it writes MERGE_HEAD (the merge's
+# other parents) and this hook after: only here can the scan tell what the merge adds from
+# what a parent already had. pre-commit and pre-merge-commit do nothing and point here.
+#
+# Every failure refuses the commit, a missing node too: a commit nobody scanned may hold a
+# key. A person who checked the change by hand can still commit with --no-verify; the
+# agents' guard (.claude/scripts/guards.mjs) refuses that flag to agents.
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "secret-scan: node is not on PATH, so the commit can't be scanned: fix PATH (the hooks need node), or, if you are a person who checked the change, commit with --no-verify." >&2
+  exit 1
+fi
+
+node "$(git rev-parse --show-toplevel)/.claude/scripts/secret-scan.mjs" --message-file "$1"
+status=$?
+case $status in
+  0) exit 0 ;;
+  1) exit 1 ;; # a likely secret, or a diff or message over the cap: the scanner said why
+  *)
+    echo "secret-scan: commit refused: the commit could not be scanned for secrets (exit $status, the error is above). Fix the cause and commit again; node .claude/scripts/secret-scan.mjs --staged shows the error for the staged changes." >&2
+    exit 1
+    ;;
+esac

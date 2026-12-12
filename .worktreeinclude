@@ -1,0 +1,3 @@
+# Gitignored local files .claude/scripts/worktree.mjs copies into every new worktree (when they exist).
+.env
+.env.local

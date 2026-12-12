@@ -1,0 +1,13 @@
+#!/bin/sh
+# pre-merge-commit hook. A merge git commits by itself (no conflict, no
+# --no-commit) skips pre-commit and runs this hook, but before it records the merge's other
+# parents (MERGE_HEAD): a scan here could not tell what the merge adds from what a parent
+# already had, and would refuse every key a merged branch brought, which its own commits
+# were scanned for. So the scan of such a merge runs in commit-msg, which the same
+# `git merge` runs next, with MERGE_HEAD written (secret-scan.mjs --message-file), as it
+# does for every commit. `--no-verify` skips both hooks; the agents' guard refuses it on
+# merge and pull too.
+#
+# The hook stays, doing nothing, so that whoever looks for the merge scan here is pointed
+# to commit-msg.
+exit 0
