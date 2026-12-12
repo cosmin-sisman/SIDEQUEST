@@ -35,7 +35,7 @@ async function request<T>(
   options: RequestOptions = {},
 ): Promise<T> {
   const token = (options.as ? getStaffKey(options.as) : getFan()?.token) ?? undefined
-  const json = await transport({ method, path, body, token })
+  const json = await transport({ method, path, body, token, role: options.as ?? 'fan' })
   const parsed = schema.safeParse(json)
   if (!parsed.success) {
     console.error(`Response of ${method} ${path} does not match its schema`, parsed.error)
