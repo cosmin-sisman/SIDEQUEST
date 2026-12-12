@@ -105,6 +105,8 @@ describe('the API host', () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({ speed: 10 });
+    const read = await nest.inject({ method: 'GET', url: '/api/org/clock', headers: bearer(ORGANIZER_KEY) });
+    expect(read.json()).toMatchObject({ speed: 10 });
   });
 
   test('a zone patch sets the density override and the limit, and reads both back', async () => {

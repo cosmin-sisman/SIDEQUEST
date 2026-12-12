@@ -1,0 +1,223 @@
+/* The organizer screens on paper: big type and big targets, readable on a screen across the room. */
+
+.console {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.console__gate {
+  max-width: 420px;
+}
+
+.console__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.console__navlink {
+  padding: var(--space-8) var(--space-16);
+  border: 1px solid var(--color-paper-line);
+  border-radius: var(--radius-pill);
+  color: var(--color-paper-ink);
+  font: 600 15px/21px var(--font-sans);
+  text-decoration: none;
+}
+
+.console__navlink[aria-current='page'] {
+  background: var(--color-paper-ink);
+  border-color: var(--color-paper-ink);
+  color: var(--color-night-text);
+}
+
+.console__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: var(--space-24);
+  align-items: start;
+}
+
+.console__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.console__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-24);
+  background: var(--color-paper-surface);
+  border: 1px solid var(--color-paper-line);
+  border-radius: var(--radius-lg);
+}
+
+.console__panelhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.console__eyebrow {
+  text-transform: uppercase;
+}
+
+.console__muted {
+  color: var(--color-paper-muted);
+}
+
+.console__error {
+  color: var(--color-status-full);
+}
+
+.console__clock {
+  font-size: 56px;
+  line-height: 60px;
+  letter-spacing: 2px;
+}
+
+.console__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.console__spacer {
+  flex: 1;
+}
+
+.console__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.console__zone,
+.console__quest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.console__quest + .console__quest {
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--color-paper-line);
+}
+
+.console__zonehead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.console__bar {
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-bg);
+  overflow: hidden;
+}
+
+.console__barfill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.4s ease;
+}
+
+.console__barfill--free {
+  background: var(--color-status-free);
+}
+.console__barfill--busy {
+  background: var(--color-status-busy);
+}
+.console__barfill--full {
+  background: var(--color-status-full);
+}
+.console__barfill--ink {
+  background: var(--color-paper-ink);
+}
+
+.console__set {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.console__setname {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.console__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.console__input {
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--color-paper-line);
+  border-radius: var(--radius-md);
+  background: var(--color-paper-surface);
+  color: var(--color-paper-ink);
+  font: 600 18px/24px var(--font-mono);
+}
+
+.console__input--number {
+  width: 140px;
+}
+
+.console__max {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.console__counts {
+  display: flex;
+  gap: var(--space-20);
+  margin: 0;
+}
+
+.console__count {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.console__count dd {
+  margin: 0;
+  font-size: 22px;
+  line-height: 26px;
+}
+
+.console__zonename {
+  min-width: 180px;
+}
+
+.console__funnel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-16);
+}
+
+.console__funnelstep {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.console__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-16);
+}
