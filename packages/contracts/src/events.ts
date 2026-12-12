@@ -43,7 +43,7 @@ export const ScheduleSet = event('schedule_set', { fanId: Id, concertIds: z.arra
 export const FanZoneSet = event('fan_zone_set', { fanId: Id, zoneId: Id, source: ZoneSource });
 
 /** POST /api/org/clock (fixed payload). */
-export const ClockSet = event('clock_set', { festivalTime: IsoDateTime, speed: z.number().min(1).max(60) });
+export const ClockSet = event('clock_set', { festivalTime: IsoDateTime, speed: z.number().min(0).max(60) });
 
 /** The planner or the quest list showed quests to a fan (brand funnel "shown"). */
 export const QuestsShown = event('quests_shown', {

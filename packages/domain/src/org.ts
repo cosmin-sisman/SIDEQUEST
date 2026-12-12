@@ -85,7 +85,9 @@ const setClock: Command<SetClockRequest, Clock> = (state, ctx, actor, input) => 
     return { events: [], error: new DomainError('bad_request', 'Set festivalTime or speed') };
   }
   const speed = input.speed ?? state.org.clock?.speed ?? 1;
-  if (speed < 1 || speed > 60) return { events: [], error: new DomainError('bad_request', 'Speed is 1 to 60') };
+  if (!(speed === 0 || (speed >= 1 && speed <= 60))) {
+    return { events: [], error: new DomainError('bad_request', 'Speed is 0 (paused) or 1 to 60') };
+  }
   const festivalTime = input.festivalTime ?? iso(ctx.festivalNowMs);
   return {
     events: [newEvent('clock_set', actor, { festivalTime, speed })],

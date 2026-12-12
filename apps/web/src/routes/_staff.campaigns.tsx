@@ -116,16 +116,19 @@ function MaxPeople({ label, value, onSave }: { label: string; value: number | nu
   }
   return (
     <form className="console__max" onSubmit={submit}>
-      <input
-        className="console__input console__input--number"
-        type="number"
-        min={0}
-        inputMode="numeric"
-        aria-label={label}
-        placeholder={copy.places.noLimit}
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-      />
+      <label className="console__field console__field--tight">
+        <span className="Label console__muted">{copy.places.maxPeople}</span>
+        <input
+          className="console__input console__input--number"
+          type="number"
+          min={0}
+          inputMode="numeric"
+          aria-label={label}
+          placeholder={copy.places.noLimit}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+        />
+      </label>
       <Button kind="ink" icon={false} type="submit">
         {copy.places.save}
       </Button>
