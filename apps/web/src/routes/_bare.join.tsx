@@ -86,6 +86,7 @@ function JoinScreen() {
             <Chip
               key={genre}
               kind={genres.includes(genre) ? 'selected' : 'default'}
+              icon={genres.includes(genre) ? 'check' : 'plus'}
               onClick={() => toggle(genres, setGenres, genre)}
             >
               {genre}
@@ -98,6 +99,7 @@ function JoinScreen() {
             <Chip
               key={artist.id}
               kind={artistIds.includes(artist.id) ? 'selected' : 'default'}
+              icon={artistIds.includes(artist.id) ? 'check' : 'plus'}
               onClick={() => toggle(artistIds, setArtistIds, artist.id)}
             >
               {artist.name}
