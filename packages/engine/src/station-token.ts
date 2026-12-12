@@ -119,7 +119,7 @@ export function parseStationToken(token: string): { stationId: string; window: n
   const sig = parts.pop()!;
   const windowText = parts.pop()!;
   const stationId = parts.join('.');
-  if (stationId === '' || !/^\d+$/.test(windowText) || sig.length !== SIGNATURE_LENGTH) return null;
+  if (stationId === '' || !/^(0|[1-9]\d*)$/.test(windowText) || sig.length !== SIGNATURE_LENGTH) return null;
   return { stationId, window: Number(windowText), sig };
 }
 

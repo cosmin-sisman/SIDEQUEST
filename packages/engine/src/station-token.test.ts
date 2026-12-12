@@ -71,7 +71,7 @@ describe('verifyStationToken', () => {
   });
 
   it('rejects a token that is not <station>.<window>.<signature>', async () => {
-    for (const bad of ['', 'st-07', 'st-07.90000000', '.90000000.abcdefghijkl', 'st-07.9e7.abcdefghijkl', 'st-07.90000000.short']) {
+    for (const bad of ['', 'st-07', 'st-07.90000000', '.90000000.abcdefghijkl', 'st-07.9e7.abcdefghijkl', 'st-07.090000000.abcdefghijkl','st-07.90000000.short']) {
       expect(await verifyStationToken(bad, SECRET, T0)).toEqual({ ok: false, reason: 'malformed' });
     }
   });
