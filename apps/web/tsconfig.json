@@ -15,8 +15,9 @@
     "types": ["vite/client"],
     "paths": {
       "@/*": ["./src/*"],
-      "@ds/*": ["../../design-system/*"]
+      "@ds/*": ["../../design-system/*"],
+      "react": ["./node_modules/@types/react"]
     }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src"]
 }
