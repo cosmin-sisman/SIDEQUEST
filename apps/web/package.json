@@ -1,0 +1,11 @@
+{
+  "name": "@sidequest/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node -e \"console.log('web: no dev server yet (issue #12)')\"",
+    "build": "node -e \"console.log('web: no build yet (issue #12)')\"",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit"
+  }
+}

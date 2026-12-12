@@ -1,4 +1,14 @@
-# Agent blueprint
+# SIDEQUEST
+
+## Getting started (a second machine)
+
+1. Install Node 24 or newer and pnpm 12.29 (`corepack enable` picks the version in `package.json`).
+2. `git clone` the repository and `cd` into it.
+3. `pnpm install`
+4. Run once yourself: `git config core.hooksPath .githooks` (the secret scan and the pre-push check; agents may not run it).
+5. `pnpm dev` starts the API and the web app; `pnpm check` runs the English check, typecheck and tests.
+
+## Agent blueprint
 
 A reusable agent system for Claude Code:
 

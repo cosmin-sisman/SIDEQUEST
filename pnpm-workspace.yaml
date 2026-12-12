@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Dependency build scripts run only for the packages named here (pnpm denies the rest).
+allowBuilds:
+  "@swc/core": true
+  esbuild: true
+
+# Dependency-provided agent skills stay off (.claude/rules/security.md): an empty list links none.
+skills:
+  dirs: []
