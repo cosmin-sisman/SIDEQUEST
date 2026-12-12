@@ -7,7 +7,7 @@ import { campaignRoutes } from './campaign';
 import { checkinRoutes } from './checkin';
 import { fanRoutes } from './fan';
 import { orgRoutes } from './org';
-import type { DomainApp, Route } from './route';
+import { domainFn, type DomainApp, type Route } from './route';
 import { sessionRoutes } from './session';
 
 /** Every route of the API. A slice's routes live in its own file. */
@@ -32,9 +32,7 @@ async function authorize(host: DomainHost, route: Route, authorization: string |
 
 async function callNamed(app: DomainApp, route: Route, actor: Actor, input: Record<string, unknown>): Promise<unknown> {
   const name = typeof route.name === 'function' ? route.name(input) : route.name;
-  const fn = app[route.slice]?.[name];
-  if (!fn) throw new HttpError('not_implemented', `${route.slice}.${name} is not built yet.`);
-  return fn(actor, input);
+  return domainFn(app, route.slice, name)(actor, input);
 }
 
 export function registerRoutes(fastify: FastifyInstance, host: DomainHost): void {
@@ -51,7 +49,7 @@ export function registerRoutes(fastify: FastifyInstance, host: DomainHost): void
             ...parse(route.body, request.body, 'body'),
             ...(request.params as Record<string, string>),
           };
-          const result = route.call ? await route.call(app, actor, input) : await callNamed(app, route, actor, input);
+          const result = route.call ? await route.call(app, actor, input, host.ai) : await callNamed(app, route, actor, input);
           return reply.code(200).send(result ?? null);
         } catch (error) {
           const { status, body } = toErrorResponse(error);
