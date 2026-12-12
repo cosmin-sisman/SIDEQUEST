@@ -43,6 +43,8 @@ const Env = z.object({
     .string()
     .optional()
     .transform((v) => v?.trim() || '.data/media'),
+  /** The built web app to serve on this origin (apps/web/dist on a host). Unset = the API only. */
+  WEB_DIR: OptionalKey,
   /** Model provider keys (#20). A provider without a key is skipped; with none, the AI functions use their stub. */
   GOOGLE_GENERATIVE_AI_API_KEY: OptionalKey,
   OPENAI_API_KEY: OptionalKey,

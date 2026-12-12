@@ -11,6 +11,7 @@
 7. Keep the events in Postgres: `supabase start` (only the db, on port 56322), then set `DATABASE_URL` in `apps/api/.env` (see `.env.example`).
 8. A public link for phones: start the API, then `pnpm tunnel`. It prints a `trycloudflare.com` URL that serves the web in http mode and the API on one origin. Live updates (SSE) do not cross a quick tunnel, so the screens poll every 5 s.
 9. The live demo in one command: `pnpm demo:live` starts the local db (if needed), the API on it, the web and the tunnel, and prints the URLs for fans, the console, the tablet, the big screen and the brand panel. `--reset` starts from an empty event log. Ctrl+C stops it all except the db.
+10. A public server that does not depend on a laptop: `render.yaml` and the owner's steps in [docs/deploy.md](docs/deploy.md).
 
 ## Agent blueprint
 

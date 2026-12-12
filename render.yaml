@@ -1,0 +1,42 @@
+# One public server: the API, the web app in http mode on the same origin, and the Postgres event log.
+# Set up once in the Render dashboard: New > Blueprint > this repository. Steps: docs/deploy.md.
+services:
+  - type: web
+    runtime: node
+    name: sidequest
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: npx --yes pnpm@12.29.0 install --frozen-lockfile --prod=false && npx --yes pnpm@12.29.0 --filter @sidequest/api --filter @sidequest/web build
+    startCommand: node --enable-source-maps apps/api/dist/main.cjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.24.0
+      # Read by the web build: the app calls /api on its own origin instead of the in-browser mock.
+      - key: VITE_API_MODE
+        value: http
+      - key: WEB_DIR
+        value: apps/web/dist
+      - key: APP_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sidequest-db
+          property: connectionString
+      # Typed by the owner in the dashboard, never committed. Shapes: apps/api/.env.example.
+      - key: ACCESS_KEYS
+        sync: false
+      - key: GOOGLE_GENERATIVE_AI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+
+databases:
+  - name: sidequest-db
+    plan: free
+    region: frankfurt
+    # Reachable only from services of the same account, not from the internet.
+    ipAllowList: []

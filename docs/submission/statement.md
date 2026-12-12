@@ -2,7 +2,7 @@
 
 A statement of how and when this project was built, and of what it is made of: libraries, data, AI tools and the parts AI generated. English first, then Romanian. The dependency tables are in the annex at the end, shared by both languages.
 
-Snapshot: repository `cosmin-sisman/SIDEQUEST`, branch `development` at `255c884` (2026-12-12 15:57). PRs merged after that are not listed here. All times are Romania local time (UTC+2). Each fact says where it comes from, and anything we could not check says so.
+Snapshot: repository `cosmin-sisman/SIDEQUEST`, branch `development` at `d6117ae` (2026-12-12 19:08). Work after that is not listed here, except the public server of the pull request that updates this statement (`render.yaml`, `apps/api/src/web.ts`). All times are Romania local time (UTC+2). Each fact says where it comes from, and anything we could not check says so.
 
 ---
 
@@ -15,7 +15,7 @@ The build window opened on **12 December 2026 at 10:00**. Everything in this rep
 - **First commit:** `5387665`, 2026-12-12 **11:33**, "chore(agents): bootstrap the agent system". It holds no application code. It adds the team's agent workflow kit (`CLAUDE.md`, `.claude/`: rules, skills and agent instructions, part of them third-party, see §2), the issue and PR templates, empty project docs, and three generic repo check scripts (`scripts/check-english.mjs`, `scripts/check-diagrams.mjs`, `scripts/render-diagrams.mjs`, with tests). *Not checkable from git:* when the kit and these scripts were first written. Git shows only when they entered this repository.
 - **Application code:** every package (`packages/engine`, `contracts`, `content`, `domain`) and both apps (`apps/web`, `apps/api`) arrived through the pull requests below. The first came at 14:42 (#15, the workspace skeleton).
 - **The planning documents** in `docs/documents/v1/` (added in #6 at 13:34) are the team's specification and plans. Where they say an app already ran or code was started on 11 December, that is not true of this repository: no such code exists here. `docs/documents/README.md` records this, confirmed by `cosmin-sisman` on 2026-12-12.
-- **History:** 31 commits on `development`, all by the team's GitHub account and all dated 2026-12-12. Source: `git log`.
+- **History:** 54 commits on `development`, all by `cosmin-sisman`'s GitHub account and all dated 2026-12-12. The pull request that updates this statement comes from a second team member's account, `biancamihaelablaja-jpg`. Source: `git log`.
 
 Merged pull requests, from `gh pr list --state merged` (merge time, local):
 
@@ -53,6 +53,27 @@ Merged pull requests, from `gh pr list --state merged` (merge time, local):
 | #45 | 15:57 | `feat(api): ai layer with model routing, failover, brand summary [#20]` |
 | #47 | 15:58 | `docs(demo): add the 4-minute demo runbook for mock mode [#16]` |
 | #46 | 15:59 | `feat(web): join QR on the big screen for the demo opening [#16]` |
+| #48 | 16:02 | `docs(submission): art. 5.2 statement, libraries and ai use [#16]` |
+| #49 | 16:06 | `feat(scripts): pnpm demo:live runs the phone demo in one command [#16]` |
+| #50 | 16:09 | `feat(domain): impossible-travel fraud flags with a decision screen [#20]` |
+| #52 | 16:20 | `docs(pitch): pre-judging deck as html slides and pdf [#16]` |
+| #53 | 16:21 | `docs(demo): 3-minute runbook with values measured on development [#16]` |
+| #54 | 16:25 | `fix(web): fan tabs as links, one-line artist names, tablet copy [#51]` |
+| #60 | 17:00 | `feat(web): schematic zone map for the console and the fan [#58]` |
+| #61 | 17:04 | `feat(web): "your night" recap story [#56]` |
+| #62 | 17:09 | `feat(domain): artist panel with new fans and funnel [#55]` |
+| #63 | 17:13 | `feat(web): fan app desktop layout from 1024 px [#59]` |
+| #65 | 17:48 | `feat(domain): organizer quest editor [#57]` |
+| #66 | 17:48 | `feat(web): staff hub at /admin with a staff link on join [#64]` |
+| #72 | 17:51 | `feat(web): quest editor row on the staff hub [#64]` |
+| #69 | 17:52 | `feat(web): fan copilot turns a sentence into a plan [#67]` |
+| #71 | 17:54 | `feat(web): banner on Now when a followed concert moves [#70]` |
+| #73 | 18:08 | `feat(domain): brand campaign assistant [#68]` |
+| #77 | 18:13 | `feat(web): minutes-to-spare chip on the now top 3 [#16]` |
+| #78 | 18:14 | `fix(web): fan background, fixed phone tab bar, desktop quest cards [#76]` |
+| #80 | 18:38 | `feat(web): ugc missions with consent at upload [#74]` |
+| #79 | 18:40 | `feat(web): recaps from fans' moments for artist and festival [#75]` |
+| #81 | 19:08 | `fix(web): phone tab bar counts the safe-area inset once [#76]` |
 
 ### 2. Libraries
 
@@ -68,19 +89,31 @@ Merged pull requests, from `gh pr list --state merged` (merge time, local):
 - **Services:**
   - the mock-mode web deploys to Vercel (#31);
   - the API keeps its event log in Postgres (#40);
-  - the AI summary can call model APIs (§4).
+  - the AI functions can call model APIs (§4), and, only with its own key set, Higgsfield's text-to-image API for an abstract recap background (#79);
+  - `render.yaml` describes a public server on Render (the API, the web app and Postgres).
 
 ### 3. Datasets
 
 - **Aurora 2027, the festival in the demo, is invented.** Its zones, stages, artists, brands, schedule, quests and rewards are typed data in `packages/content`, written for this project from the team's demo scenarios. The artists and brands are fictional: `packages/content/src/artists.ts` and `brands.ts` say "Invented".
-- **No real data and no personal data.** The app imports no external dataset. Fans in the demo are created live by whoever joins: a nickname, plus optional music tastes and an "18 or older" box; no email, phone or real name (`packages/contracts/src/session.ts`, `JoinRequest`). Test fixtures use made-up names (rule in `.claude/rules/security.md`).
+- **No real dataset and no contact details.** The app imports no external dataset. Fans in the demo are created live by whoever joins: a nickname, plus optional music tastes and an "18 or older" box; no email, phone or real name (`packages/contracts/src/session.ts`, `JoinRequest`). Test fixtures use made-up names (rule in `.claude/rules/security.md`).
+- **Fans can upload photos and clips** for missions (#80), with a consent box at upload. These can show real people, so they are personal data. In mock mode a file stays in the fan's own browser; with the API it is kept on the server's disk (`apps/api/src/media.ts`).
 - **The crowd simulator's numbers are a model's,** labelled SIMULATION on screen, not measurements (#44).
 
 ### 4. AI tools
 
-- **Code:** written by Claude Code agents (Anthropic's Claude models), directed and reviewed by the team. Every one of the 31 commits carries a `Co-Authored-By` trailer for a Claude model: 27 "Claude Opus 5.5" and 4 "Claude Fable 5.2" (`git log`). Several agent sessions worked in parallel, each on its own branch, with one session coordinating and merging.
+- **Code:** written by Claude Code agents (Anthropic's Claude models), directed and reviewed by the team. Every one of the 54 commits carries a `Co-Authored-By` trailer for a Claude model: 50 "Claude Opus 5.5" and 4 "Claude Fable 5.2" (`git log`). Several agent sessions worked in parallel, each on its own branch, with one session coordinating and merging.
 - **Design:** the design system (`design-system/`: tokens, components, icons) and the screens come from the team's Figma file (#4). *Not checkable from this repo:* how the Figma file itself was made.
-- **AI inside the product:** the brand panel's summary (`apps/api/src/ai/`) calls a language model through the Vercel AI SDK, trying in order Google `gemini-3.8-flash`, OpenAI `gpt-5.4-mini` and Anthropic `claude-haiku-5-5`. It calls a provider only when that provider's API key is set on the server. With no key, or if the model's text contains a number that isn't among the recorded facts, it answers with a fixed template built only from those facts (`apps/api/src/ai/router.ts`, tested in `ai.test.ts`). The mock-mode web calls no model: its brand panel has no summary (`packages/domain/src/brand.ts`, `aiSummary: null`).
+- **AI inside the product:** five functions of the API (`apps/api/src/ai/functions.ts`) call a language model through the Vercel AI SDK:
+
+  | Function | What the model does | Without a model |
+  |---|---|---|
+  | Brand summary (#45) | describes the brand panel's recorded numbers | a template with the same numbers |
+  | Copilot (#69) | reads a fan's sentence as time, wants and a concert | keyword rules |
+  | Campaign assistant (#73) | drafts 3 quests from a brand's objective | templates per brand category |
+  | "Your night" (#61) | writes the recap's 3 titles | template titles |
+  | Fans' recap (#79) | orders the fans' moments and captions them; it gets text, not the photos or clips | time order, template captions |
+
+  Each tries in order Google `gemini-3.8-flash`, OpenAI `gpt-5.4-mini` and Anthropic `claude-haiku-5-5`, and calls a provider only when its API key is set on the server. An answer that fails its check (an unknown number in a text, a concert that isn't in the schedule, a draft that breaks the festival's rules) is refused and the fallback is used (`apps/api/src/ai/router.ts`, tested in `ai.test.ts`). The plan itself, the top 3 quests and their reasons, is computed by rules, not by a model (`packages/engine`). The mock-mode web calls no model: it always uses the fallbacks, and its brand panel has no summary (`packages/domain/src/brand.ts`, `aiSummary: null`).
 
 ### 5. What is AI-generated
 
@@ -99,7 +132,7 @@ Fereastra de lucru s-a deschis pe **12 decembrie 2026, la ora 10:00**. Tot ce e 
 - **Primul commit:** `5387665`, 2026-12-12, ora **11:33**, „chore(agents): bootstrap the agent system”. Nu conține cod al aplicației. Aduce kitul echipei pentru lucrul cu agenți (`CLAUDE.md`, `.claude/`: reguli, skill-uri și instrucțiuni pentru agenți, o parte de la terți, vezi §2), șabloanele de issue și PR, documente de proiect goale și trei scripturi generice de verificare a repository-ului (`scripts/check-english.mjs`, `scripts/check-diagrams.mjs`, `scripts/render-diagrams.mjs`, cu teste). *Nu se poate verifica din git:* când au fost scrise prima dată kitul și aceste scripturi. Git arată doar când au intrat în acest repository.
 - **Codul aplicației:** fiecare pachet (`packages/engine`, `contracts`, `content`, `domain`) și ambele aplicații (`apps/web`, `apps/api`) au intrat prin pull request-urile din tabelul de mai sus. Primul a fost la 14:42 (#15, scheletul workspace-ului).
 - **Documentele de planificare** din `docs/documents/v1/` (adăugate în #6, la 13:34) sunt specificația și planurile echipei. Acolo unde spun că o aplicație rula deja sau că s-a început codul pe 11 decembrie, afirmația nu e adevărată pentru acest repository: un astfel de cod nu există aici. `docs/documents/README.md` notează acest lucru, confirmat de `cosmin-sisman` pe 2026-12-12.
-- **Istoric:** 31 de commit-uri pe `development`, toate din contul de GitHub al echipei și toate datate 2026-12-12. Sursa: `git log`.
+- **Istoric:** 54 de commit-uri pe `development`, toate din contul de GitHub `cosmin-sisman` și toate datate 2026-12-12. Pull request-ul care actualizează această declarație vine din contul altui membru al echipei, `biancamihaelablaja-jpg`. Sursa: `git log`.
 - **Pull request-urile îmbinate,** cu ora îmbinării: tabelul din secțiunea în engleză, §1 (sursa: `gh pr list --state merged`).
 
 ### 2. Biblioteci
@@ -116,19 +149,31 @@ Fereastra de lucru s-a deschis pe **12 decembrie 2026, la ora 10:00**. Tot ce e 
 - **Servicii:**
   - varianta web pe date mock se publică pe Vercel (#31);
   - API-ul își ține jurnalul de evenimente în Postgres (#40);
-  - rezumatul AI poate apela API-uri de modele (§4).
+  - funcțiile AI pot apela API-uri de modele (§4) și, doar dacă are cheia ei setată, API-ul text-to-image Higgsfield pentru un fundal abstract de recap (#79);
+  - `render.yaml` descrie un server public pe Render (API-ul, aplicația web și Postgres).
 
 ### 3. Seturi de date
 
 - **Aurora 2027, festivalul din demo, e inventat.** Zonele, scenele, artiștii, brandurile, programul, quest-urile și premiile sunt date tipizate în `packages/content`, scrise pentru acest proiect pornind de la scenariile de demo ale echipei. Artiștii și brandurile sunt fictive: `packages/content/src/artists.ts` și `brands.ts` o spun explicit („Invented”).
-- **Nicio dată reală și nicio dată personală.** Aplicația nu importă niciun set de date extern. Fanii din demo sunt creați pe loc de cine intră: un pseudonim, plus, opțional, genurile preferate și bifa „am 18 ani sau mai mult”; fără email, telefon sau nume real (`packages/contracts/src/session.ts`, `JoinRequest`). Datele de test folosesc nume inventate (regula din `.claude/rules/security.md`).
+- **Niciun set de date real și nicio dată de contact.** Aplicația nu importă niciun set de date extern. Fanii din demo sunt creați pe loc de cine intră: un pseudonim, plus, opțional, genurile preferate și bifa „am 18 ani sau mai mult”; fără email, telefon sau nume real (`packages/contracts/src/session.ts`, `JoinRequest`). Datele de test folosesc nume inventate (regula din `.claude/rules/security.md`).
+- **Fanii pot încărca poze și clipuri** pentru misiuni (#80), cu o bifă de acord la încărcare. În ele pot apărea persoane reale, deci sunt date personale. În varianta mock fișierul rămâne în browserul fanului; cu API-ul, e păstrat pe discul serverului (`apps/api/src/media.ts`).
 - **Cifrele simulatorului de mulțime vin dintr-un model,** etichetate SIMULATION pe ecran; nu sunt măsurători (#44).
 
 ### 4. Unelte AI
 
-- **Codul:** scris de agenți Claude Code (modele Claude de la Anthropic), coordonați și verificați de echipă. Fiecare dintre cele 31 de commit-uri are un trailer `Co-Authored-By` cu un model Claude: 27 „Claude Opus 5.5” și 4 „Claude Fable 5.2” (`git log`). Mai multe sesiuni de agenți au lucrat în paralel, fiecare pe ramura ei, iar o sesiune a coordonat și a îmbinat.
+- **Codul:** scris de agenți Claude Code (modele Claude de la Anthropic), coordonați și verificați de echipă. Fiecare dintre cele 54 de commit-uri are un trailer `Co-Authored-By` cu un model Claude: 50 „Claude Opus 5.5” și 4 „Claude Fable 5.2” (`git log`). Mai multe sesiuni de agenți au lucrat în paralel, fiecare pe ramura ei, iar o sesiune a coordonat și a îmbinat.
 - **Designul:** design system-ul (`design-system/`: tokenuri, componente, iconițe) și ecranele vin din fișierul Figma al echipei (#4). *Nu se poate verifica din repository:* cum a fost făcut fișierul Figma.
-- **AI în produs:** rezumatul din panoul brandului (`apps/api/src/ai/`) apelează un model de limbaj prin Vercel AI SDK. Încearcă, în ordine, Google `gemini-3.8-flash`, OpenAI `gpt-5.4-mini` și Anthropic `claude-haiku-5-5`. Un furnizor e apelat doar dacă cheia lui de API e setată pe server. Fără cheie, sau dacă textul modelului conține un număr care nu e printre faptele înregistrate, răspunde cu un șablon fix, construit doar din acele fapte (`apps/api/src/ai/router.ts`, testat în `ai.test.ts`). Varianta web pe date mock nu apelează niciun model: panoul brandului de acolo nu are rezumat (`packages/domain/src/brand.ts`, `aiSummary: null`).
+- **AI în produs:** cinci funcții ale API-ului (`apps/api/src/ai/functions.ts`) apelează un model de limbaj prin Vercel AI SDK:
+
+  | Funcția | Ce face modelul | Fără model |
+  |---|---|---|
+  | Rezumatul pentru brand (#45) | descrie cifrele înregistrate din panoul brandului | un șablon cu aceleași cifre |
+  | Copilotul (#69) | citește fraza fanului: timp, dorințe, un concert | reguli pe cuvinte-cheie |
+  | Asistentul de campanie (#73) | propune 3 quest-uri pornind de la obiectivul brandului | șabloane pe categoria brandului |
+  | „Your night” (#61) | scrie cele 3 titluri ale recap-ului | titluri din șablon |
+  | Recap-ul fanilor (#79) | ordonează momentele fanilor și le scrie descrierile; primește text, nu pozele sau clipurile | ordinea cronologică, descrieri din șablon |
+
+  Fiecare încearcă, în ordine, Google `gemini-3.8-flash`, OpenAI `gpt-5.4-mini` și Anthropic `claude-haiku-5-5` și apelează un furnizor doar dacă cheia lui de API e setată pe server. Un răspuns care nu trece verificarea (un număr necunoscut într-un text, un concert care nu e în program, o propunere care încalcă regulile festivalului) e refuzat și se folosește varianta de rezervă (`apps/api/src/ai/router.ts`, testat în `ai.test.ts`). Planul în sine, top 3 quest-uri cu motivele lor, e calculat prin reguli, nu de un model (`packages/engine`). Varianta web pe date mock nu apelează niciun model: folosește mereu variantele de rezervă, iar panoul brandului de acolo nu are rezumat (`packages/domain/src/brand.ts`, `aiSummary: null`).
 
 ### 5. Ce e generat de AI
 
@@ -140,7 +185,7 @@ Fereastra de lucru s-a deschis pe **12 decembrie 2026, la ora 10:00**. Tot ce e 
 
 ## Annex: direct dependencies · Anexă: dependențe directe
 
-Read from each `package.json` and from `node_modules/<package>/package.json` after `pnpm install --frozen-lockfile` on `255c884`. "workspace" means a package of this repository.
+Read from each `package.json` and from `node_modules/<package>/package.json` after `pnpm install --frozen-lockfile` on `255c884`; no direct dependency changed up to `d6117ae`. "workspace" means a package of this repository.
 
 ### `sidequest` (root)
 

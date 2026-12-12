@@ -4,8 +4,9 @@ import { toErrorResponse } from './errors';
 import { registerMedia } from './media';
 import { registerRoutes } from './routes';
 import { registerStream } from './stream';
+import { registerWeb } from './web';
 
-/** Everything HTTP beyond Nest's controllers: CORS, the domain routes, the stream, the error body. */
+/** Everything HTTP beyond Nest's controllers: CORS, the domain routes, the stream, the built web, the error body. */
 export function configureHttp(nest: NestFastifyApplication): void {
   const host = nest.get(DomainHost);
   const fastify = nest.getHttpAdapter().getInstance();
@@ -23,4 +24,5 @@ export function configureHttp(nest: NestFastifyApplication): void {
   registerRoutes(fastify, host);
   registerMedia(fastify, host);
   registerStream(fastify, host);
+  registerWeb(fastify, host.env.WEB_DIR);
 }
