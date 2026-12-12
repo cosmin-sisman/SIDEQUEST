@@ -506,6 +506,7 @@ export function invite(state: State, ctx: Ctx, fanId: string): QuestInvite | nul
  */
 export function refusal(state: State, ctx: Ctx, fanId: string, questId: string): ErrorCode | null {
   if (activeHold(state, ctx, fanId)?.questId === questId) return null;
+  if (questById(ctx, questId)?.paused) return 'quest_paused';
   const c = state.campaign;
   const q = questCount(state, ctx, questId, fanId);
   const max = c.questLimit[questId];

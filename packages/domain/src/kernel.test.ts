@@ -151,7 +151,7 @@ describe('the domain kernel', () => {
 
     const state = await app.state();
 
-    expect(Object.keys(state).sort()).toEqual(['artist', 'brand', 'campaign', 'checkin', 'fan', 'fraud', 'org', 'recap', 'session', 'sim']);
+    expect(Object.keys(state).sort()).toEqual(['artist', 'brand', 'campaign', 'checkin', 'fan', 'fraud', 'org', 'quests', 'recap', 'session', 'sim']);
     expect(seen).toEqual(['clock_set']);
     await app.tick();
   });

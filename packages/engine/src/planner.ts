@@ -35,7 +35,30 @@ export interface PlannerQuest {
   windowEndMs?: number;
   /** The brand's visits against its target so far. Without it the pace factor is 1. */
   pace?: { targetVisitsSoFar: number; actualVisits: number };
+  /** The brand's category (`food`, `drinks`, `merch`, …), for an intent's `wants`. */
+  category?: string;
 }
+
+/** What a fan can ask for (§13.8 `wants`). */
+export type IntentWant = 'food' | 'drink' | 'merch' | 'artist' | 'quiet';
+
+/**
+ * The fan's constraints from the copilot (§11.1). They only filter: the score, the order and
+ * the reasons are the planner's own. Without an intent the plan is exactly as before.
+ */
+export interface PlannerIntent {
+  /** Minutes the fan has: the walk, the quest and, with a set, the walk on and the buffer fit in them. */
+  minutes?: number;
+  /** Keep the quests matching any of these. */
+  wants?: readonly IntentWant[];
+  /** Plan around this set (it must be in `sets`) instead of the next one. */
+  mustAttendSetId?: string;
+  /** Keep the quests at most this many minutes' walk away. */
+  maxWalkMin?: number;
+}
+
+/** The brand categories each want matches. */
+const WANT_CATEGORY: Partial<Record<IntentWant, string>> = { food: 'food', drink: 'drinks', merch: 'merch' };
 
 export interface PlannerInput {
   /** The app clock, in epoch milliseconds. */
@@ -48,6 +71,7 @@ export interface PlannerInput {
   /** Density per zone, 0–1 and above. A zone with no reading pays single points and stays open. */
   densityByZone: Readonly<Record<string, number>>;
   walk: WalkMatrix;
+  intent?: PlannerIntent;
 }
 
 /** Why a quest is recommended. The web turns a code and its numbers into copy. */
@@ -120,6 +144,16 @@ function genreOverlap(genres: readonly string[], tags: readonly string[]) {
   return { shared, jaccard: union === 0 ? 0 : shared.length / union };
 }
 
+/** Whether a quest meets the fan's constraints; `onwardMin` is the walk on to the set plus the buffer (0 with no set). */
+function fitsIntent(intent: PlannerIntent, quest: PlannerQuest, crowd: CrowdLevel, toQuest: number, onwardMin: number): boolean {
+  if (intent.maxWalkMin !== undefined && toQuest > intent.maxWalkMin) return false;
+  if (intent.minutes !== undefined && toQuest + quest.durationMin + onwardMin > intent.minutes) return false;
+  if (!intent.wants || intent.wants.length === 0) return true;
+  return intent.wants.some((want) =>
+    want === 'artist' ? quest.artistId !== undefined : want === 'quiet' ? crowd.multiplier > 1 : quest.category === WANT_CATEGORY[want],
+  );
+}
+
 export function planNow(input: PlannerInput): PlanResult {
   const { nowMs, fan, densityByZone, walk } = input;
   const w = PLANNER_WEIGHTS;
@@ -135,9 +169,13 @@ export function planNow(input: PlannerInput): PlanResult {
     return minutes;
   };
 
-  const next = input.sets
-    .filter((set) => set.startMs > nowMs && set.startMs <= nowMs + w.lookaheadMin * MS_PER_MIN)
-    .reduce<PlannerSet | undefined>((best, set) => (best && best.startMs <= set.startMs ? best : set), undefined);
+  const intent = input.intent;
+  const chosen = intent?.mustAttendSetId ? input.sets.find((set) => set.setId === intent.mustAttendSetId && set.startMs > nowMs) : undefined;
+  const next =
+    chosen ??
+    input.sets
+      .filter((set) => set.startMs > nowMs && set.startMs <= nowMs + w.lookaheadMin * MS_PER_MIN)
+      .reduce<PlannerSet | undefined>((best, set) => (best && best.startMs <= set.startMs ? best : set), undefined);
   const destination = next?.stageZoneId ?? fan.zoneId;
   const toDestination = walkMin(fan.zoneId, destination);
   const favorites = new Set(fan.favoriteIds);
@@ -163,6 +201,7 @@ export function planNow(input: PlannerInput): PlanResult {
       ? (next.startMs - nowMs) / MS_PER_MIN - toQuest - quest.durationMin - onward - w.bufferMin
       : null;
     if (slackMin !== null && slackMin < 0) continue;
+    if (intent && !fitsIntent(intent, quest, crowd, toQuest, next ? onward + w.bufferMin : 0)) continue;
 
     const { shared, jaccard } = genreOverlap(fan.genres, quest.tags);
     const favoriteId = [quest.artistId, quest.brandId].find((id) => id !== undefined && favorites.has(id));

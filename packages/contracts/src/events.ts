@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Genre, Id, IsoDateTime } from './content';
+import { Genre, Id, IsoDateTime, Quest, TimeWindow } from './content';
 import { FraudDecision, FraudFlag, ZoneSource } from './api';
 
 // ─── The stored event (fixed shape) ────────────────────────────────────────
@@ -103,6 +103,16 @@ export const ZoneDensityOverridden = event('zone_density_overridden', { zoneId: 
 export const ZonePlacesSet = event('zone_places_set', { zoneId: Id, maxPeople: z.number().int().nonnegative().nullable() });
 /** PATCH /api/admin/quests/{id}: the quest's place limit; `null` removes it. */
 export const QuestPlacesSet = event('quest_places_set', { questId: Id, maxPeople: z.number().int().nonnegative().nullable() });
+/** POST /api/admin/editor/quests: the organizer adds a quest (B5); the whole quest is stored. */
+export const QuestCreated = event('quest_created', { quest: Quest });
+/** PATCH /api/admin/editor/quests/{id}: the organizer changes what the quest editor can change (B5). */
+export const QuestUpdated = event('quest_updated', {
+  questId: Id,
+  title: z.string().min(1).optional(),
+  points: z.number().int().positive().optional(),
+  window: TimeWindow.nullable().optional(),
+  paused: z.boolean().optional(),
+});
 /** PATCH /api/org/sets/{id} */
 export const ConcertMoved = event('concert_moved', { concertId: Id, start: IsoDateTime, end: IsoDateTime });
 /** POST /api/admin/quests/{id}/campaign: waves start (`active`) or stop. */
@@ -150,6 +160,8 @@ export const DomainEvent = z.discriminatedUnion('type', [
   ZoneDensityOverridden,
   ZonePlacesSet,
   QuestPlacesSet,
+  QuestCreated,
+  QuestUpdated,
   ConcertMoved,
   CampaignSet,
   NotificationWaveSent,
@@ -176,6 +188,8 @@ export type RewardRedeemed = z.infer<typeof RewardRedeemed>;
 export type ZoneDensityOverridden = z.infer<typeof ZoneDensityOverridden>;
 export type ZonePlacesSet = z.infer<typeof ZonePlacesSet>;
 export type QuestPlacesSet = z.infer<typeof QuestPlacesSet>;
+export type QuestCreated = z.infer<typeof QuestCreated>;
+export type QuestUpdated = z.infer<typeof QuestUpdated>;
 export type ConcertMoved = z.infer<typeof ConcertMoved>;
 export type CampaignSet = z.infer<typeof CampaignSet>;
 export type NotificationWaveSent = z.infer<typeof NotificationWaveSent>;

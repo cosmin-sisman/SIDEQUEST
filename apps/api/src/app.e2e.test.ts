@@ -119,6 +119,24 @@ describe('the API host', () => {
     expect((await nest.inject({ method: 'GET', url: '/api/now', headers: bearer(token) })).json().notices).toEqual([]);
   });
 
+  test('the copilot reads a sentence without a model key, and Now follows the intent in its query', async () => {
+    const { token } = await join();
+    const zone = await nest.inject({ method: 'PUT', url: '/api/me/zone', headers: bearer(token), payload: { zoneId: 'E', source: 'manual' } });
+    expect(zone.statusCode).toBe(200);
+
+    const read = await nest.inject({ method: 'POST', url: '/api/copilot', headers: bearer(token), payload: { text: 'I have 40 minutes, want food and Nova Kairo' } });
+    expect(read.statusCode).toBe(200);
+    expect(read.json()).toEqual({ minutes: 40, wants: ['food'], mustAttendSetId: 's-08', maxWalkMin: null });
+
+    const now = await nest.inject({ method: 'GET', url: '/api/now?minutes=40&wants=food&set=s-08', headers: bearer(token) });
+    expect(now.statusCode).toBe(200);
+    expect(now.json().copilot.understood).toBe('40 min · food · Nova Kairo 22:00');
+    expect(now.json().items.map((i: { questId: string }) => i.questId)).toEqual(['q-taco']);
+
+    const bad = await nest.inject({ method: 'GET', url: '/api/now?wants=pizza', headers: bearer(token) });
+    expect(bad.statusCode).toBe(400);
+  });
+
   test('a body that fails its contract schema is refused before the domain runs', async () => {
     const res = await nest.inject({ method: 'POST', url: '/api/org/clock', headers: bearer(ORGANIZER_KEY), payload: { speed: 99 } });
 
@@ -138,6 +156,37 @@ describe('the API host', () => {
     expect(res.json()).toMatchObject({ speed: 10 });
     const read = await nest.inject({ method: 'GET', url: '/api/org/clock', headers: bearer(ORGANIZER_KEY) });
     expect(read.json()).toMatchObject({ speed: 10 });
+  });
+
+  test('the quest editor creates and edits a quest, and the festival serves it (B5)', async () => {
+    const payload = {
+      type: 'visit',
+      title: 'Listen to a set on headphones at Sonic',
+      description: '',
+      zoneId: 'F',
+      stationId: 'st-sonic',
+      points: 30,
+      durationMin: 5,
+      window: { start: '2027-07-10T16:00:00+03:00', end: '2027-07-12T02:00:00+03:00' },
+      maxPeople: 50,
+      brandId: 'sonic',
+      rewardId: null,
+    };
+    const { token } = await join();
+    const refused = await nest.inject({ method: 'POST', url: '/api/admin/editor/quests', headers: bearer(token), payload });
+    const invalid = await nest.inject({ method: 'POST', url: '/api/admin/editor/quests', headers: bearer(ORGANIZER_KEY), payload: { ...payload, points: 0 } });
+    const created = await nest.inject({ method: 'POST', url: '/api/admin/editor/quests', headers: bearer(ORGANIZER_KEY), payload });
+    const id = created.json().quest.id as string;
+    const edited = await nest.inject({ method: 'PATCH', url: `/api/admin/editor/quests/${id}`, headers: bearer(ORGANIZER_KEY), payload: { points: 45 } });
+    const list = await nest.inject({ method: 'GET', url: '/api/admin/editor/quests', headers: bearer(ORGANIZER_KEY) });
+    const festival = await nest.inject({ method: 'GET', url: '/api/festival' });
+
+    expect(refused.statusCode).toBe(403);
+    expect(invalid.statusCode).toBe(400);
+    expect(created.json()).toMatchObject({ source: 'organizer', maxPeople: 50, quest: { points: 30 } });
+    expect(edited.json()).toMatchObject({ quest: { id, points: 45 } });
+    expect(list.json().find((r: { quest: { id: string } }) => r.quest.id === id)).toMatchObject({ maxPeople: 50, quest: { points: 45 } });
+    expect(festival.json().quests.find((q: { id: string }) => q.id === id)).toMatchObject({ points: 45 });
   });
 
   test('a zone patch sets the density override and the limit, and reads both back', async () => {

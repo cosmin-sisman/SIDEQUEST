@@ -1,4 +1,4 @@
-import type { NowResponse } from '@sidequest/contracts'
+import type { CopilotIntent, NowResponse } from '@sidequest/contracts'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { ApiError } from '@/api/client'
@@ -21,13 +21,15 @@ import {
   useSetZone,
   useStartQuest,
 } from '@/fan/data'
+import { CopilotAsk, CopilotUnderstood } from '@/fan/Copilot'
 import '@/fan/fan.css'
 
 export const Route = createFileRoute('/_fan/now')({ component: NowScreen })
 
 function NowScreen() {
   const me = useMe()
-  const now = useNow()
+  const [intent, setIntent] = useState<CopilotIntent | null>(null)
+  const now = useNow(intent)
   const festival = useFestival()
   const look = lookups(festival.data)
 
@@ -81,6 +83,7 @@ function NowScreen() {
           <>
             <section className="fan-section fan-now__top">
               <p className="Label fan-eyebrow">{copy.now.top}</p>
+              <CopilotUnderstood now={now.data} onClear={() => setIntent(null)} />
               {now.data.items.length === 0 && <p className="Body-M fan-muted">{copy.now.topEmpty}</p>}
               {now.data.items.map((item) => (
                 <Link key={item.questId} to="/quests/$questId" params={{ questId: item.questId }} className="fan-quest-link">
@@ -96,6 +99,9 @@ function NowScreen() {
                 </Link>
               ))}
             </section>
+
+            {/* Below the top 3, so Now looks as before until the fan uses it. */}
+            <CopilotAsk now={now.data} intent={intent} onIntent={setIntent} />
 
             {now.data.paused.length > 0 && (
               <section className="fan-section fan-now__paused">

@@ -2,6 +2,7 @@
 import type {
   Actor,
   ConcertNotice,
+  CopilotIntent,
   ErrorCode,
   Festival,
   NowItem,
@@ -16,6 +17,7 @@ import type {
 import { crowdLevel, planNow, type PlanReason, type PlannerQuest, type WalkMatrix } from '@sidequest/engine';
 import * as campaign from './campaign';
 import * as checkin from './checkin';
+import * as copilot from './copilot';
 import { DomainError, newEvent, payloadOf, type Command, type Ctx, type NewEvent, type Query, type ReduceCtx } from './kernel';
 import * as org from './org';
 import type { State } from './state';
@@ -235,7 +237,7 @@ function notices(state: State, ctx: Ctx, fanId: string, profile: FanProfile): Co
   });
 }
 
-function now(state: State, ctx: Ctx, fanId: string, profile: FanProfile): NowResponse {
+function now(state: State, ctx: Ctx, fanId: string, profile: FanProfile, intent: CopilotIntent | null): NowResponse {
   const { content } = ctx;
   const concerts = org.concerts(state, ctx);
   const density = org.densityByZone(state, ctx);
@@ -254,6 +256,7 @@ function now(state: State, ctx: Ctx, fanId: string, profile: FanProfile): NowRes
     invite: campaign.invite(state, ctx, fanId),
     personalized: profile.genres.length + profile.favoriteIds.length > 0,
     notices: notices(state, ctx, fanId, profile),
+    ...(intent ? { copilot: { intent, understood: copilot.understood(intent, copilot.upcomingSets(state, ctx), content.timezone) } } : {}),
   };
   if (!profile.zoneId) return { ...base, nextConcert: null, items: [], paused: [] };
 
@@ -278,14 +281,16 @@ function now(state: State, ctx: Ctx, fanId: string, profile: FanProfile): NowRes
       tags: quest.tags,
       ...(quest.brandId ? { brandId: quest.brandId } : {}),
       ...(quest.artistId ? { artistId: quest.artistId } : {}),
+      ...(quest.brandId ? { category: content.brands.find((b) => b.id === quest.brandId)?.category } : {}),
       ...(quest.window ? { windowStartMs: Date.parse(quest.window.start), windowEndMs: Date.parse(quest.window.end) } : {}),
     });
   }
 
   // The fan's plan: the sets they scheduled, and the sets of the artists they follow (a fan who
   // joined for Nova Kairo plans around her set before adding anything to the schedule).
+  // A set the fan asked the copilot for joins the plan too.
   const sets = concerts
-    .filter((c) => profile.scheduleSetIds.includes(c.id) || profile.favoriteIds.includes(c.artistId))
+    .filter((c) => profile.scheduleSetIds.includes(c.id) || profile.favoriteIds.includes(c.artistId) || c.id === intent?.mustAttendSetId)
     .map((c) => ({ setId: c.id, stageZoneId: stageZone.get(c.stageId) ?? profile.zoneId!, startMs: Date.parse(c.start) }));
 
   const result = planNow({
@@ -295,6 +300,16 @@ function now(state: State, ctx: Ctx, fanId: string, profile: FanProfile): NowRes
     quests: planned,
     densityByZone: density,
     walk: walkMatrix(content),
+    ...(intent
+      ? {
+          intent: {
+            ...(intent.minutes !== null ? { minutes: intent.minutes } : {}),
+            wants: intent.wants,
+            ...(intent.mustAttendSetId !== null ? { mustAttendSetId: intent.mustAttendSetId } : {}),
+            ...(intent.maxWalkMin !== null ? { maxWalkMin: intent.maxWalkMin } : {}),
+          },
+        }
+      : {}),
   });
   // The matrix is complete, so the planner cannot meet an unknown pair.
   if (!result.ok) throw new DomainError('internal', `No walking time from ${result.error.from} to ${result.error.to}`);
@@ -351,10 +366,17 @@ const REFUSAL: Record<UnavailableReason, ErrorCode> = {
 // ─── Queries and commands ────────────────────────────────────────────────────
 
 export const queries = {
-  /** GET /api/now */
-  now: (state, ctx, actor, _input: void) => {
+  /** GET /api/now, optionally with the copilot's intent (§11.1). */
+  now: (state, ctx, actor, input: { intent?: CopilotIntent } | void) => {
     const { fanId, profile } = fanOf(state, actor);
-    return now(state, ctx, fanId, profile);
+    const intent = input?.intent && !copilot.isEmptyIntent(input.intent) ? input.intent : null;
+    return now(state, ctx, fanId, profile, intent);
+  },
+  /** POST /api/copilot without a model: the keyword reading of the fan's sentence, and the sets it chose from. */
+  copilot: (state, ctx, actor, input: { text: string }): copilot.CopilotDraft => {
+    fanOf(state, actor);
+    const sets = copilot.upcomingSets(state, ctx);
+    return { intent: copilot.parseIntent(input.text, sets), sets };
   },
   /** GET /api/quests?phase= */
   quests: (state, ctx, actor, input: { phase?: QuestPhase }) => {

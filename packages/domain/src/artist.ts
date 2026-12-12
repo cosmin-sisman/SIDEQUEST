@@ -1,7 +1,7 @@
 // The artist panel (§10.1–10.2, F15): an artist's new fans and discovery funnel, from recorded
 // events only. "Recommended" is a quest of the artist shown on Now (recorded here as
 // `quests_shown`, once per fan and quest) or a notification about one.
-import type { Actor, ArtistStats, NowResponse, StoredEvent } from '@sidequest/contracts';
+import type { Actor, ArtistStats, CopilotIntent, NowResponse, StoredEvent } from '@sidequest/contracts';
 import * as fan from './fan';
 import { DomainError, newEvent, payloadOf, type Command, type Query, type ReduceCtx } from './kernel';
 import * as org from './org';
@@ -160,8 +160,8 @@ const stats: Query<{ artistId: string }, ArtistStats> = (state, ctx, actor, { ar
  * artist quests on it that this fan was not shown before. Other quests are not recorded, so the
  * brand funnel keeps counting what it counted.
  */
-const now: Command<void, NowResponse> = async (state, ctx, actor) => {
-  const response = (await fan.queries.now(state, ctx, actor, undefined)) as NowResponse;
+const now: Command<{ intent?: CopilotIntent } | void, NowResponse> = async (state, ctx, actor, input) => {
+  const response = (await fan.queries.now(state, ctx, actor, input)) as NowResponse;
   const fanId = actor.id!;
   const questIds = response.items
     .map((item) => item.questId)
