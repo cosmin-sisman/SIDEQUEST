@@ -516,6 +516,8 @@ export const CreateQuestRequest = z.object({
   maxPeople: MaxPeople,
   brandId: Id.nullable(),
   rewardId: Id.nullable(),
+  /** 18 for an alcohol brand's quest; left out, everyone may do it. */
+  minAge: z.union([z.literal(0), z.literal(18)]).optional(),
 });
 export type CreateQuestRequest = z.infer<typeof CreateQuestRequest>;
 
@@ -673,3 +675,46 @@ export const NightRecap = z.object({
   aiAssisted: z.boolean(),
 });
 export type NightRecap = z.infer<typeof NightRecap>;
+
+// ─── The brand's campaign assistant (F17) ──────────────────────────────────
+
+/** One proposed quest: every field of the editor's form, for the brand that proposes it. */
+export const CampaignDraft = CreateQuestRequest.omit({ brandId: true });
+export type CampaignDraft = z.infer<typeof CampaignDraft>;
+
+/** POST /api/brands/{brandId}/campaign-proposals: the brand's objective, in its own words. */
+export const CampaignObjectiveRequest = z.object({ objective: z.string().trim().min(10).max(400) });
+export type CampaignObjectiveRequest = z.infer<typeof CampaignObjectiveRequest>;
+
+/** The simulator's estimate for one proposal: the brand's visits in the simulated evening, with and without it. */
+export const CampaignEstimate = z.object({
+  label: z.literal('SIMULATION'),
+  from: IsoDateTime,
+  to: IsoDateTime,
+  /** People × the brand's stands visited in the evening, with the proposed quest live. */
+  brandVisits: z.number().int().nonnegative(),
+  /** brandVisits minus the same run without the quest; can be 0. */
+  extraVisits: z.number().int(),
+});
+export type CampaignEstimate = z.infer<typeof CampaignEstimate>;
+
+/** A proposal waits for the organizer, who approves it (it becomes a quest) or dismisses it. Nothing publishes itself. */
+export const CampaignProposal = z.object({
+  id: Id,
+  brandId: Id,
+  objective: z.string(),
+  /** `ai`: a model's draft that passed the checks; `template`: drafted from the brand's category without a model. */
+  source: z.enum(['ai', 'template']),
+  draft: CampaignDraft,
+  /** The rules it breaks (zone, station, reward stock, age, window); a proposal with any cannot be approved. */
+  problems: z.array(z.string()),
+  estimate: CampaignEstimate,
+  status: z.enum(['proposed', 'approved', 'dismissed']),
+  /** The quest an approval created. */
+  questId: Id.nullable(),
+  proposedAt: IsoDateTime,
+});
+export type CampaignProposal = z.infer<typeof CampaignProposal>;
+/** The brand's proposals, newest first; the organizer's list holds the ones still waiting. */
+export const CampaignProposalsResponse = z.array(CampaignProposal);
+export type CampaignProposalsResponse = z.infer<typeof CampaignProposalsResponse>;

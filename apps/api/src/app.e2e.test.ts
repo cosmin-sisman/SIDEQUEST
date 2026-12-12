@@ -189,6 +189,28 @@ describe('the API host', () => {
     expect(festival.json().quests.find((q: { id: string }) => q.id === id)).toMatchObject({ points: 45 });
   });
 
+  test('the campaign assistant proposes 3 quests, and only an approval publishes one (F17)', async () => {
+    const org = bearer(ORGANIZER_KEY);
+    const objective = '300 visits between 15 and 18, hip-hop audience, 200 prizes';
+    const short = await nest.inject({ method: 'POST', url: '/api/brands/pulse/campaign-proposals', headers: org, payload: { objective: 'more' } });
+    const proposed = await nest.inject({ method: 'POST', url: '/api/brands/pulse/campaign-proposals', headers: org, payload: { objective } });
+    const proposals = proposed.json() as { id: string; source: string; problems: string[]; estimate: { label: string }; draft: { title: string } }[];
+    const pending = await nest.inject({ method: 'GET', url: '/api/admin/editor/proposals', headers: org });
+    const before = await nest.inject({ method: 'GET', url: '/api/festival' });
+    const approved = await nest.inject({ method: 'POST', url: `/api/admin/editor/proposals/${proposals[0]!.id}/approve`, headers: org });
+    const after = await nest.inject({ method: 'GET', url: '/api/festival' });
+    const title = proposals[0]!.draft.title;
+
+    expect(short.statusCode).toBe(400);
+    expect(proposed.statusCode).toBe(200);
+    // No model key in tests: the templates for the brand's category answer.
+    expect(proposals.map((p) => [p.source, p.problems, p.estimate.label])).toEqual(Array(3).fill(['template', [], 'SIMULATION']));
+    expect(pending.json()).toHaveLength(3);
+    expect(before.json().quests.map((q: { title: string }) => q.title)).not.toContain(title);
+    expect(approved.json()).toMatchObject({ source: 'organizer', quest: { brandId: 'pulse', title } });
+    expect(after.json().quests.map((q: { title: string }) => q.title)).toContain(title);
+  });
+
   test('a zone patch sets the density override and the limit, and reads both back', async () => {
     const zoneId = aurora.zones[0]!.id;
 
