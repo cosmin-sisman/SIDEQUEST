@@ -227,3 +227,15 @@
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--space-16);
 }
+
+/* /admin: one staff screen per row, its name as the link. */
+.console__hubitem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.console__hublink {
+  color: var(--color-paper-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

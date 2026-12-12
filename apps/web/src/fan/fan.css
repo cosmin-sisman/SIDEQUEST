@@ -210,3 +210,11 @@
     align-items: start;
   }
 }
+
+/* The quiet staff link at the bottom of Join, kept out of the join steps. */
+.fan-staff {
+  align-self: center;
+  margin-top: var(--space-16);
+  color: var(--color-night-muted);
+  text-decoration: none;
+}
