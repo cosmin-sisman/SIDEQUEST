@@ -72,7 +72,7 @@ describe('aurora content', () => {
     expect(aurora.brands).toHaveLength(4);
     expect(aurora.concerts).toHaveLength(16);
     expect(aurora.concerts.filter((c) => c.start.startsWith('2027-07-10'))).toHaveLength(10);
-    expect(aurora.quests).toHaveLength(8);
+    expect(aurora.quests).toHaveLength(11);
     expect(aurora.rewards).toHaveLength(4);
     expect(aurora.chains).toHaveLength(2);
   });

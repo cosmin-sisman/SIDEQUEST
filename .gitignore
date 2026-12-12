@@ -19,3 +19,6 @@ coverage/
 # Deploy and generated files
 .vercel/
 apps/web/src/routeTree.gen.ts
+
+# UGC media the local API stores (F18)
+.data/

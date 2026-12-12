@@ -129,6 +129,21 @@ export const VerificationMethod = z.enum([
 ]);
 export type VerificationMethod = z.infer<typeof VerificationMethod>;
 
+/** What a UGC quest asks for (F18, §9.4): a photo, or a clip of a few seconds. */
+export const UgcKind = z.enum(['photo', 'clip']);
+export type UgcKind = z.infer<typeof UgcKind>;
+
+/**
+ * A UGC quest's brief. The anchor is the quest's `stationId`: the fan must have checked in there
+ * in the last 30 festival minutes. `minSec`/`maxSec` bound a clip; `null` for a photo.
+ */
+export const UgcSpec = z.object({
+  kind: UgcKind,
+  minSec: z.number().int().positive().nullable(),
+  maxSec: z.number().int().positive().nullable(),
+});
+export type UgcSpec = z.infer<typeof UgcSpec>;
+
 /**
  * §13.3. The planner (§6) reads `location` (zone), `durationMin`, `points`,
  * `tags`, `window`, `stock`, and the brand's pace through `brandId`.
@@ -159,6 +174,8 @@ export const Quest = z.object({
   rewardId: Id.nullable(),
   /** Set by the organizer's quest editor (B5): a paused quest stays listed but cannot be started or done. */
   paused: z.boolean().optional(),
+  /** Only on a `ugc_review` quest: what the fan uploads. */
+  ugc: UgcSpec.optional(),
 });
 export type Quest = z.infer<typeof Quest>;
 

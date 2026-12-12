@@ -1,6 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { DomainHost } from './domain-host';
 import { toErrorResponse } from './errors';
+import { registerMedia } from './media';
 import { registerRoutes } from './routes';
 import { registerStream } from './stream';
 
@@ -20,5 +21,6 @@ export function configureHttp(nest: NestFastifyApplication): void {
     return reply.code(status).send(body);
   });
   registerRoutes(fastify, host);
+  registerMedia(fastify, host);
   registerStream(fastify, host);
 }
