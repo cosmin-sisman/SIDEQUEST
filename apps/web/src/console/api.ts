@@ -1,0 +1,94 @@
+// The organizer screens' reads and writes. Every write refreshes the reads it changes; the
+// live bus refreshes the other tabs (and, through SSE, the other devices).
+
+import {
+  AdminFlowResponse,
+  AdminOverviewResponse,
+  CampaignResponse,
+  Clock,
+  Festival,
+  GetDensityResponse,
+  PatchConcertResponse,
+  PatchQuestResponse,
+  PatchZoneResponse,
+  SetClockResponse,
+  type PatchZoneRequest,
+  type SetClockRequest,
+} from '@sidequest/contracts'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { api } from '@/api/client'
+
+const as = 'organizer' as const
+
+export const keys = {
+  festival: ['festival'],
+  clock: ['org', 'clock'],
+  density: ['org', 'density'],
+  flow: ['admin', 'flow'],
+  overview: ['admin', 'overview'],
+} as const
+
+/** Simulated density moves with the festival clock, not only with events: poll it. */
+const LIVE_MS = 5_000
+
+export const useFestival = () => useQuery({ queryKey: keys.festival, queryFn: () => api.get('/api/festival', Festival) })
+
+export const useClock = () =>
+  useQuery({ queryKey: keys.clock, queryFn: () => api.get('/api/org/clock', Clock, { as }), refetchInterval: LIVE_MS })
+
+export const useDensity = () =>
+  useQuery({
+    queryKey: keys.density,
+    queryFn: () => api.get('/api/org/density', GetDensityResponse, { as }),
+    refetchInterval: LIVE_MS,
+  })
+
+export const useFlow = () =>
+  useQuery({ queryKey: keys.flow, queryFn: () => api.get('/api/admin/flow', AdminFlowResponse, { as }), refetchInterval: LIVE_MS })
+
+export const useOverview = () =>
+  useQuery({
+    queryKey: keys.overview,
+    queryFn: () => api.get('/api/admin/overview', AdminOverviewResponse, { as }),
+    refetchInterval: LIVE_MS,
+  })
+
+/** A write that refreshes `refresh` once it succeeds. */
+function useWrite<I, R>(write: (input: I) => Promise<R>, refresh: readonly (readonly string[])[]) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: write,
+    onSuccess: () => Promise.all(refresh.map((queryKey) => queryClient.invalidateQueries({ queryKey }))),
+  })
+}
+
+export const useSetClock = () =>
+  useWrite((body: SetClockRequest) => api.post('/api/org/clock', body, SetClockResponse, { as }), [keys.clock, keys.density])
+
+export const useMoveSet = () =>
+  useWrite(
+    ({ concertId, start, end }: { concertId: string; start: string; end: string }) =>
+      api.patch(`/api/org/sets/${encodeURIComponent(concertId)}`, { start, end }, PatchConcertResponse, { as }),
+    [keys.festival, keys.density],
+  )
+
+export const usePatchZone = () =>
+  useWrite(
+    ({ zoneId, ...body }: { zoneId: string } & PatchZoneRequest) =>
+      api.patch(`/api/admin/zones/${encodeURIComponent(zoneId)}`, body, PatchZoneResponse, { as }),
+    [keys.density, keys.flow],
+  )
+
+export const usePatchQuest = () =>
+  useWrite(
+    ({ questId, maxPeople }: { questId: string; maxPeople: number | null }) =>
+      api.patch(`/api/admin/quests/${encodeURIComponent(questId)}`, { maxPeople }, PatchQuestResponse, { as }),
+    [keys.flow],
+  )
+
+export const useCampaign = () =>
+  useWrite(
+    ({ questId, active }: { questId: string; active: boolean }) =>
+      api.post(`/api/admin/quests/${encodeURIComponent(questId)}/campaign`, { active }, CampaignResponse, { as }),
+    [keys.flow, keys.overview],
+  )
