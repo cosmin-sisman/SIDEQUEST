@@ -7,5 +7,8 @@
     "build": "node -e \"console.log('web: no build yet (issue #12)')\"",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sidequest/domain": "workspace:*"
   }
 }

@@ -1,0 +1,204 @@
+// The domain kernel: an append-only event log, a cached fold over it, and a queue that runs one
+// command at a time. Both hosts (the web mock and the API) run it. No Node or DOM API, no clock
+// and no randomness here: everything comes in through Deps.
+import type { Actor, DomainEvent, ErrorCode, EventType, Festival, StoredEvent } from '@sidequest/contracts';
+import * as orgSlice from './org';
+import { slices, type State } from './state';
+
+export interface EventLog {
+  /** Assigns `seq` (increasing) and `at` (the ISO time of `atMs`). */
+  append(events: NewEvent[], atMs: number): Promise<StoredEvent[]>;
+  /** Every stored event, in `seq` order. */
+  all(): Promise<StoredEvent[]>;
+}
+export type NewEvent = Omit<StoredEvent, 'seq' | 'at'>;
+
+export type Deps = {
+  log: EventLog;
+  /** The host passes @sidequest/content. */
+  content: Festival;
+  /** Signs station tokens. */
+  secret: string;
+  /** Real epoch ms. */
+  now: () => number;
+  /** Ids and reward codes. */
+  newId: () => string;
+};
+export type Ctx = Omit<Deps, 'log' | 'now'> & { nowMs: number; festivalNowMs: number };
+/**
+ * What a reducer sees. No time: a reducer must give the same state when the log is replayed
+ * later, so it reads time from the event (`at`, or a payload field), never from "now".
+ */
+export type ReduceCtx = Pick<Ctx, 'content'>;
+
+export class DomainError extends Error {
+  constructor(
+    public readonly code: ErrorCode,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'DomainError';
+  }
+}
+
+/** A command returns the events to record and what the caller gets back. `error` with `events` records a refusal. */
+export type Decision<R> = { events: NewEvent[]; result?: R; error?: DomainError };
+
+export type Query<I, R> = (state: State, ctx: Ctx, actor: Actor, input: I) => R | Promise<R>;
+export type Command<I, R> = (state: State, ctx: Ctx, actor: Actor, input: I) => Decision<R> | Promise<Decision<R>>;
+
+/** Each event type's payload (the contracts' EventPayload, as a lookup that generic code can index). */
+export type PayloadOf = { [E in DomainEvent as E['type']]: E['payload'] };
+
+/** A typed event to record: `newEvent('fan_joined', actor, { fanId, nickname, tokenHash })`. */
+export function newEvent<T extends EventType>(type: T, actor: Actor, payload: PayloadOf[T]): NewEvent {
+  return { type, actor, payload: payload as Record<string, unknown> };
+}
+
+/** The payload of `event` typed by its type, or null when the type differs. */
+export function payloadOf<T extends EventType>(event: StoredEvent, type: T): PayloadOf[T] | null {
+  if (event.type !== type) return null;
+  return event.payload as unknown as PayloadOf[T];
+}
+
+// ─── The generic kernel (the app below and the tests use it) ─────────────────
+
+type AnyFn = (state: any, ctx: Ctx, actor: Actor, input: any) => unknown;
+
+export type SliceDef<S> = {
+  initial: S;
+  reduce: (state: S, event: StoredEvent, ctx: ReduceCtx) => S;
+  queries: Record<string, AnyFn>;
+  commands: Record<string, AnyFn>;
+  tick?: AnyFn;
+};
+type Defs = { org: typeof orgSlice } & Record<string, SliceDef<any>>;
+export type StateOf<D> = { [K in keyof D]: D[K] extends SliceDef<infer S> ? S : never };
+
+type BindQuery<F> = F extends (state: any, ctx: Ctx, actor: Actor, input: infer I) => infer R
+  ? (actor: Actor, input: I) => Promise<Awaited<R>>
+  : never;
+type BindCommand<F> = F extends (state: any, ctx: Ctx, actor: Actor, input: infer I) => infer D
+  ? (actor: Actor, input: I) => Promise<Awaited<D> extends Decision<infer R> ? R : never>
+  : never;
+type Bound<D extends SliceDef<any>> = { [K in keyof D['queries']]: BindQuery<D['queries'][K]> } & {
+  [K in keyof D['commands']]: BindCommand<D['commands'][K]>;
+};
+
+export type Kernel<D extends Defs> = { [K in keyof D]: Bound<D[K]> } & {
+  /** Called with every batch of events this app records. Returns the unsubscribe function. */
+  subscribe(listener: (events: StoredEvent[]) => void): () => void;
+  /** The host calls it every 5 s: each slice's `tick` runs as a system command. */
+  tick(): Promise<void>;
+  /** The current state, folded from the log. */
+  state(): Promise<StateOf<D>>;
+};
+
+export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
+  const names = Object.keys(defs) as (keyof D & string)[];
+  const initial = () => Object.fromEntries(names.map((n) => [n, defs[n]!.initial])) as StateOf<D>;
+  const reduceCtx: ReduceCtx = { content: deps.content };
+
+  let state = initial();
+  let foldedSeq = -1;
+  let foldedCount = 0;
+  const listeners = new Set<(events: StoredEvent[]) => void>();
+
+  const apply = (events: StoredEvent[]) => {
+    for (const event of events) {
+      const next = { ...state } as Record<string, unknown>;
+      for (const n of names) next[n] = defs[n]!.reduce((state as Record<string, unknown>)[n], event, reduceCtx);
+      state = next as StateOf<D>;
+      foldedSeq = event.seq;
+      foldedCount += 1;
+    }
+  };
+
+  /** Folds what the log gained since the last fold (another tab may have appended), seeding the clock on an empty log. */
+  const fold = async () => {
+    let events = await deps.log.all();
+    if (events.length === 0) {
+      const seed = newEvent('clock_set', { kind: 'system' }, { festivalTime: deps.content.demoOpensAt, speed: 1 });
+      events = await deps.log.append([seed], deps.now());
+      notify(events);
+    }
+    if (events.length < foldedCount) {
+      state = initial();
+      foldedSeq = -1;
+      foldedCount = 0;
+    }
+    apply(events.filter((e) => e.seq > foldedSeq));
+    return state;
+  };
+
+  const ctxOf = (current: StateOf<D>): Ctx => {
+    const nowMs = deps.now();
+    return {
+      content: deps.content,
+      secret: deps.secret,
+      newId: deps.newId,
+      nowMs,
+      festivalNowMs: orgSlice.festivalNowMs(current as unknown as Pick<State, 'org'>, nowMs),
+    };
+  };
+
+  const notify = (events: StoredEvent[]) => {
+    if (events.length === 0) return;
+    for (const listener of listeners) listener(events);
+  };
+
+  // One operation at a time: a command decides on fresh state and its events land before the next one reads.
+  let queue: Promise<unknown> = Promise.resolve();
+  const serial = <R>(work: () => Promise<R>): Promise<R> => {
+    const run = queue.then(work);
+    queue = run.catch(() => undefined);
+    return run;
+  };
+
+  const runCommand = (fn: AnyFn, actor: Actor, input: unknown) =>
+    serial(async () => {
+      const current = await fold();
+      const decision = (await fn(current, ctxOf(current), actor, input)) as Decision<unknown>;
+      if (decision.events.length > 0) {
+        const stored = await deps.log.append(decision.events, deps.now());
+        apply(stored);
+        notify(stored);
+      }
+      if (decision.error) throw decision.error;
+      return decision.result;
+    });
+
+  const runQuery = (fn: AnyFn, actor: Actor, input: unknown) =>
+    serial(async () => {
+      const current = await fold();
+      return fn(current, ctxOf(current), actor, input);
+    });
+
+  const app: Record<string, unknown> = {
+    subscribe(listener: (events: StoredEvent[]) => void) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    async tick() {
+      for (const n of names) {
+        const tick = defs[n]!.tick;
+        if (tick) await runCommand(tick, { kind: 'system' }, undefined);
+      }
+    },
+    state: () => serial(fold),
+  };
+  for (const n of names) {
+    const bound: Record<string, unknown> = {};
+    for (const [k, fn] of Object.entries(defs[n]!.queries)) bound[k] = (actor: Actor, input: unknown) => runQuery(fn, actor, input);
+    for (const [k, fn] of Object.entries(defs[n]!.commands)) bound[k] = (actor: Actor, input: unknown) => runCommand(fn, actor, input);
+    app[n] = bound;
+  }
+  return app as Kernel<D>;
+}
+
+export type App = Kernel<typeof slices>;
+
+/** The SIDEQUEST app: every slice over one log. */
+export function createApp(deps: Deps): App {
+  return createKernel(deps, slices);
+}
