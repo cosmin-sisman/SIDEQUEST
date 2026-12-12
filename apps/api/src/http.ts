@@ -14,8 +14,9 @@ export function configureHttp(nest: NestFastifyApplication): void {
     allowedHeaders: ['Content-Type', 'Authorization', 'Last-Event-ID'],
   });
   // Errors before a handler runs (a malformed JSON body) get the same body as the rest.
-  fastify.setErrorHandler((error, _request, reply) => {
+  fastify.setErrorHandler((error, request, reply) => {
     const { status, body } = toErrorResponse(error);
+    if (status >= 500) request.log.error(error);
     return reply.code(status).send(body);
   });
   registerRoutes(fastify, host);

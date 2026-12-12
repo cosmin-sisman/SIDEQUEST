@@ -35,7 +35,9 @@ const KEEP_ALIVE_MS = 25_000;
 export function registerStream(fastify: FastifyInstance, host: DomainHost): void {
   fastify.get('/api/events', async (request, reply) => {
     const query = request.query as { lastEventId?: string };
-    const lastSeq = Number(request.headers['last-event-id'] ?? query.lastEventId ?? Number.NaN);
+    // An empty or non-numeric id counts as none: the client starts at the live end.
+    const rawLastId = request.headers['last-event-id'] || query.lastEventId;
+    const lastSeq = rawLastId ? Number(rawLastId) : Number.NaN;
 
     reply.hijack();
     const headers = { ...reply.getHeaders(), 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' };
@@ -53,7 +55,8 @@ export function registerStream(fastify: FastifyInstance, host: DomainHost): void
     };
     const unsubscribe = host.app.subscribe((events) => (pending ? pending.push(...events) : send(events)));
     const keepAlive = setInterval(() => reply.raw.write(': keep-alive\n\n'), KEEP_ALIVE_MS);
-    request.raw.on('close', () => {
+    // The response closes when the client goes away (the request may close once its empty body is read).
+    reply.raw.on('close', () => {
       unsubscribe();
       clearInterval(keepAlive);
     });
