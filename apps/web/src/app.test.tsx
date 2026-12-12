@@ -1,0 +1,73 @@
+import '@/ds'
+
+import { QueryClientProvider } from '@tanstack/react-query'
+import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { createAppRouter, createQueryClient } from './router'
+import { setFan } from './session'
+
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+function routerAt(path: string) {
+  const queryClient = createQueryClient()
+  const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [path] }))
+  return { queryClient, router }
+}
+
+async function waitFor<T>(find: () => T | null | undefined, timeoutMs = 2000): Promise<T> {
+  const start = Date.now()
+  for (;;) {
+    const found = find()
+    if (found) return found
+    if (Date.now() - start > timeoutMs) throw new Error('Timed out waiting for the element')
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)))
+  }
+}
+
+beforeEach(() => localStorage.clear())
+
+describe('the / route', () => {
+  it('sends a visitor without a session to /join', async () => {
+    const { router } = routerAt('/')
+    await router.load()
+    expect(router.state.location.pathname).toBe('/join')
+  })
+
+  it('sends a fan with a session to /now', async () => {
+    setFan({ id: 'fan_test', nickname: 'Mira Test', token: 'token-test' })
+    const { router } = routerAt('/')
+    await router.load()
+    expect(router.state.location.pathname).toBe('/now')
+  })
+})
+
+describe('/join', () => {
+  let root: Root | undefined
+  let container: HTMLElement | undefined
+
+  afterEach(() => {
+    act(() => root?.unmount())
+    container?.remove()
+  })
+
+  it('renders inside the night layout, without the tab bar', async () => {
+    const { queryClient, router } = routerAt('/join')
+    container = document.body.appendChild(document.createElement('div'))
+    root = createRoot(container)
+    await act(async () => {
+      root!.render(
+        <QueryClientProvider client={queryClient}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>,
+      )
+    })
+
+    const heading = await waitFor(() =>
+      [...container!.querySelectorAll('h1')].find((h) => h.textContent === 'Join'),
+    )
+    expect(heading.closest('.sq-night')).not.toBeNull()
+    expect(container.querySelector('nav[aria-label="Main"]')).toBeNull()
+  })
+})

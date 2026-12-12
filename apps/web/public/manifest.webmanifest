@@ -1,0 +1,16 @@
+{
+  "name": "SIDEQUEST",
+  "short_name": "SIDEQUEST",
+  "description": "Short quests between two concerts, planned around your next set.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#100c24",
+  "theme_color": "#100c24",
+  "icons": [
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
