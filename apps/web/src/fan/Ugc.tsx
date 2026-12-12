@@ -33,7 +33,9 @@ export function UgcMission({ quest }: { quest: QuestView }) {
 
   if (mine.isPending) return null
   if (latest && (open || !again)) {
-    return <SentMoment submission={latest} onAgain={open ? undefined : () => setAgain(true)} />
+    // Another try only after a rejection, or a withdrawal before any points: a quest pays once.
+    const canRetry = !open && quest.status !== 'completed'
+    return <SentMoment submission={latest} onAgain={canRetry ? () => setAgain(true) : undefined} />
   }
   return <UploadForm quest={quest} />
 }
@@ -137,7 +139,7 @@ function UploadForm({ quest }: { quest: QuestView }) {
         ) : (
           <img className="fan-media" src={picked.preview} alt="" />
         ))}
-      {tooLong && <p className="Body-S fan-note fan-note--error">{copy.fan.tooLong}</p>}
+      {tooLong && <p className="Body-S fan-note fan-note--error">{copy.fan.tooLong(spec.minSec, spec.maxSec)}</p>}
 
       <label className="fan-ugc__pick">
         <input type="file" accept={accept} capture="environment" onChange={pick} className="fan-ugc__file" />

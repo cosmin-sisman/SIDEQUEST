@@ -123,6 +123,10 @@ describe('UGC missions (F18)', () => {
     const state = await app.state();
     expect(moments(state, { festival: true })).toEqual([]);
     expect(moments(state, { artistId: 'ostra' })).toEqual([]);
+    // Withdrawing keeps the points, and cannot be used to earn them twice.
+    const points = (await app.session.me(mara, undefined)).points;
+    await expect(app.ugc.submit(mara, clip())).rejects.toMatchObject({ code: 'already_done' });
+    expect((await app.session.me(mara, undefined)).points).toBe(points);
   });
 
   it('only the organizer moderates, and a fan cannot withdraw another fan\'s moment', async () => {

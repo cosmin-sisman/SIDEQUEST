@@ -17,7 +17,7 @@ export const ugc = {
     send: 'Send my moment',
     sending: 'Sending…',
     sent: 'Sent. The festival team checks it; the points come when it is approved.',
-    tooLong: 'The clip must be 5 to 15 seconds long.',
+    tooLong: (min: number | null, max: number | null) => `The clip must be ${min ?? 1} to ${max ?? 15} seconds long.`,
     status: {
       pending: 'Waiting for review',
       approved: 'Approved',
