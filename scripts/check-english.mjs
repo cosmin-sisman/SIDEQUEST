@@ -104,7 +104,7 @@ export function scanText(text, config = CONFIG) {
   // NFC first: a letter typed as a base letter plus a combining mark becomes one code point.
   String(text)
     .normalize("NFC")
-    .split("\n")
+    .split(/\r?\n/)
     .forEach((content, i) => {
       const line = i + 1;
       const allow = content.match(ALLOW);

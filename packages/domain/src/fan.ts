@@ -1,4 +1,4 @@
-// The fan slice: join, tastes, zone, schedule, the Now and Quests views. Owner: the fan slice.
+// The fan slice: tastes, zone, schedule, the Now and Quests views. Owner: the fan slice.
 import type {
   Actor,
   Festival,
@@ -31,11 +31,9 @@ export type FanState = {
   /** Fan ids in join order. */
   ids: string[];
   byId: Record<string, FanProfile>;
-  /** The fan behind each token hash, so a host can turn a bearer token into an actor. */
-  byTokenHash: Record<string, string>;
 };
 
-export const initial: FanState = { ids: [], byId: {}, byTokenHash: {} };
+export const initial: FanState = { ids: [], byId: {} };
 
 const update = (state: FanState, fanId: string, change: Partial<FanProfile>): FanState => {
   const current = state.byId[fanId];
@@ -53,11 +51,7 @@ export function reduce(state: FanState, event: StoredEvent, _ctx: ReduceCtx): Fa
       scheduleSetIds: [],
       isAdult: false,
     };
-    return {
-      ids: [...state.ids, joined.fanId],
-      byId: { ...state.byId, [joined.fanId]: profile },
-      byTokenHash: { ...state.byTokenHash, [joined.tokenHash]: joined.fanId },
-    };
+    return { ids: [...state.ids, joined.fanId], byId: { ...state.byId, [joined.fanId]: profile } };
   }
   const tastes = payloadOf(event, 'fan_tastes_set');
   if (tastes) return update(state, tastes.fanId, { genres: tastes.genres, favoriteIds: tastes.artistIds, isAdult: tastes.isAdult });
@@ -146,26 +140,6 @@ function unavailableReason(state: State, ctx: Ctx, fanId: string, profile: FanPr
 
 // ─── Views ───────────────────────────────────────────────────────────────────
 
-export type JoinInput = {
-  nickname: string;
-  genres: string[];
-  artistIds: string[];
-  isAdult: boolean;
-  consent: boolean;
-};
-export type JoinResult = { fanId: string; nickname: string; token: string };
-
-export type MeView = {
-  id: string;
-  nickname: string;
-  zoneId: string | null;
-  genres: string[];
-  artistIds: string[];
-  concertIds: string[];
-  isAdult: boolean;
-  points: number;
-};
-
 export type ChainView = {
   chainId: string;
   name: string;
@@ -186,19 +160,6 @@ export type CompleteResult = {
   rewardUnlocked: { rewardId: string; name: string } | null;
   fraudFlag: null;
 };
-
-function me(state: State, fanId: string, profile: FanProfile): MeView {
-  return {
-    id: fanId,
-    nickname: profile.nickname,
-    zoneId: profile.zoneId,
-    genres: profile.genres,
-    artistIds: profile.favoriteIds,
-    concertIds: profile.scheduleSetIds,
-    isAdult: profile.isAdult,
-    points: checkin.points(state, fanId),
-  };
-}
 
 function chains(state: State, ctx: Ctx, fanId: string): ChainView[] {
   const done = checkin.completed(state, fanId);
@@ -341,13 +302,6 @@ function now(state: State, ctx: Ctx, fanId: string, profile: FanProfile): NowRes
 // ─── Queries and commands ────────────────────────────────────────────────────
 
 export const queries = {
-  /** GET /api/me */
-  me: (state, _ctx, actor, _input: void) => {
-    const { fanId, profile } = fanOf(state, actor);
-    return me(state, fanId, profile);
-  },
-  /** GET /api/festival: the content, with concerts at their current times. */
-  festival: (state, ctx, _actor, _input: void): Festival => ({ ...ctx.content, concerts: org.concerts(state, ctx) }),
   /** GET /api/now */
   now: (state, ctx, actor, _input: void) => {
     const { fanId, profile } = fanOf(state, actor);
@@ -362,8 +316,8 @@ export const queries = {
   chains: (state, ctx, actor, _input: void) => chains(state, ctx, fanOf(state, actor).fanId),
 } satisfies Record<string, Query<any, any>>;
 
-/** Completes `questId` through checkin.award, the only place that grants points. */
-function completeQuest(state: State, ctx: Ctx, fanId: string, quest: Quest): { events: NewEvent[]; result: CompleteResult } {
+/** Finishes `questId` through checkin.award, the only place that grants points. */
+function finishQuest(state: State, ctx: Ctx, fanId: string, quest: Quest): { events: NewEvent[]; result: CompleteResult } {
   const events = checkin.award(state, ctx, fanId, quest.id, 'self');
   const awarded = events.reduce((sum, e) => {
     const points = (e.payload as { pointsAwarded?: unknown }).pointsAwarded;
@@ -392,31 +346,13 @@ function completeQuest(state: State, ctx: Ctx, fanId: string, quest: Quest): { e
 }
 
 export const commands = {
-  /**
-   * POST /api/users. The token is returned once; the log keeps only `tokenHash`, which the
-   * host computes (`hashToken`) before it looks a fan up.
-   */
-  join: (_state, ctx, _actor, input: JoinInput & { hashToken: (token: string) => string }) => {
-    const nickname = input.nickname.trim();
-    if (nickname.length < 2 || nickname.length > 24) throw new DomainError('bad_request', 'A nickname has 2 to 24 characters');
-    if (!input.consent) throw new DomainError('bad_request', 'Accept the terms to join');
-    const fanId = `fan_${ctx.newId()}`;
-    const token = ctx.newId();
-    const actor: Actor = { kind: 'fan', id: fanId };
-    const events = [
-      newEvent('fan_joined', actor, { fanId, nickname, tokenHash: input.hashToken(token) }),
-      newEvent('fan_tastes_set', actor, { fanId, genres: input.genres, artistIds: input.artistIds, isAdult: input.isAdult }),
-    ];
-    return { events, result: { fanId, nickname, token } satisfies JoinResult };
-  },
-
   /** PUT /api/me/zone */
-  setZone: (state, ctx, actor, input: { zoneId: string; source: 'manual' | 'gps' }) => {
+  setZone: (state, ctx, actor, input: { zoneId: string; source?: 'manual' | 'gps' }) => {
     const { fanId } = fanOf(state, actor);
     if (!ctx.content.zones.some((z) => z.id === input.zoneId)) throw new DomainError('not_found', `Unknown zone ${input.zoneId}`);
     return {
-      events: [newEvent('fan_zone_set', actor, { fanId, zoneId: input.zoneId, source: input.source })],
-      result: { zoneId: input.zoneId, source: input.source },
+      events: [newEvent('fan_zone_set', actor, { fanId, zoneId: input.zoneId, source: input.source ?? 'manual' })],
+      result: { zoneId: input.zoneId, source: input.source ?? 'manual' },
     };
   },
 
@@ -434,7 +370,7 @@ export const commands = {
     for (const quest of ctx.content.quests) {
       if (quest.verification !== 'schedule' || done.has(quest.id)) continue;
       if (concertIds.length < (quest.verificationTarget ?? Infinity)) continue;
-      const outcome = completeQuest(state, ctx, fanId, quest);
+      const outcome = finishQuest(state, ctx, fanId, quest);
       events.push(...outcome.events);
       completed = outcome.result;
     }
@@ -442,7 +378,7 @@ export const commands = {
   },
 
   /** POST /api/quests/{id}/complete: the fan's "Done" on a self-confirmed quest. */
-  complete: (state, ctx, actor, input: { questId: string }) => {
+  completeQuest: (state, ctx, actor, input: { questId: string }) => {
     const { fanId, profile } = fanOf(state, actor);
     const quest = ctx.content.quests.find((q) => q.id === input.questId);
     if (!quest) throw new DomainError('not_found', `Unknown quest ${input.questId}`);
@@ -450,7 +386,7 @@ export const commands = {
     if (checkin.completed(state, fanId).has(quest.id)) throw new DomainError('already_done', 'You already did this quest');
     const blocked = unavailableReason(state, ctx, fanId, profile, quest);
     if (blocked === 'outside_window') throw new DomainError('outside_window', 'This quest is not open now');
-    return completeQuest(state, ctx, fanId, quest);
+    return finishQuest(state, ctx, fanId, quest);
   },
 } satisfies Record<string, Command<any, any>>;
 
@@ -465,8 +401,4 @@ export function ids(state: State): string[] {
   return state.fan.ids;
 }
 
-/** The fan whose token hashes to `tokenHash`, or null. Hosts use it to authenticate a request. */
-export function fanIdForTokenHash(state: State, tokenHash: string): string | null {
-  return state.fan.byTokenHash[tokenHash] ?? null;
-}
 

@@ -38,7 +38,7 @@ const festival = {
   brands: [{ id: 'b-pulse', name: 'Pulse Drinks', category: 'drinks', isAlcohol: false, targetCheckinsPerHour: 40 }],
   artists: [{ id: 'a-nova', name: 'Nova Kairo', genres: ['house'] }],
   concerts: [
-    { id: 's-31', artistId: 'a-nova', stageId: 'main', start: '2027-07-11T22:00:00+03:00', end: '2027-07-11T23:30:00+03:00' },
+    { id: 's-31', artistId: 'a-nova', stageId: 'main', start: '2027-07-11T22:00:00+03:00', end: '2027-07-11T23:30:00+03:00', popularity: 0.9 },
   ],
   quests: [quest],
   rewards: [{ id: 'r-tee', name: 'Volta T-shirt', description: '', kind: 'claim', stock: 50, brandId: null }],

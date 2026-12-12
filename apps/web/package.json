@@ -10,6 +10,8 @@
     "typecheck": "tsr generate && tsc --noEmit"
   },
   "dependencies": {
+    "@sidequest/content": "workspace:*",
+    "@sidequest/contracts": "workspace:*",
     "@sidequest/domain": "workspace:*",
     "@tanstack/react-query": "^5.108.7",
     "@tanstack/react-router": "^1.171.0",

@@ -1,5 +1,6 @@
 // The browser session: the fan who joined, and the staff access key per role.
-// Both live in localStorage, so a reload or a new tab keeps them.
+// Both live in sessionStorage: one session per tab, so each tab can be another fan, the
+// console or a station tablet. A reload keeps it; a new tab starts without one.
 
 export interface FanSession {
   id: string
@@ -13,7 +14,7 @@ const FAN_KEY = 'sq-fan'
 const staffKey = (role: StaffRole) => `sq-staff:${role}`
 
 export function getFan(): FanSession | null {
-  const raw = localStorage.getItem(FAN_KEY)
+  const raw = sessionStorage.getItem(FAN_KEY)
   if (!raw) return null
   try {
     const fan = JSON.parse(raw) as Partial<FanSession>
@@ -24,21 +25,21 @@ export function getFan(): FanSession | null {
 }
 
 export function setFan(fan: FanSession): void {
-  localStorage.setItem(FAN_KEY, JSON.stringify(fan))
+  sessionStorage.setItem(FAN_KEY, JSON.stringify(fan))
 }
 
 export function clearFan(): void {
-  localStorage.removeItem(FAN_KEY)
+  sessionStorage.removeItem(FAN_KEY)
 }
 
 export function getStaffKey(role: StaffRole): string | null {
-  return localStorage.getItem(staffKey(role))
+  return sessionStorage.getItem(staffKey(role))
 }
 
 export function setStaffKey(role: StaffRole, key: string): void {
-  localStorage.setItem(staffKey(role), key)
+  sessionStorage.setItem(staffKey(role), key)
 }
 
 export function clearStaffKey(role: StaffRole): void {
-  localStorage.removeItem(staffKey(role))
+  sessionStorage.removeItem(staffKey(role))
 }

@@ -11,5 +11,8 @@
   },
   "dependencies": {
     "@sidequest/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@sidequest/engine": "workspace:*"
   }
 }

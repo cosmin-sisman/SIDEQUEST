@@ -1,6 +1,8 @@
 // What every adapter implements: send one request, return the parsed JSON body or throw ApiError.
 // `http` talks to the NestJS API; `mock` answers in the browser (see ./mock).
 
+import type { StaffRole } from '@/session'
+
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 export interface TransportRequest {
@@ -10,6 +12,8 @@ export interface TransportRequest {
   body?: unknown
   /** The bearer token: the fan token or a staff key. */
   token?: string
+  /** Who the token belongs to: the fan, or the staff role the request is sent as. */
+  role: 'fan' | StaffRole
 }
 
 export type Transport = (request: TransportRequest) => Promise<unknown>

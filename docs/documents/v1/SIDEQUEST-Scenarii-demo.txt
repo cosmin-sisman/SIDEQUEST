@@ -1,0 +1,855 @@
+sidequest                                                                 HACKSTAGE 2026
+                                                   Categoria: Live & Festivals
+
+                                                                       Ref. SQ-DEMO-001
+
+SCENARII DE DEMO
+
+Patru roluri.
+Un festival.
+De la A la Z.
+
+Ce face fiecare rol în SIDEQUEST, pas cu pas, pe festivalul de
+demo Aurora 2027: adminul general, organizatorul, brandul și
+fanul. Cu fișierele de încărcat, harta și distanțele. Fiecare pas
+are marcat dacă merge azi în aplicație.
+
+VERSIUNE  DATA               CONȚINE               CLASIFICARE
+
+1.1       12 decembrie 2026  4 scenarii + demo-ul  Confidențial
+                             de 4 minute
+SIDEQUEST · Scenarii de demo                                                                 v1.1 · 12 decembrie 2026
+
+Pe scurt
+
+Patru scenarii, câte unul pe rol, și un al cincilea care le leagă în demo-ul de 4 minute din fața
+juriului. Toate folosesc același festival fictiv, Aurora 2027, și fișierele din folderul docs/demo-
+aurora/ .
+
+SCENARIUL A                     SCENARIUL B                     SCENARIUL C                  SCENARIUL D
+
+Admin general                   Festival                        Brand                        Fan
+
+Merge: primul cont,             Merge aproape tot:              Merge tableta standului și   Merge: profil, quest-uri,
+invitații, roluri, suspendare,  import, quest-uri, tablete,     validarea premiilor. Panoul  „Acum”, „Start quest”, QR,
+jurnal de audit, pe un          limite de persoane,             brandului nu e construit:    puncte, premii. Lipsesc
+singur festival. Panoul         notificări în valuri, consola,  contul de brand se           harta, crew, copilotul,
+peste mai multe festivaluri     fraudă. Lipsesc harta și        creează, dar nu vede         clipurile și recap-ul.
+e doar în Figma.                simulatorul complet.            nimic.
+
+Cum citești starea fiecărui pas               merge o parte; restul e spus în text
+
+ merge funcționează azi în aplicație parțial
+
+doar Figma există ca ecran desenat, nu în aplicație de construit nu există nici în aplicație, nici ca ecran final
+
+Ce a fost verificat pe 12 decembrie
+Traseul din scenarii a fost rulat cap-coadă pe o copie de test a aplicației (bază de date și conținut
+temporare), prin API: importul, conturile din invitație, quest-urile dinaintea festivalului, ecranul „Acum”,
+limitele, un val de notificări, „Start quest”, scanarea, premiul, mutarea concertului și semnalarea de fraudă.
+Cifrele din exemple sunt cele întoarse de aplicație. Harta și editarea ei (pasul B3) au fost probate în
+browser, tot pe o copie de test.
+
+Nu a fost verificat: atingerile pe un telefon real, camera care citește QR-ul de pe tabletă și notificările push
+pe telefon. Acestea se probează pe linkul public HTTPS, care nu există încă.
+
+Confidențial · document intern de proiect                                                                          Pagina 2 din 19
+SIDEQUEST · Scenarii de demo                                                            v1.1 · 12 decembrie 2026
+
+1 Festivalul de demo și fișierele lui
+
+Aurora 2027 e un festival fictiv, la București, cu 7 zone, 3 scene, 4 branduri și 16 concerte în două
+seri. Tot ce vede aplicația despre el vine din 10 fișiere CSV.
+
+1.1 Ce e în folderul docs/demo-aurora/
+
+FIȘIER                                     CE CONȚINE                                   UNDE SE FOLOSEȘTE             STARE
+                                                                                                                        merge
+import/ (10 CSV)                           Festivalul complet. Sunt aceleași fișiere    Admin → „Import festival”       merge
+                                           din care rulează aplicația acum, deci un                                     merge
+                                           import cu ele nu schimbă nimic.              Arată că importul verifică
+                                                                                        înainte să salveze              derivat
+import-cu-erori/quests.csv                 Același quests.csv , cu două greșeli                                         derivat
+                                           puse intenționat pe rândul 5: zona „X” și    Pitch și print. Aceeași
+                                           punctele scrise „patruzeci”.                 hartă se vede în aplicație,
+                                                                                        în admin → „Hartă”,
+harta-aurora.svg                           Harta schematică: zonele, scenele,           desenată din aceleași trei
+                                           standurile și timpii de mers. Desenată din   fișiere.
+                                           zones.csv , stations.csv și                  Pitch și print. Calculat din
+                                           walk.csv .                                   walk.csv , nu se
+                                                                                        importă.
+distante-zone.csv                          Cele 21 de perechi de zone, în minute și în
+                                           metri.                                       Pitch și discuția cu
+                                                                                        brandurile. Nu se importă.
+distante-standuri-scene.csv                De la fiecare stand la fiecare scenă, în
+                                           minute și în metri (15 perechi).
+
+1.2 Cele 10 fișiere de import
+
+Se pot încărca toate odată sau doar cele schimbate; ce nu încarci rămâne cum era. Numele fișierului trebuie să fie
+exact cel din tabel.
+
+FIȘIER        RÂNDURI       COLOANE                                                     EXEMPLU DIN AURORA
+festival.csv
+                   1         festival_id, name, city, start,                            aurora · Aurora 2027 · București · 2027-07-
+zones.csv                   end                                                         10T14:00 → 2027-07-12T03:00
+                   7
+                             zone_id, name, capacity,                                   D · Zona Pulse · 1000 de persoane · 0.30 ·
+                            base_rho, kind, x, y                                        brand · centrul cercului la 630, 266
+
+walk.csv           21        a, b, min, link                                            D, E, 2, 1 (două minute de mers între Zona
+stages.csv                                                                              Pulse și Food court, cu alee desenată)
+sets.csv           3         stage_id, name, zone_id                                    padure · Scena Pădure · F
+                                                                                        s-08 · Nova Kairo · mare · 22:00–23:30 ·
+brands.csv         16        set_id, artist_id, artist,                                 hiphop|trap · 0.9
+
+                            stage_id, start, end, genres,                               pulse · Pulse Drinks · drinks · false
+
+                            popularity
+
+                   4         brand_id, name, category,
+
+                            is_alcohol
+
+Confidențial · document intern de proiect                                                                             Pagina 3 din 19
+SIDEQUEST · Scenarii de demo                                                                        v1.1 · 12 decembrie 2026
+
+FIȘIER        RÂNDURI         COLOANE                            EXEMPLU DIN AURORA
+stations.csv
+                   6           station_id, name, zone_id,        st-pulse · Standul Pulse · D · pulse · stand
+chains.csv                    brand_id, kind
+rewards.csv        2                                             sambata · Sâmbătă la Aurora · festival
+                   4           chain_id, title, phase            r-smoothie · Smoothie gratuit · pulse · 400
+quests.csv                                                       · quest · q-pulse
+                   8           reward_id, title, brand_id,       q-pulse · festival · visit · „Smoothie la Pulse”
+                              stock, for_kind, for_id            · D · st-pulse · 40 de puncte · 5 min
+
+                               quest_id, phase, type, brand_id,
+                              artist_id, title, description,
+                              zone_id, station_id, address,
+                              points, duration_min, tags,
+                              window_start, window_end,
+                              min_age, verification, target,
+                              chain_id
+
+Datele se scriu ca AAAA-LL-ZZTHH:MM . În zones.csv și quests.csv se poate adăuga o coloană opțională
+max_people (limita de persoane); dacă lipsește, limitele puse din admin rămân. Coloanele hărții sunt și ele
+opționale: x și y în zones.csv (centrul cercului, x între 0 și 1000, y între 0 și 760) și link în walk.csv (1 =
+alee desenată, 0 = doar timpul). Dacă lipsesc la primul import, aplicația așază singură cercurile și alege aleile; dacă
+lipsesc la un import ulterior, desenul făcut în admin rămâne. Tabelul cu toate coloanele și șabloanele de descărcat
+sunt în admin → „Hartă”.
+
+Confidențial · document intern de proiect                        Pagina 4 din 19
+SIDEQUEST · Scenarii de demo                                                                                                                        v1.1 · 12 decembrie 2026
+
+1.3 Harta
+
+Aurora 2027 · harta schematică
+
+7 zone, 3 scene, 5 stații în festival. Exemplu de demo, festival fictiv. Nu e la scară.
+                                                                                                                     C
+
+                                                                                            Scena Mare
+
+                                                                                            max. 6.000 pers.
+
+                                                                                                Cortul Volta
+
+       A                      4 min                       B                       4 min     4 min                       3 min
+                                                   Food trucks        3 min
+   Intrare                                                                                                                       D
+                                                    max. 1.200 pers.                     E
+max. 3.000 pers.                                          Taco Lab                                                         Zona Pulse
+
+                                                 5 min                                                                     max. 1.000 pers.
+                                                                                                                              Standul Pulse
+
+                                                                                                      2 min
+
+                                                                      Food court
+
+                                                                      max. 1.500 pers.
+
+                                                                                                                                             6 min
+
+                                                                                            4 min                       6 min                               F
+                                                                                                                               5 min
+                                                                                                   G                                                Scena Pădure
+
+                                                                                                                                                     max. 2.000 pers.
+                                                                                                                                                         Cabina Sonic
+
+                                                                                                                                                      QR Scena Pădure
+
+                                                                                            Scena Lac
+
+                                                                                            max. 1.500 pers.
+
+Legendă                                                                                                                 Cum se citește
+
+     zonă de tip „intrare”                                                                                              Timpii de mers sunt cei din walk.csv, între centrele zonelor.
+     zonă de tip „mâncare”
+     zonă de tip „scenă”                                                                                                În metri: 1 minut ≈ 67 m (4 km/h, SPEC §7.4).
+     zonă de tip „brand”
+                                                                                                                        Mărimea cercului urmează capacitatea zonei din zones.csv.
+           stație cu tabletă și QR rotativ                                                                              A șasea stație, „Magazinul Volta · Piața Romană”, e în oraș,
+           alee, cu timpul de mers din walk.csv                                                                         nu pe hartă: e pentru quest-ul dinaintea festivalului.
+
+                                                                                            Echipa SIDEQUEST · 12 decembrie 2026 · desen schematic, pozițiile aproximează timpii de mers
+
+Harta se încarcă din CSV și se editează în admin
+După import, pagina „Hartă” din admin desenează exact acest format: un cerc pentru fiecare zonă, aleile
+punctate cu minutele de mers și standurile ca etichete. Pe hartă se pot adăuga zone (food court, scenă,
+zonă de brand sau altceva), standuri cu brandul lor și alei; cercurile se trag cu mouse-ul, iar timpii se
+schimbă cu un clic pe „N min”. Tot ce se schimbă ajunge la planificator și se scrie înapoi în CSV-uri. Perechile
+de zone fără timp pus de om se calculează ca drumul cel mai scurt pe alei.
+
+Ce rămâne de construit: harta pe telefonul fanului și poziția lui pe ea (specificație §7.4, F22). Harta din
+admin e schematică, nu la scară, și nu folosește GPS.
+
+Confidențial · document intern de proiect                                                                                                           Pagina 5 din 19
+SIDEQUEST · Scenarii de demo                                                                      v1.1 · 12 decembrie 2026
+
+1.4 Zonele                                                            CE E ACOLO
+
+ZONĂ NUME                     TIP      CAPACITATE     AGLOMERAȚIE DE  —
+                                                                BAZĂ  Taco Lab
+A          Intrare            intrare  3.000                          scena „mare”, Cortul Volta
+                                       1.200                  30%     Standul Pulse
+B Food trucks mâncare                  6.000                   35%    —
+                                       1.000                  30%     scena „pădure”, Cabina Sonic, QR-ul
+C Scena Mare scenă                     1.500                  30%     scenei
+                                       2.000                   35%    scena „lac”
+D Zona Pulse brand                                             25%
+                                       1.500
+E Food court mâncare                                           25%
+
+F          Scena              scenă
+
+           Pădure
+
+G          Scena Lac          scenă
+
+Fiecare scenă are zona ei, deci o limită pusă pe zonă e o limită pe scenă. Sub 40% aglomerație, quest-urile din
+zonă dau puncte duble; peste 85% intră pe pauză. Aglomerația de bază urcă singură la scene cu 30 de minute
+înainte de un concert.
+
+1.5 Distanțele dintre standuri și scene
+
+În minute de mers și, între paranteze, în metri la 4 km/h (1 minut ≈ 67 m, specificația §7.4). Valorile în metri sunt
+calculate, nu măsurate.
+
+STAȚIE (ZONĂ)                          SCENA MARE (C)     SCENA PĂDURE (F)     SCENA LAC (G)
+
+Standul Pulse (D)                      3 min (201 m)         6 min (402 m)     6 min (402 m)
+
+Cortul Volta (C)                       aceeași zonă          7 min (469 m)     8 min (536 m)
+
+Cabina Sonic (F)                       7 min (469 m)         aceeași zonă      5 min (335 m)
+
+Taco Lab (B)                           4 min (268 m)         8 min (536 m)     7 min (469 m)
+
+QR-ul Scenei Pădure (F)                7 min (469 m)         aceeași zonă      5 min (335 m)
+
+1.6 Timpii de mers între zone ( walk.csv )
+
+MINUTE                                        A        B  C           D     E                          F   G
+
+A Intrare                                     ·        4  6           7     5                          10  9
+
+B Food trucks                                 4        ·  4           5     3                          8   7
+
+C Scena Mare                                  6        4  ·           3     4                          7   8
+
+D Zona Pulse                                  7        5  3           ·     2                          6   6
+
+E Food court                                  5        3  4           2     ·                          6   4
+
+F Scena Pădure                                10       8  7           6     6                          ·   5
+
+G Scena Lac                                   9        7  8           6     4                          5   ·
+
+În aceeași zonă, planificatorul socotește 0 minute. Dacă o pereche lipsește din fișier, ia 10 minute.      Pagina 6 din 19
+
+Confidențial · document intern de proiect
+SIDEQUEST · Scenarii de demo                                                                  v1.1 · 12 decembrie 2026
+
+1.7 Quest-urile și premiile
+
+QUEST                  CÂND                UNDE               PUNCTE  CUM SE CONFIRMĂ         LANȚ
+
+Alege-ți 5             înainte             în aplicație          30   singur, când programul  Drumul spre
+concerte                                   Magazinul Volta ·          are 5 concerte          Aurora
+                                           Piața Romană          50
+Treci pe la            înainte             în aplicație               QR pe tabletă           Drumul spre
+magazinul Volta                            Standul Pulse (D)                                  Aurora
+
+Ascultă un artist      înainte             Cortul Volta (C)   20      „Gata, am făcut-o”      Drumul spre
+nou: Ostra                                 Cabina Sonic (F)                                   Aurora
+
+Smoothie la Pulse      sâm 16:00 –         Taco Lab (B)       40      QR pe tabletă           Sâmbătă la
+                       lun 02:00           Scena Pădure (F)                                   Aurora
+
+Încarcă-ți             sâm 16:00 –                            30      QR pe tabletă           Sâmbătă la
+telefonul la Volta     lun 02:00                                                              Aurora
+
+Testează căștile       sâm 16:00 –                            50      QR pe tabletă           Sâmbătă la
+Sonic                  lun 02:00                                                              Aurora
+
+Taco la Taco Lab       sâm 17:00 –                            40      QR pe tabletă           —
+                       lun 01:00
+
+Fii la setul Ostra     sâm 21:00 –                            120     QR la scenă             Sâmbătă la
+                       22:40                                                                  Aurora
+
+PREMIU                          DE LA         STOC            SE DEBLOCHEAZĂ CÂND
+
+Banda rapidă la intrare         festival      200             termini lanțul „Drumul spre Aurora” (3 quest-uri)
+Tricou Aurora 2027              festival       150            termini lanțul „Sâmbătă la Aurora” (4 quest-uri)
+Smoothie gratuit                Pulse Drinks  400             faci „Smoothie la Pulse”
+Taco gratuit                    Taco Lab       120            faci „Taco la Taco Lab”
+
+1.8 Programul de sâmbătă seara (din sets.csv )
+
+ORA                 SCENA MARE                SCENA PĂDURE            SCENA LAC
+
+17:00–19:00         Sora Mică 18:30–19:30     Kaspian 18:00–19:00     Dora Vânt 17:00–18:00
+                                                                      Elektra 9 19:00–20:00
+19:00–21:00         Mirko Sol 20:00–21:15     —                       Vela 21:30–22:30
+                                                                      Tavi Drum 23:00–00:30
+21:00–23:00         Nova Kairo 22:00–23:30    Ostra 21:00–22:40
+
+23:00–00:30         —                         Lumen 23:00–00:00
+
+Demo-ul stă pe momentul sâmbătă, 21:20: Ostra cântă deja la Scena Pădure, iar Nova Kairo începe peste 40 de
+minute la Scena Mare.
+
+Confidențial · document intern de proiect                                                     Pagina 7 din 19
+SIDEQUEST · Scenarii de demo                                                                  v1.1 · 12 decembrie 2026
+
+2 Pregătirea, înainte de orice scenariu
+
+Șase pași, făcuți o singură dată de echipă. După ei, toate cele patru scenarii pornesc din același
+punct.
+
+# PAS                                      CUM                                                CE TREBUIE SĂ VEZI
+
+1 Setările din .env                        PUBLIC_URL = adresa pe care o deschid              QR-ul de pe tabletă duce
+2 Pornește serverul                        telefoanele. APP_SECRET și ORG_KEY cu valori       la adresa corectă, nu la
+3 Importă festivalul                       proprii, nu cele implicite din cod.                localhost .
+                                           cd frontend && npm run build , apoi cd
+4 Primul cont de admin                                                                        Un singur server: aplicația
+5 Tabletele                                backend && uv run uvicorn app.main:app --          fanului, adminul, consola și
+                                           port 8000                                          tabletele.
+6 Ceasul festivalului                       uv run python scripts/import_content.py
+                                                                                              Contoarele: 1 festival, 7
+                                           ../content sau, din admin, scenariul B, pasul B1.  zone, 21 de timpi de mers,
+                                                                                              3 scene, 16 concerte, 4
+                                            uv run python scripts/create_admin.py --          branduri, 6 stații, 2 lanțuri,
+                                           email … --name … --role super_admin                4 premii, 8 quest-uri.
+
+                                           Admin → „Stații și tablete” → „Împerechează” la    Un link de invitație, arătat o
+                                           fiecare stație; linkul se deschide pe tableta      singură dată, valabil 7 zile.
+                                           respectivă.
+                                                                                              Pe tabletă: QR care se
+                                           Consola ( /org ) → „Sâmbătă 21:20”.                schimbă la 20 de secunde
+                                                                                              și un cod de 6 caractere
+                                                                                              dedesubt.
+
+                                                                                              Pe telefoane, „Acum” arată
+                                                                                              Nova Kairo la 22:00.
+
+De ținut minte la repetiții
+Nu există încă „reset demo”. Fanii, check-in-urile și locurile ocupate rămân de la o repetiție la alta. Pentru
+un start curat, pornește serverul cu altă bază de date ( DB_PATH în .env ) și refă pașii 3–5.
+
+Locul ținut se măsoară în timpul festivalului. Cu „Accelerează 10×” apăsat, cele 20 de minute trec în 2
+minute reale. În demo, lasă ceasul la viteza normală cât timp juriul merge la stand.
+
+Confidențial · document intern de proiect                                                     Pagina 8 din 19
+SIDEQUEST · Scenarii de demo                                                                                v1.1 · 12 decembrie 2026
+
+A Adminul general
+
+Echipa SIDEQUEST, peste festivaluri. În aplicația de azi există un singur festival, așa că adminul
+general este un „Super admin” peste Aurora: creează conturile, vede tot și răspunde de jurnalul
+de audit.
+
+PAS CE FACE                                 CE VEDE, PE EXEMPLUL AURORA                                      STARE
+                                                                                                               merge
+A1 Creează primul cont, din terminal, „Invitație pentru a•••@sidequest.example (Super admin),                  merge
+                                                                                                               merge
+cu create_admin.py și rolul                 valabilă 7 zile, o singură folosire” și linkul /invite/… .
+                                                                                                               merge
+super_admin .                               Scriptul nu vede parole.
+                                                                                                               merge
+A2 Deschide linkul și își face contul.      „Invitație · Aurora 2027”, rolul, emailul mascat. Parolă de        merge
+                                            minimum 10 caractere, repetată, bifa de acord, „Creează            merge
+                                            contul”. Linkul nu mai merge a doua oară.
+                                                                                                               parțial
+A3 Intră la /admin/login .                  Meniul complet: Prezentare, Quest-uri și premii, Locuri și         doar Figma
+                                            notificări, Stații și tablete, Import festival, Fraudă, Echipa,    doar Figma
+                                            Jurnal de audit, plus „Consola festivalului”. După mai multe
+                                            parole greșite, contul se blochează temporar.
+
+A4 Invită organizatorul: Echipa →           „Linkul de invitație (valabil 7 zile, o singură folosire)”. În
+
+„Invită pe cineva” → email, nume, hackathon nu se trimit emailuri: copiezi linkul și i-l dai
+
+rolul „Owner festival” → „Creează omului.
+
+invitația”.
+
+A5 Verifică echipa după ce                  Lista conturilor: nume, email mascat
+        organizatorul a acceptat.           (o•••@aurora.example), rol, ultima intrare. Nimeni nu vede
+                                            parole.
+
+A6 Suspendă un cont.                        Starea „suspendat”. Sesiunile deschise ale contului se
+                                            închid pe loc și omul nu mai poate intra.
+
+A7 Deschide „Jurnal de audit”.              Cine, ce, când, înainte → după. Din traseul de test:
+                                            quest.update pe q-pulse (maximum persoane: fără →
+                                            3), zone.limit pe F (fără → 50), campaign.start pe
+                                            q-pulse, auth.invitation_accepted . Nu se poate
+                                            edita sau șterge.
+
+A8 Verifică rolurile.                       12 roluri fixe, verificate pe server la fiecare cerere. Un
+                                            Analist care încearcă să trimită notificări primește refuz.
+                                            Matricea afișată și editabilă (A05) e doar în Figma.
+
+A9 Adaugă un al doilea festival,            Ecranele A01 (prezentare peste festivaluri), A02 (festivaluri
+        aprobă cererea unui festival, îi    și cereri), A03 (module și limite), A11 (adaugă festival).
+        pune limitele din contract.
+
+A10 Verifică integrările, setările          Ecranele A06, A07, A08, A17. Ecranul A12, „Intră ca
+         generale, jurnalul notificărilor,  organizator”, e tot doar desenat.
+         costurile.
+
+Conturile de creat pentru demo și ce vede fiecare azi
+
+Adresele sunt exemple fictive. Conturile se fac doar din invitație; parolele și le alege fiecare și nu se scriu nicăieri.
+
+Confidențial · document intern de proiect                                                                    Pagina 9 din 19
+SIDEQUEST · Scenarii de demo                    v1.1 · 12 decembrie 2026
+
+ROL                    EXEMPLU DE ADRESĂ        CE VEDE DUPĂ CE INTRĂ
+                       admin@sidequest.example
+Super admin            owner@aurora.example     Tot meniul și consola. Poate invita orice rol.
+Owner festival
+                       program@aurora.example   Tot meniul și consola. Poate invita roluri de festival și parteneri,
+Editor program și                               nu Super admini.
+hartă                  moderare@aurora.example
+Moderator              analist@aurora.example   Prezentare, quest-uri (cu editare), locuri și notificări, stații
+Analist                brand@pulse.example      (doar vede), import, consola.
+Owner brand (Pulse
+Drinks)                stand@pulse.example      Prezentare și Fraudă, cu drept de decizie.
+Staff stație (Standul
+Pulse)                 ostra@label.example      Prezentare, quest-uri și locuri, doar citire.
+Artist (Ostra)
+                                                Contul se creează, dar meniul e gol: panoul brandului nu e
+                                                construit.
+
+                                                La fel, meniul e gol. La stand se lucrează de pe tableta
+                                                împerecheată, fără cont.
+
+                                                La fel, meniul e gol: panoul artistului nu e construit.
+
+Confidențial · document intern de proiect       Pagina 10 din 19
+SIDEQUEST · Scenarii de demo                    v1.1 · 12 decembrie 2026
+
+B Festivalul
+
+Organizatorul Aurora, cu rolul „Owner festival”. Lucrează în două locuri: back-office-ul ( /admin ),
+pentru pregătire, și consola ( /org ), în timpul festivalului.
+
+Înainte de festival                             CE VEDE, PE EXEMPLUL AURORA                                        STARE
+                                                                                                                     merge
+  PAS CE FACE                                   „Verificat, fără erori. Apasă „Salvează” ca să aplici.” cu           merge
+                                                contoarele: festival 1 · zones 7 · walk 21 · stages 3 · sets 16 ·    merge
+   B1 Import festival: alege cele 10            brands 4 · stations 6 · chains 2 · rewards 4 · quests 8. Apoi:
+           fișiere din docs/demo-               „Salvat. Telefoanele primesc datele noi în câteva secunde.”          merge
+           aurora/import/ → „1. Verifică”                                                                            merge
+           → „2. Salvează”.                     „2 erori, nimic salvat”: „quests.csv rândul 5: zona „X” nu
+                                                există” și „quests.csv rândul 5: punctele trebuie să fie un          merge
+   B2 Arată ce se întâmplă cu un fișier         număr”. Butonul „Salvează” rămâne oprit.                             parțial
+           greșit: încarcă import-cu-
+           erori/quests.csv → „1.               Cercul apare cu litera H, aleea punctată arată „4 min”, iar în
+           Verifică”.                           tabelul de timpi H–E devine 8 minute, calculat singur (4 + 4).
+                                                Zona, aleea, standul și brandul apar în CSV-uri și în jurnalul
+   B3 Deschide „Hartă”: harta Aurora            de audit. Editorul de program poate schimba harta;
+           apare desenată din CSV. Apasă „+     standurile le adaugă doar Owner-ul.
+           Zonă”, pune un cerc lângă Scena
+           Lac, îl numește „Food court 2”, tip  Linkul tabletei, „Se arată o singură dată. Copiază-l acum”. O
+           Mâncare, îl leagă de Scena Lac la    împerechere nouă oprește imediat tableta veche. „Revocă” o
+           4 minute și îi adaugă „Standul       scoate din joc. „+ Stație nouă” cere nume, zonă și brand;
+           Glow” cu brandul nou „Glow           exemplu: „Cortul Sonic · Scena Lac”, zona G, brandul Sonic.
+           Cosmetics”.
+                                                Quest-ul apare în listă cu starea „activ” și ajunge pe
+   B4 Stații și tablete: „Împerechează”         telefoane în câteva secunde. „Editează” schimbă titlul,
+           la Standul Pulse.                    punctele, fereastra, pauza și limita. Modificarea se scrie și în
+                                                content/quests.csv și în jurnalul de audit.
+   B5 Quest-uri și premii: „+ Quest nou”
+           de vizită. Exemplu: „Ascultă un      Pentru fiecare premiu: stocul rămas, câte au fost revendicate
+           set în căști la Sonic”, 30 de        și câte au fost date la stand.
+           puncte, stația nouă de la Scena
+           Lac, maximum 50 de persoane,         Invitațiile se creează și conturile se pot face. Partenerii nu au
+           de la 2027-07-10T16:00 până la       încă ecrane (scenariul C).
+           2027-07-12T02:00.
+
+   B6 Verifică premiile.
+
+   B7 Invită partenerii: Echipa → rolul
+           „Owner brand” → brandul „Pulse
+           Drinks”; „Staff stație” → „Standul
+           Pulse”; „Artist” → Ostra.
+
+Confidențial · document intern de proiect                                                                          Pagina 11 din 19
+SIDEQUEST · Scenarii de demo                                                                         v1.1 · 12 decembrie 2026
+
+În timpul festivalului, sâmbătă 21:20
+
+PAS CE FACE                                CE VEDE, PE EXEMPLUL AURORA                                      STARE
+
+B8 Consola → „Sâmbătă 21:20”.              Ceasul festivalului sare la sâmbătă seara. Mai există            merge
+                                           „Sâmbătă 18:00” și „Accelerează 10×”.
+
+B9 Se uită la „Aglomerație pe zone”.       Etichetat „SIMULARE”. La 21:20: A 30%, B 35%, C 30%, D           merge
+                                           30%, E 35%, F 55% (cântă Ostra), G 41%. Sunt valori
+                                           simulate, nu de la senzori.
+
+B10 Apasă „Umple” la B, Food trucks.       B urcă la 95%. Pe telefoane, „Taco la Taco Lab” iese din         merge
+                                           recomandări și apare la „Pe pauză”. „Auto” readuce zona la
+                                           valoarea ei.
+
+B11 Admin → „Locuri și notificări”: la     Sus: câți fani au aplicația deschisă și câți primesc             merge
+         „Smoothie la Pulse” pune          notificări cu ea închisă. La quest: „așteaptă răspunsuri”. În
+         „Maximum persoane” 3 și apasă     test, cu 6 fani: 6 notificați într-un val, 3 au deschis, 3 au
+         „Trimite notificări”.             pornit, apoi „locuri ocupate, nu mai trimite”.
+
+B12 Urmărește pâlnia până la stand.        După ce doi dintre ei au scanat la Pulse: 3 locuri ocupate       merge
+                                           din 3, 2 au ajuns, 2 au venit din altă zonă. Al patrulea fan
+                                           care apasă „Start quest” primește „Locurile s-au ocupat”.
+                                           Doar cifre, fără nume.
+
+B13 Pune o limită pe o scenă: „Limite      Coloana „Trimiși acum” numără locurile ținute și check-          merge
+         pe zonă” → Scena Pădure →         in-urile din ultimele 30 de minute, din toate quest-urile
+         „Maximum trimiși” 50.             zonei. La 50, notificările spre zonă se opresc, iar „Start
+                                           quest” răspunde „Zona e plină acum. Revino peste puțin.”
+
+B14 Consola → „Mută un concert”:           Nova Kairo trece de la 22:00 la 22:30. Telefoanele               merge
+         „+30” la Nova Kairo.              recalculează singure (scenariul D, pasul D12).
+
+B15 Anunță fanii că s-a mutat              Recomandările se schimbă, dar fanul nu primește un               de construit
+         concertul.                        mesaj separat despre mutare.
+
+B16 Admin → „Fraudă”.                      În test: „deplasare imposibilă”, un fan cu check-in la           merge
+                                           Standul Pulse și, în același minut, la Scena Pădure (6
+                                           minute de mers). Punctele rămân până decide un om:
+                                           „Anulează punctele”, cu motiv obligatoriu, sau „Ignoră”.
+                                           Decizia intră în jurnalul de audit.
+
+B17 Admin → „Prezentare”.                  După traseul de test: 6 fani înscriși, 4 check-in-uri reușite    merge
+                                           și 1 respins, 8 quest-uri, 6 stații active, 1 premiu revendicat
+                                           și dat, 1 semnalare de verificat. Plus check-in-urile pe oră.
+                                           „Cifre din evenimentele înregistrate, fără estimări.”
+
+B18 Vede harta aglomerației,               Azi există doar barele pe zone și butoanele „Umple” și           de construit
+         primește alertă peste 85%,        „Golește”. Simulatorul complet e prioritatea 3 din ordinea
+         rulează simulatorul cu și fără    de lucru.
+         notificări.
+
+B19 Moderează clipurile fanilor,           Ecranele Festival 01–22 din Figma.                               doar Figma
+         aprobă boost-uri de brand,
+         schimbă pragurile.
+
+Confidențial · document intern de proiect                                                                   Pagina 12 din 19
+SIDEQUEST · Scenarii de demo               v1.1 · 12 decembrie 2026
+
+Cum pleacă valurile
+
+Primul val presupune că 30% dintre cei notificați pornesc quest-ul, deci pentru 3 locuri anunță până la 10
+fani; în test erau doar 6. Apoi așteaptă 3 minute de festival, măsoară câți au pornit de fapt și trimite
+următorul val doar pentru locurile rămase. Un fan primește cel mult 4 notificări pe zi și niciuna între 01:00 și
+09:00. Fără push, notificarea ajunge doar la cine a avut aplicația deschisă în ultimele 90 de secunde.
+
+Confidențial · document intern de proiect  Pagina 13 din 19
+SIDEQUEST · Scenarii de demo                                                                          v1.1 · 12 decembrie 2026
+
+C Brandul
+
+Pulse Drinks, cu standul din Zona Pulse (D) și quest-ul „Smoothie la Pulse”. Azi, brandul trăiește în
+aplicație prin tableta de la stand. Cifrele lui există, dar le vede doar festivalul.
+
+PAS CE FACE                                CE VEDE, PE EXEMPLUL PULSE                                       STARE
+
+C1 Primește invitația de „Owner            Pagina invitației arată festivalul și rolul. Contul se creează.  parțial
+        brand” și își face contul.         După intrare, meniul e gol: rolul nu are încă niciun ecran.
+
+C2 Își stabilește quest-ul și premiul.     Le configurează festivalul, în numele brandului (pasul B5):      parțial
+                                           „Smoothie la Pulse”, 40 de puncte, 5 minute, premiul
+                                           „Smoothie gratuit”, stoc 400. Formularul prin care brandul
+                                           propune singur un quest e desenat în Figma (Brand 01–11).
+
+C3 Pornește tableta la stand, cu           „Scanează cu camera telefonului”, un QR care se schimbă          merge
+
+linkul de împerechere primit de la la 20 de secunde, codul de 6 caractere și lista „Ultimele
+
+festival.                                  check-in-uri”.
+
+C4 Un fan scanează QR-ul.                  Fanul primește 80 de puncte (40 × 2, pentru că zona e            merge
+                                           liberă). Pe tabletă apare check-in-ul în listă, în câteva
+                                           secunde.
+
+C5 Fanul arată codul premiului; omul Premiul („Smoothie gratuit”), nickname-ul fanului și stocul            merge
+
+de la stand îl scrie la „Staff ·           rămas: 399. A doua încercare cu același cod: „Codul a fost
+
+validează un premiu” →                     folosit deja (Smoothie gratuit).”
+
+„Validează”.
+
+C6 Cineva fotografiază QR-ul și îl         Prietenul primește „QR-ul a expirat. Codul de pe tabletă         merge
+        trimite unui prieten.              se schimbă la 20 de secunde. Scanează-l din nou, de pe
+                                           tabletă.”
+
+C7 Tableta pierde semnalul.                „Stația nu răspunde… Reîncercăm automat.” Textul există;         parțial
+                                           situația nu a fost probată pe o tabletă reală.
+
+C8 Vrea să știe câți oameni i-au           Cifrele există, dar numai în contul festivalului: câți au făcut  parțial
+        venit la stand și de unde.         quest-ul, câte premii s-au revendicat și s-au dat, check-
+                                           in-urile stației și pâlnia notificărilor (notificați → au
+                                           deschis → au pornit → au ajuns → veniți din altă zonă).
+
+C9 Deschide panoul brandului:              Ecranele Brand 01–11 din Figma. E prioritatea 1 din ordinea      de construit
+        pâlnia, vizitele pe oră față de    de lucru și ar fi primul loc din aplicație care folosește AI.
+        aglomerație, segmentele,
+        rezumatul scris de AI, „cere
+        boost”.
+
+Ce arăți juriului pentru brand, până e gata panoul
+
+Tableta standului, pe masă, și pagina „Locuri și notificări” din contul festivalului, pe ecranul mare. Fraza:
+„Brandul a cerut 3 oameni la stand. Am anunțat 6, au pornit 3, au ajuns 2, amândoi din altă zonă.” Panoul
+propriu al brandului se arată din Figma și se spune că e desenat.
+
+Confidențial · document intern de proiect                                                                   Pagina 14 din 19
+SIDEQUEST · Scenarii de demo                  v1.1 · 12 decembrie 2026
+
+D Fanul
+
+Mara ascultă hip-hop și house și vine la Aurora pentru Nova Kairo. Intră doar cu un nickname, din
+browser, fără să instaleze nimic.
+
+Înainte de festival                           CE VEDE                                                          STARE
+                                                                                                                 merge
+  PAS CE FACE                                 „Festivalul, ca un joc.” Trei pași: nickname („Mara”), genuri
+                                              și artiști urmăriți (hip-hop, house, Nova Kairo), bifa de          merge
+   D1 Deschide linkul festivalului sau        vârstă și acordul. „Intră în festival” sau, dacă a venit dintr-
+           scanează direct un QR de pe o      un QR, „Intră și ia punctele”.                                     merge
+           tabletă.                           La al cincilea, „Alege-ți 5 concerte” se bifează singur: +30       merge
+                                              de puncte. Lanțul „Drumul spre Aurora”: 1 din 3.                   de construit
+   D2 Program: adaugă 5 concerte
+           (Mirko Sol, Ostra, Nova Kairo,     +50 de puncte, total 80. Lanțul: 2 din 3.
+           Lumen sâmbătă, Lumen
+           duminică).                         +20 de puncte, total 100. Lanțul e complet: se
+                                              deblochează „Banda rapidă la intrare”.
+   D3 Trece pe la Magazinul Volta din         Azi quest-urile dinainte sunt o listă, fără hartă și fără
+           Piața Romană și scanează QR-ul     player.
+           de pe tabletă.
+
+   D4 Quest-uri → „Ascultă un artist
+           nou: Ostra” → „Gata, am făcut-o”.
+
+   D5 Vede quest-urile din oraș pe
+           hartă, ascultă un preview al
+           artistului.
+
+La festival, sâmbătă 21:20                    CE VEDE                                                          STARE
+                                                                                                                 merge
+  PAS CE FACE                                 „Urmează în programul tău”: Nova Kairo, Scena Mare, 22:00.         merge
+                                              „Top 3 acum”, fiecare cu motivele lui (tabelul de mai jos).        merge
+   D6 Deschide „Acum” și spune unde
+           e: Food court.                     „Taco la Taco Lab” dispare din top și apare la „Pe pauză”. În      merge
+                                              locul lui intră „Încarcă-ți telefonul la Volta”, 60 de puncte.
+   D7 Organizatorul umple zona B.                                                                                merge
+                                              „Smoothie la Pulse”, Zona Pulse, 80 de puncte (2×), 2
+   D8 Primește notificarea trimisă de         minute de mers, „Mai sunt 3 locuri”. Butoanele „Start quest”       merge
+           festival.                          și „Nu acum”.
+
+   D9 Apasă „Start quest”.                    „Quest pornit. Mergi la Standul Pulse.” Locul e ținut 20 de
+                                              minute, până la 21:40. Poate renunța cu „Renunț la loc”, iar
+  D10 La stand, scanează QR-ul de pe          locul se eliberează pentru altcineva.
+           tabletă cu camera telefonului.
+                                              +80 de puncte, total 180. „2× puncte: zonă liberă”. Lanțul
+  D11 Premii → arată codul de 6               „Sâmbătă la Aurora”: 1 din 4. „Premiu deblocat: Smoothie
+           caractere la stand.                gratuit” → „Ia codul”.
+
+                                              Omul de la stand îl validează pe tabletă. Premiul trece pe
+                                              „folosit”. Codul merge o singură dată.
+
+Confidențial · document intern de proiect                                                                      Pagina 15 din 19
+SIDEQUEST · Scenarii de demo                                                                         v1.1 · 12 decembrie 2026
+
+PAS CE FACE                                       CE VEDE                                                         STARE
+
+D12 Organizatorul mută Nova Kairo cu „Acum” se recalculează singur: Nova Kairo la 22:30. „Fii la                  merge
+
+30 de minute.                                     setul Ostra” urcă pe primul loc, cu 22 de minute de rezervă
+
+                                                  în loc de 1.
+
+D13 Merge la Scena Pădure și                      +120 de puncte, total 300. Lanțul: 2 din 4.                     merge
+         scanează QR-ul scenei, în timpul
+         setului Ostra.
+
+D14 Nu are semnal sau camera nu                   Quest-uri → „Camera nu merge?” → scrie codul de 6               merge
+         citește QR-ul.                           caractere de sub QR.
+
+D15 Pornește notificările, ca să afle de Cardul „Află când se deschide un quest lângă tine” →                     parțial
+         quest-uri și cu aplicația închisă. „Pornește-le”. Pe iPhone, întâi „Adaugă la ecranul principal”.
+                                                        Trimiterea merge pe server; pe un telefon real nu a fost
+                                                        probată, pentru că cere linkul public HTTPS.
+
+D16 Vede harta, își face crew, cere               Ecranele Fan 01–31 din Figma. În aplicație, bara de jos are     doar Figma
+         ceva copilotului, filmează un            patru file: Acum, Quest-uri, Program, Premii.
+         moment, primește recap-ul
+         „Noaptea ta”.
+
+Ce arată „Acum” la pasul D6
+
+Mara e în Food court (E), la 21:20, cu Nova Kairo la 22:00, la 4 minute de mers.
+
+# QUEST                   PUNCTE           MERS   REZERVĂ       MOTIVELE AFIȘATE
+
+1 Smoothie la             80 (40 ×         2 min    19 min      „2 min de mers, ajungi la timp pentru Nova Kairo (22:00)” · „2×
+       Pulse                  2)                                puncte: zonă liberă acum” · „în genul tău: hiphop”
+
+2 Fii la setul                120          6 min 1 min „6 min de mers, ajungi la timp pentru Nova Kairo (22:00)” · „în
+      Ostra
+                                                                genul tău: hiphop”
+
+3 Taco la Taco            80 (40 ×         3 min  14 min        „3 min de mers, ajungi la timp pentru Nova Kairo (22:00)” · „2×
+      Lab                     2)                                puncte: zonă liberă acum” · „în genul tău: hiphop”
+
+„Rezerva” e timpul care îi rămâne după quest și după drumul până la scenă. La start, Pulse, Volta și Taco Lab au
+deja puncte duble, pentru că zonele lor sunt sub 40%.
+
+Mesajele când ceva nu merge
+
+SITUAȚIA                                   CE SCRIE PE TELEFON
+
+QR fotografiat sau vechi                   „QR-ul a expirat. Codul de pe tabletă se schimbă la 20 de secunde. Scanează-
+                                           l din nou, de pe tabletă.”
+
+A doua scanare la același stand            „Ai fost deja aici. Ai primit punctele pentru quest-ul de la această stație.”
+
+Zona e peste 85%                           „Zona e plină acum. Quest-ul e pe pauză cât e aglomerat. Revino peste puțin;
+                                           poate prinzi 2×.”
+
+Limita de persoane s-a atins               „Locurile s-au ocupat. Quest-ul are un număr limitat de persoane. Data
+                                           viitoare apasă „Start quest” ca să-ți ținem locul.”
+
+Confidențial · document intern de proiect                                                                         Pagina 16 din 19
+SIDEQUEST · Scenarii de demo                                                                                                     v1.1 · 12 decembrie 2026
+  SITUAȚIA
+                                           CE SCRIE PE TELEFON
+  Nu e semnal la scanare
+                                           „Nu avem semnal. Nu am putut trimite check-in-ul. Scrie codul de 6 caractere
+                                           de pe tabletă în „Quest-uri”.”
+
+Confidențial · document intern de proiect  Pagina 17 din 19
+SIDEQUEST · Scenarii de demo                                                                          v1.1 · 12 decembrie 2026
+
+3 Toate rolurile, în demo-ul de 4 minute
+
+Aceeași poveste, spusă o singură dată, cu juriul în rolul fanului. Urmează pașii din specificație, §17.
+Trei oameni din echipă: unul vorbește, unul ține consola pe ecranul mare, unul stă la tableta Pulse.
+
+MINUT  ROL                    CE SE ÎNTÂMPLĂ                                       PAȘI DIN SCENARII  STARE
+0:00                                                                                                    merge
+       Fan (juriul)           Jurații scanează QR-ul de pe ecran și intră cu un    D1                   merge
+                              nickname.                                            B8, D6               merge
+0:30   Fan                                                                         B10, D7              merge
+                              „Acum”, sâmbătă 21:20: Nova Kairo la 22:00 și trei   B11, D8, D9
+1:00   Festival               quest-uri cu motive.                                                      merge
+                                                                                   C4, C5, D10, D11
+1:30   Festival →             Pe ecranul mare, „Umple” la Food trucks: Taco                             parțial
+       Fan                    Lab intră pe pauză pe telefoanele juriului.          B12, C8, C9
+                                                                                                        merge
+2:00   Fan →                  Trei locuri la „Smoothie la Pulse”, „Trimite         B14, D12             de construit
+       Brand                  notificări”. Jurații primesc notificarea și apasă    B18                  doar Figma
+                              „Start quest”.                                       A9, D16
+2:30   Festival,
+       Brand                  Un jurat scanează tableta Pulse, primește puncte
+                              duble și codul premiului; omul de la stand îl
+3:00   Festival →             validează.
+3:20   Fan
+3:50                          Pâlnia pe ecranul mare: notificați, au pornit, au
+       Festival,              ajuns, veniți din altă zonă. Apoi panoul brandului,
+       Artist                 cu rezumatul scris de AI.
+
+       Admin                  Nova Kairo se mută cu 30 de minute;
+       general                recomandările se schimbă pe telefoane.
+
+                              Simularea cu și fără notificări și fanii noi ai lui
+                              Ostra, ca o singură cifră.
+
+                              Două ecrane din Figma: panoul peste festivaluri
+                              și recap-ul „Noaptea ta”. Spuse ca plan, nu ca
+                              produs.
+
+Dacă panoul brandului și simulatorul nu sunt gata la predare
+
+Minutul 2:30 rămâne doar cu pâlnia din contul festivalului, care merge. Minutul 3:20 se înlocuiește cu pasul
+B13: o limită pusă pe Scena Pădure, cu fraza „festivalul decide câți oameni trimitem spre o scenă”. Demo-ul
+rămâne întreg, fără niciun pas care nu funcționează.
+
+Confidențial · document intern de proiect                                                             Pagina 18 din 19
+SIDEQUEST · Scenarii de demo                                                           v1.1 · 12 decembrie 2026
+
+4 Ce poate strica scenariile
+
+CE                                         DE CE CONTEAZĂ                              CE FACI
+
+Nu există link public HTTPS                Fără el, telefoanele juriului nu pot        Prioritatea 2 din ordinea de lucru.
+PUBLIC_URL greșit                          deschide aplicația, camera nu ajunge la     Apoi o probă cu un iPhone și un
+Ceasul accelerat                           check-in, iar push-ul nu pornește.          Android.
+Notificarea nu ajunge
+Date rămase de la repetiție                QR-ul de pe tabletă e un link construit     Pune adresa publică în .env
+Wi-Fi slab în sală                         din această setare. Cu valoarea implicită,  înainte de a împerechea tabletele.
+                                           duce la localhost .
+                                                                                       Viteza normală cât timp juriul merge
+                                           Locul ținut 20 de minute și așteptarea      la stand.
+                                           de 3 minute între valuri se măsoară în
+                                           timpul festivalului.                        Roagă juriul să țină aplicația
+                                                                                       deschisă. Rezervă: quest-ul se
+                                           Fără push, o primește doar cine a avut      poate porni și din „Acum”.
+                                           aplicația deschisă în ultimele 90 de
+                                           secunde.                                    Bază de date nouă înainte de demo
+                                                                                       (capitolul 2).
+                                           Locurile pot fi deja ocupate, iar un
+                                           nickname poate avea deja quest-ul           Codul de 6 caractere și un hotspot
+                                           făcut.                                      propriu pentru tabletă.
+
+                                           Check-in-ul nu pleacă.
+
+Nepotriviri găsite cât am scris scenariile
+
+UNDE                                       CE NU SE POTRIVEȘTE
+
+Datele festivalului                        Ecranul de început al fanului scrie „Aurora · 10–13 iulie 2027”. În
+                                           festival.csv , festivalul ține din 10 iulie, 14:00, până în 12 iulie, 03:00, iar
+                                           sets.csv are concerte doar pe 10 și 11 iulie.
+
+Punctele duble la start                    Specificația, §17, spune că golirea Zonei Pulse aduce 2×. La 21:20, zona e deja la
+                                           30%, deci 2× apare de la început. Efectul vizibil pe telefon este pauza de la
+                                           Taco Lab, nu dublarea.
+
+Conturile partenerilor                     Un Owner brand, un Staff stație sau un Artist își pot face cont, dar după
+                                           intrare văd un meniu gol, fără niciun mesaj care să explice de ce.
+
+Figma față de aplicație                    Rămân cele din specificație, §14.1: zonele, „fan nou” la Artist 03, câmpul
+                                           „Maximum persoane” la Festival 10, bara de jos a fanului.
+
+Confidențial · document intern de proiect                                              Pagina 19 din 19
+
