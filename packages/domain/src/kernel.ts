@@ -179,11 +179,14 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    // Every slice ticks even when another one fails; the host gets the first failure afterwards.
     async tick() {
+      const failures: unknown[] = [];
       for (const n of names) {
         const tick = defs[n]!.tick;
-        if (tick) await runCommand(tick, { kind: 'system' }, undefined);
+        if (tick) await runCommand(tick, { kind: 'system' }, undefined).catch((error: unknown) => failures.push(error));
       }
+      if (failures.length > 0) throw failures[0];
     },
     state: () => serial(fold),
   };

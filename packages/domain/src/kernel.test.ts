@@ -136,4 +136,15 @@ describe('the domain kernel', () => {
     expect(seen).toEqual(['clock_set']);
     await app.tick();
   });
+
+  test('a failing slice tick does not stop the next slice tick', async () => {
+    const { deps } = makeDeps();
+    const failing = { ...counter, tick: () => ({ events: [], error: new DomainError('internal', 'tick failed') }) };
+    const ticking = { ...counter, tick: (_s: unknown, _c: Ctx, actor: Actor) => ({ events: [{ type: 'test_ticked', actor, payload: {} }] }) };
+    const app = createKernel(deps, { org, failing, ticking });
+
+    await expect(app.tick()).rejects.toMatchObject({ code: 'internal' });
+
+    expect((await deps.log.all()).map((e) => e.type)).toContain('test_ticked');
+  });
 });
