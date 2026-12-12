@@ -20,6 +20,12 @@ const AccessKeys = z
     return keys;
   });
 
+/** An empty value counts as unset. */
+const OptionalKey = z
+  .string()
+  .optional()
+  .transform((v) => v?.trim() || undefined);
+
 const Env = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   /** Origins the web app is served from, comma-separated. */
@@ -30,8 +36,12 @@ const Env = z.object({
   /** Signs station tokens. */
   APP_SECRET: z.string().min(16),
   ACCESS_KEYS: AccessKeys,
-  /** Not read yet: the Postgres log comes with #13. */
+  /** Keeps the event log in Postgres when set (#13). */
   DATABASE_URL: z.string().optional(),
+  /** Model provider keys (#20). A provider without a key is skipped; with none, the AI functions use their stub. */
+  GOOGLE_GENERATIVE_AI_API_KEY: OptionalKey,
+  OPENAI_API_KEY: OptionalKey,
+  ANTHROPIC_API_KEY: OptionalKey,
 });
 export type Env = z.infer<typeof Env>;
 

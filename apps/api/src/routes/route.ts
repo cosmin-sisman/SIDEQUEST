@@ -1,4 +1,6 @@
 import type { Actor, ActorKind } from '@sidequest/contracts';
+import type { Ai } from '../ai';
+import { HttpError } from '../errors';
 import type { z } from 'zod';
 
 /** Who may call a route: anyone, a fan token, or one of these role keys. */
@@ -18,7 +20,7 @@ export type Route = {
   body?: z.ZodType;
   query?: z.ZodType;
   /** For the rare route that spans two functions: called instead of `app.<slice>.<name>`. */
-  call?: (app: DomainApp, actor: Actor, input: Record<string, unknown>) => Promise<unknown>;
+  call?: (app: DomainApp, actor: Actor, input: Record<string, unknown>, ai: Ai) => Promise<unknown>;
 };
 
 /** The domain app as the router sees it: functions a slice has not written yet are undefined. */
@@ -39,3 +41,10 @@ export const get = route('GET');
 export const post = route('POST');
 export const put = route('PUT');
 export const patch = route('PATCH');
+
+/** A slice function by name; one the slice has not written yet answers 501. */
+export function domainFn(app: DomainApp, slice: string, name: string): (actor: Actor, input: unknown) => Promise<unknown> {
+  const fn = app[slice]?.[name];
+  if (!fn) throw new HttpError('not_implemented', `${slice}.${name} is not built yet.`);
+  return fn;
+}
