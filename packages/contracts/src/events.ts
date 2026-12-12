@@ -79,6 +79,20 @@ export const CheckinRecorded = event('checkin_recorded', {
   multiplier: z.number().positive(),
   fraudFlag: FraudFlag.nullable(),
 });
+/** A quest done without a station: the fan's "done" (`self`) or a schedule that reached its target (`schedule`). */
+export const QuestCompleted = event('quest_completed', {
+  fanId: Id,
+  questId: Id,
+  method: z.enum(['self', 'schedule']),
+  pointsAwarded: z.number().int().nonnegative(),
+});
+/** A refused check-in (overview "rejected"). `reason` is an `ErrorCode`. */
+export const CheckinRejected = event('checkin_rejected', {
+  fanId: Id,
+  stationId: Id.nullable(),
+  questId: Id.nullable(),
+  reason: z.string().min(1),
+});
 export const RewardClaimed = event('reward_claimed', { fanId: Id, rewardId: Id, code: z.string().length(6) });
 export const RewardRedeemed = event('reward_redeemed', { rewardId: Id, code: z.string().length(6), stationId: Id.nullable() });
 
@@ -104,6 +118,8 @@ export const NotificationWaveSent = event('notification_wave_sent', {
   expiresAt: IsoDateTime,
 });
 export const NotificationOpened = event('notification_opened', { waveId: Id, questId: Id, fanId: Id });
+/** The fan answered "not now"; the invite closes and the place stays free. */
+export const NotificationDismissed = event('notification_dismissed', { waveId: Id, questId: Id, fanId: Id });
 
 export const DomainEvent = z.discriminatedUnion('type', [
   FanJoined,
@@ -115,6 +131,8 @@ export const DomainEvent = z.discriminatedUnion('type', [
   QuestStarted,
   QuestCancelled,
   CheckinRecorded,
+  QuestCompleted,
+  CheckinRejected,
   RewardClaimed,
   RewardRedeemed,
   ZoneDensityOverridden,
@@ -124,6 +142,7 @@ export const DomainEvent = z.discriminatedUnion('type', [
   CampaignSet,
   NotificationWaveSent,
   NotificationOpened,
+  NotificationDismissed,
 ]);
 export type DomainEvent = z.infer<typeof DomainEvent>;
 export type FanJoined = z.infer<typeof FanJoined>;
@@ -135,6 +154,9 @@ export type QuestsShown = z.infer<typeof QuestsShown>;
 export type QuestStarted = z.infer<typeof QuestStarted>;
 export type QuestCancelled = z.infer<typeof QuestCancelled>;
 export type CheckinRecorded = z.infer<typeof CheckinRecorded>;
+export type QuestCompleted = z.infer<typeof QuestCompleted>;
+export type CheckinRejected = z.infer<typeof CheckinRejected>;
+export type NotificationDismissed = z.infer<typeof NotificationDismissed>;
 export type RewardClaimed = z.infer<typeof RewardClaimed>;
 export type RewardRedeemed = z.infer<typeof RewardRedeemed>;
 export type ZoneDensityOverridden = z.infer<typeof ZoneDensityOverridden>;

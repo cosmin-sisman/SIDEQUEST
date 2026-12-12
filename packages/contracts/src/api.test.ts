@@ -68,6 +68,8 @@ describe('api', () => {
     };
     expect(CheckinResult.safeParse(result).success).toBe(true);
     expect(CheckinResult.safeParse({ ...result, fraudFlag: 'cheater' }).success).toBe(false);
+    // a self-confirmed quest has no station
+    expect(CheckinResult.safeParse({ ...result, stationId: null }).success).toBe(true);
   });
 
   it('requires at least one field on the clock and zone patches', () => {

@@ -26,6 +26,12 @@ describe('events', () => {
     );
   });
 
+  it('accepts a self-confirmed completion and rejects an unknown method', () => {
+    const done = { type: 'quest_completed', payload: { fanId: 'f-1', questId: 'q-ostra', method: 'self', pointsAwarded: 20 } };
+    expect(DomainEvent.safeParse(done).success).toBe(true);
+    expect(DomainEvent.safeParse({ ...done, payload: { ...done.payload, method: 'gps' } }).success).toBe(false);
+  });
+
   it('rejects an unknown event type', () => {
     expect(DomainEvent.safeParse({ type: 'fan_left', payload: {} }).success).toBe(false);
   });

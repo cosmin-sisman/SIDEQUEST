@@ -203,6 +203,12 @@ export type StartQuestResponse = z.infer<typeof StartQuestResponse>;
 export const CancelQuestResponse = z.object({ questId: Id, released: z.boolean() });
 export type CancelQuestResponse = z.infer<typeof CancelQuestResponse>;
 
+/** POST /api/invites/{waveId} (§13.1 `/api/invites/{id}`): the fan opens the invite or answers "not now". */
+export const InviteActionRequest = z.object({ action: z.enum(['open', 'dismiss']) });
+export type InviteActionRequest = z.infer<typeof InviteActionRequest>;
+export const InviteActionResponse = z.object({ waveId: Id, questId: Id, action: z.enum(['open', 'dismiss']) });
+export type InviteActionResponse = z.infer<typeof InviteActionResponse>;
+
 // ─── Check-in and rewards ──────────────────────────────────────────────────
 
 /** POST /api/checkins: the token from the QR link, or the 6-character code under it. */
@@ -215,10 +221,13 @@ export type CheckinRequest = z.infer<typeof CheckinRequest>;
 export const FraudFlag = z.enum(['impossible_travel', 'multi_account']);
 export type FraudFlag = z.infer<typeof FraudFlag>;
 
-/** §13.5. A repeat scan is refused with `already_done`. */
+/**
+ * §13.5. A repeat scan is refused with `already_done`. Also the response of
+ * `POST /api/quests/{id}/complete` (a `self` quest: "done"), where `stationId` is `null`.
+ */
 export const CheckinResult = z.object({
   questId: Id,
-  stationId: Id,
+  stationId: Id.nullable(),
   pointsAwarded: z.number().int().nonnegative(),
   multiplier: z.number().positive(),
   /** The fan's total points after this check-in. Assumption. */
@@ -231,6 +240,10 @@ export const CheckinResult = z.object({
   fraudFlag: FraudFlag.nullable(),
 });
 export type CheckinResult = z.infer<typeof CheckinResult>;
+
+/** POST /api/quests/{id}/complete. No body. Only for `verification: 'self'`. */
+export const CompleteQuestResponse = CheckinResult;
+export type CompleteQuestResponse = z.infer<typeof CompleteQuestResponse>;
 
 export const RewardStatus = z.enum(['locked', 'unlocked', 'claimed', 'redeemed']);
 export type RewardStatus = z.infer<typeof RewardStatus>;
@@ -275,6 +288,10 @@ export const StationQrResponse = z.object({
   /** Assumption: what the station screen shows under the QR. */
   questId: Id.nullable(),
   questTitle: z.string().nullable(),
+  /** The station's latest check-ins, newest first, at most 10. No fan data. */
+  recentCheckins: z.array(
+    z.object({ questId: Id, festivalTime: IsoDateTime, pointsAwarded: z.number().int().nonnegative() }),
+  ),
 });
 export type StationQrResponse = z.infer<typeof StationQrResponse>;
 
@@ -376,6 +393,11 @@ export type PlacesCount = z.infer<typeof PlacesCount>;
 
 /** GET /api/admin/flow: places per zone and quest, and the notification funnel. Totals only, no names. */
 export const AdminFlowResponse = z.object({
+  /** Who a wave can reach now: fans with the app open, and fans with phone notifications on. */
+  audience: z.object({
+    appOpen: z.number().int().nonnegative(),
+    pushEnabled: z.number().int().nonnegative(),
+  }),
   zones: z.array(PlacesCount.extend({ zoneId: Id })),
   quests: z.array(
     PlacesCount.extend({
@@ -395,3 +417,18 @@ export const AdminFlowResponse = z.object({
   ),
 });
 export type AdminFlowResponse = z.infer<typeof AdminFlowResponse>;
+
+/** GET /api/admin/overview: the console's headline numbers, from recorded events only. */
+export const AdminOverviewResponse = z.object({
+  fansJoined: z.number().int().nonnegative(),
+  checkinsAccepted: z.number().int().nonnegative(),
+  checkinsRejected: z.number().int().nonnegative(),
+  rewardsClaimed: z.number().int().nonnegative(),
+  rewardsRedeemed: z.number().int().nonnegative(),
+  quests: z.number().int().nonnegative(),
+  /** Stations with a check-in in the last festival hour. Assumption. */
+  activeStations: z.number().int().nonnegative(),
+  fraudFlags: z.number().int().nonnegative(),
+  checkinsPerHour: z.array(z.object({ hour: IsoDateTime, checkins: z.number().int().nonnegative() })),
+});
+export type AdminOverviewResponse = z.infer<typeof AdminOverviewResponse>;
