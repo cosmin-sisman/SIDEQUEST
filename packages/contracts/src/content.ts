@@ -60,7 +60,8 @@ export type Brand = z.infer<typeof Brand>;
 export const Station = z.object({
   id: Id,
   name: z.string().min(1),
-  zoneId: Id,
+  /** `null` for a station in the city, off the festival map (a brand's store, for a quest before the festival). */
+  zoneId: Id.nullable(),
   brandId: Id.nullable(),
 });
 export type Station = z.infer<typeof Station>;
@@ -80,6 +81,8 @@ export const Concert = z.object({
   stageId: Id,
   start: IsoDateTime,
   end: IsoDateTime,
+  /** 0–1: how much of the festival the set draws; drives the simulated density (sets.csv `popularity`). */
+  popularity: z.number().min(0).max(1),
 });
 export type Concert = z.infer<typeof Concert>;
 
@@ -97,9 +100,10 @@ export const QuestType = z.enum([
 ]);
 export type QuestType = z.infer<typeof QuestType>;
 
-/** Where a quest happens: a festival zone, or a place in the city before the festival (§13.3). */
+/** Where a quest happens: a festival zone, a place in the city before the festival (§13.3), or only in the app. */
 export const QuestLocation = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('zone'), zoneId: Id }),
+  z.object({ kind: z.literal('app') }),
   z.object({
     kind: z.literal('city'),
     lat: z.number().min(-90).max(90),

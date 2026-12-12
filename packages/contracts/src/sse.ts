@@ -37,7 +37,7 @@ export type QuestPausedMessage = z.infer<typeof QuestPausedMessage>;
 /** Someone checked in: for the brand panel and the console. No fan id. */
 export const CheckinMessage = message(
   'checkin',
-  z.object({ questId: Id, stationId: Id, zoneId: Id, brandId: Id.nullable(), pointsAwarded: z.number().int().nonnegative() }),
+  z.object({ questId: Id, stationId: Id, zoneId: Id.nullable(), brandId: Id.nullable(), pointsAwarded: z.number().int().nonnegative() }),
 );
 export type CheckinMessage = z.infer<typeof CheckinMessage>;
 
