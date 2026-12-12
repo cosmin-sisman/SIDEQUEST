@@ -263,3 +263,13 @@
   color: var(--color-night-muted);
   text-decoration: none;
 }
+
+/* The slack chip is the last reason chip on a top-3 card; under 5 minutes to spare it takes the warning tone. */
+.fan-quest-link--tight .sq-quest__reasons > :last-child {
+  color: var(--color-status-busy);
+  border-color: var(--color-status-busy);
+}
+
+.fan-quest-link--tight .sq-quest__reasons > :last-child .sq-icon {
+  color: var(--color-status-busy);
+}

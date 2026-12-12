@@ -13,27 +13,27 @@ Run `pnpm --filter @sidequest/web dev`, then open `http://localhost:5174`. Use o
 | Left, wide | `/console` · `/campaigns` · `/station/st-pulse` · `/brand/pulse` | Console: any text, e.g. `demo`. Brand: `pulse`. Tablet: none. Each tab asks once: enter them now |
 | Right, phone-sized (devtools device mode, 390 px) | the fan: `/join` | none |
 
-1. `/screen` → **Reset demo** → **Tap again to reset**. Every tab reloads. The clock is back to **Sat 21:20, 1×**, fans and codes are gone, and staff keys stay.
-2. Console → Festival clock → **Pause**. The card reads **Paused · Sat 21:20**. A paused clock keeps the plan exactly as below (measured: 109 s paused, same top 3). Without Pause, Ostra's 1-minute margin runs out at 21:22. *The run paused right after the join; pausing here freezes the same 21:20.*
+1. `/screen` → **Reset demo** → **Tap again to reset**. Every tab reloads. The clock is back to **Sat 21:20 and already paused**: the console card reads **Paused · Sat 21:20**. Fans and codes are gone, and staff keys stay.
+2. Nothing to do for the clock: Reset freezes it at exactly 21:20:00, so the plan stays exactly as below and Ostra reads **1 min to spare**. If someone sets the speed to 1× again, Console → Festival clock → **Pause** freezes it again, but seconds lost before the Pause can turn Ostra's 1 into 0. In that case reset again.
 
 ## The 3-minute version (pre-judging: 3 min demo, then 2 min of questions)
 
 | Time | Where | Action | What appears (measured) |
 |---|---|---|---|
 | 0:00–0:25 | Fan | Join: **Mara**, genres **hiphop** and **house**, artist **Nova Kairo**, 18+ and terms ticked, then **Enter the festival** | **Now**: "Hi, Mara · +0 · Where are you?" |
-| 0:25–0:50 | Fan | **Food court** | Next set **Nova Kairo · Main Stage · 22:00**, "in 40 min · 4 min walk". **Top 3 now**: Smoothie at Pulse **+40 2×**, Be at Ostra's set **+120**, Taco at Taco Lab **+40 2×**. Each has its reasons ("2 min walk, in time for Nova Kairo (22:00)", "2× points: quiet zone right now", "Your kind of music: hiphop") |
+| 0:25–0:50 | Fan | **Food court** | Next set **Nova Kairo · Main Stage · 22:00**, "in 40 min · 4 min walk". **Top 3 now**: Smoothie at Pulse **+40 2×**, Be at Ostra's set **+120**, Taco at Taco Lab **+40 2×**. Each has its reasons ("2 min walk, in time for Nova Kairo (22:00)", "2× points: quiet zone right now", "Your kind of music: hiphop") and its minutes to spare before Nova Kairo: Smoothie **19 min to spare**, Ostra **1 min to spare** (warning tone), Taco **14 min to spare** |
 | 0:50–1:10 | Console | Zone density → **Food trucks → Fill** | Console: **Full · 95% · 1140 of 1200 people**. Fan, no reload (0.4 s): Taco moves to **Paused**, "Full now · back when it clears", and Volta **+30 2×** takes its place |
 | 1:10–1:45 | `/campaigns`, then fan | Smoothie at Pulse → Max people **3** → **Save** → **Send notifications** | Fan: **"The festival invites you · Smoothie at Pulse · +40 2× · 3 places left"** → **Start quest** → "Head to Pulse stand. Your place is held until 21:40." Console: Held 1 / Free 2, "1 wave sent" |
 | 1:45–2:20 | Tablet, then fan, then tablet | Copy the tablet's **mock check-in link** into the **fan's window** (not a new tab: a new tab has no fan). Then **Get the code**, and type that code on the tablet | Fan: **+80 points · +40 2× · Total 80**, "Reward unlocked: Free smoothie", a 6-character code. Tablet: **"Free smoothie for Mara. Hand it over." · Stock left: 399** |
-| 2:20–2:45 | `/brand/pulse` | Read the summary | "Pulse Drinks asked for 3 people at the stand. We notified 1, 1 started, 1 arrived, from another zone. 1 check-in at the stand so far. Free smoothie: 1 claimed, 1 handed out, 399 left." |
-| 2:45–3:00 | Console | Schedule → **Nova Kairo → +30 min** | Console **Sat 22:30–00:00**. Fan, no reload (0.3 s): **22:30 · in 70 min**. Say: *"Nova Kairo moves 30 minutes later: Ostra's slack goes from 1 to 31 minutes, so the fan no longer risks missing Nova Kairo."* |
+| 2:20–2:45 | `/brand/pulse` | Read the summary | "Smoothie at Pulse: Pulse Drinks asked for 3 people at the stand. We notified 1, 1 started, 1 arrived, from another zone. 1 check-in at the stand so far. Free smoothie: 1 claimed, 1 handed out, 399 left." |
+| 2:45–3:00 | Console | Schedule → **Nova Kairo → +30 min** | Console **Sat 22:30–00:00**. Fan, no reload (0.3 s): **22:30 · in 70 min**. Say: *"Nova Kairo moves 30 minutes later: Ostra's slack goes from 1 to 31 minutes, so the fan no longer risks missing Nova Kairo."* Point at Ostra's chip on the fan: **1 min to spare** becomes **31 min to spare**, out of the warning tone. |
 
 **What the 3-minute version cuts:**
 - The jurors scanning the QR. In mock mode their phones would get their own festival.
 - The funnel on `/campaigns`. The brand summary says the same numbers.
 - The simulator.
 - The two Figma screens.
-- Pause, which moves to the setup.
+- Pause: Reset already leaves the clock paused at 21:20.
 
 Use them for the questions if asked.
 
@@ -58,4 +58,4 @@ If the brand panel or the simulator is not ready, follow scenario B13: put a lim
 
 ## After each rehearsal
 
-**Reset demo** on `/screen`, then **Pause** again. There is no need to restart the server or clear the browser.
+**Reset demo** on `/screen`; it leaves the clock paused at Sat 21:20. There is no need to restart the server or clear the browser.
