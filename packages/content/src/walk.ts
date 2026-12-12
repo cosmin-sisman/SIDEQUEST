@@ -1,4 +1,20 @@
-import type { WalkMinutes } from '@sidequest/contracts';
+import type { Alley, WalkMinutes } from '@sidequest/contracts';
+
+// Demo scenarios §1.3: the alleys the map draws, each labelled with its walkMinutes.
+// The other pairs are walked over these (their minutes are the shortest path).
+export const alleys: Alley[] = [
+  { from: 'A', to: 'B' },
+  { from: 'A', to: 'E' },
+  { from: 'B', to: 'C' },
+  { from: 'B', to: 'E' },
+  { from: 'C', to: 'D' },
+  { from: 'C', to: 'E' },
+  { from: 'D', to: 'E' },
+  { from: 'D', to: 'F' },
+  { from: 'E', to: 'F' },
+  { from: 'E', to: 'G' },
+  { from: 'F', to: 'G' },
+];
 
 // Demo scenarios §1.6: walking minutes between zone centres, symmetric, 0 inside a zone.
 export const walkMinutes: WalkMinutes = {
