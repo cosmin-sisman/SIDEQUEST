@@ -20,6 +20,7 @@ const GROUPS = [
       { id: 'fraud', link: linkOptions({ to: '/fraud' }) },
       { id: 'questEditor', link: linkOptions({ to: '/quest-editor' }) },
       { id: 'simulator', link: linkOptions({ to: '/simulator' }) },
+      { id: 'fanRecap', link: linkOptions({ to: '/fan-recap' }) },
     ],
   },
   {

@@ -7,6 +7,7 @@ import { fraud as fraudCopy } from '@/copy/fraud'
 import { map as mapCopy } from '@/copy/map'
 import { artistCopy } from '@/copy/artist'
 import { questsAdmin as questsAdminCopy } from '@/copy/quests-admin'
+import { fanRecapCopy } from '@/copy/fan-recap'
 import { Clock } from '@sidequest/contracts'
 import { api } from '@/api/client'
 import { clearStaffKey, getStaffKey, setStaffKey } from '@/session'
@@ -40,6 +41,9 @@ export function StaffFrame({ title, children }: { title: string; children: React
         </Link>
         <Link to="/quest-editor" className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
           {questsAdminCopy.nav}
+        </Link>
+        <Link to="/fan-recap" className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
+          {fanRecapCopy.nav}
         </Link>
         <Link to="/artist/$artistId" params={{ artistId: artistCopy.navArtistId }} className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
           {artistCopy.nav}

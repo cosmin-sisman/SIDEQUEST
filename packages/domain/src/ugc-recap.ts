@@ -4,11 +4,11 @@
  * at upload, to share with that audience. It keeps no state. The order and captions here are a
  * template (time order); the API may let a model choose and order them, never add to them.
  */
-import type { Actor, FanMoment, FanRecap, StoredEvent } from '@sidequest/contracts';
+import type { Actor, FanRecap, StoredEvent, UgcMoment } from '@sidequest/contracts';
 import { requireArtistReader } from './artist';
 import { DomainError, type Command, type Ctx, type Query, type ReduceCtx } from './kernel';
 import type { State } from './state';
-import * as ugc from './ugc-local';
+import * as ugc from './ugc';
 
 export type FanRecapState = Record<string, never>;
 
@@ -30,7 +30,7 @@ export function pick<T>(sorted: T[], max = MAX_MOMENTS): T[] {
 }
 
 /** The template caption: what, where, when. "Clip from Forest Stage, 21:42". */
-export function templateCaption(ctx: Ctx, m: FanMoment): string {
+export function templateCaption(ctx: Ctx, m: UgcMoment): string {
   const { content } = ctx;
   const place = m.stageZoneId
     ? (content.stages.find((s) => s.zoneId === m.stageZoneId)?.name ?? content.zones.find((z) => z.id === m.stageZoneId)?.name)
@@ -41,7 +41,7 @@ export function templateCaption(ctx: Ctx, m: FanMoment): string {
   return `${m.kind === 'clip' ? 'Clip' : 'Photo'}${place ? ` from ${place}` : ''}, ${time}`;
 }
 
-function recap(ctx: Ctx, base: Pick<FanRecap, 'audience' | 'artistId' | 'title'>, all: FanMoment[]): FanRecap {
+function recap(ctx: Ctx, base: Pick<FanRecap, 'audience' | 'artistId' | 'title'>, all: UgcMoment[]): FanRecap {
   const sorted = [...all].sort((a, b) => Date.parse(a.festivalTime) - Date.parse(b.festivalTime));
   return {
     ...base,
@@ -58,7 +58,7 @@ const artistFanRecap: Query<{ artistId: string }, FanRecap> = (state, ctx, actor
   const artist = ctx.content.artists.find((a) => a.id === artistId);
   if (!artist) throw new DomainError('not_found', `No artist ${artistId}`);
   requireArtistReader(actor, artistId);
-  return recap(ctx, { audience: 'artist', artistId, title: `${artist.name}: your fans' night` }, ugc.moments(state, ctx, { artistId }));
+  return recap(ctx, { audience: 'artist', artistId, title: `${artist.name}: your fans' night` }, ugc.moments(state, { artistId }));
 };
 
 function requireOrganizer(actor: Actor): void {
@@ -68,7 +68,7 @@ function requireOrganizer(actor: Actor): void {
 /** GET /api/org/fan-recap: the festival's night, from moments shared with the festival. */
 const festivalFanRecap: Query<void, FanRecap> = (state: State, ctx, actor) => {
   requireOrganizer(actor);
-  return recap(ctx, { audience: 'festival', artistId: null, title: `${ctx.content.name}, by its fans` }, ugc.moments(state, ctx, { festival: true }));
+  return recap(ctx, { audience: 'festival', artistId: null, title: `${ctx.content.name}, by its fans` }, ugc.moments(state, { festival: true }));
 };
 
 export const queries = { artistFanRecap, festivalFanRecap } satisfies Record<string, Query<any, any>>;

@@ -38,6 +38,11 @@ const Env = z.object({
   ACCESS_KEYS: AccessKeys,
   /** Keeps the event log in Postgres when set (#13). */
   DATABASE_URL: z.string().optional(),
+  /** Where fans' UGC photos and clips are kept (F18), relative to the working directory. */
+  MEDIA_DIR: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim() || '.data/media'),
   /** Model provider keys (#20). A provider without a key is skipped; with none, the AI functions use their stub. */
   GOOGLE_GENERATIVE_AI_API_KEY: OptionalKey,
   OPENAI_API_KEY: OptionalKey,

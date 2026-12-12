@@ -6,6 +6,7 @@ import {
   AdminOverviewResponse,
   CampaignResponse,
   Clock,
+  FanRecap,
   Festival,
   FraudFlagView,
   FraudFlagsResponse,
@@ -30,6 +31,7 @@ export const keys = {
   flow: ['admin', 'flow'],
   overview: ['admin', 'overview'],
   fraud: ['admin', 'fraud'],
+  fanRecap: ['org', 'fan-recap'],
 } as const
 
 /** Simulated density moves with the festival clock, not only with events: poll it. */
@@ -106,3 +108,7 @@ export const useCampaign = () =>
       api.post(`/api/admin/quests/${encodeURIComponent(questId)}/campaign`, { active }, CampaignResponse, { as }),
     [keys.flow, keys.overview],
   )
+
+/** The festival's recap from fans' moments (#75). Re-read now and then: new approvals, and the title card once generated. */
+export const useFestivalFanRecap = () =>
+  useQuery({ queryKey: keys.fanRecap, queryFn: () => api.get('/api/org/fan-recap', FanRecap, { as }), refetchInterval: 10_000 })

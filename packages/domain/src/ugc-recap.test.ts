@@ -16,6 +16,7 @@ type Moment = {
   kind?: 'photo' | 'clip';
   consent: { artist: boolean; festival: boolean };
   decision?: 'approved' | 'rejected';
+  withdrawn?: true;
 };
 
 /** The festival clock opens at Saturday 21:20 at REAL_START; minute n of a moment is 21:20 + n. */
@@ -43,7 +44,8 @@ function seeded(moments: Moment[]): StoredEvent[] {
         anchor: { stationId, checkinSeq: null },
       });
       const moderated = m.decision ? [e('ugc_moderated', m.minute + 1, { submissionId: m.id, decision: m.decision, reason: null })] : [];
-      return [submitted, ...moderated];
+      const withdrawn = m.withdrawn ? [e('ugc_withdrawn', m.minute + 2, { submissionId: m.id, fanId: `fan-${m.id}` })] : [];
+      return [submitted, ...moderated, ...withdrawn];
     }),
   ];
 }
@@ -55,16 +57,18 @@ function makeApp(moments: Moment[]) {
 
 const both = { artist: true, festival: true };
 const FIXTURE: Moment[] = [
-  { id: 'm-late', questId: 'q-ostra-set', minute: 30, consent: both, decision: 'approved' },
-  { id: 'm-early', questId: 'q-ostra-set', minute: 5, kind: 'photo', consent: both, decision: 'approved' },
-  { id: 'm-festival-only', questId: 'q-ostra-set', minute: 10, consent: { artist: false, festival: true }, decision: 'approved' },
-  { id: 'm-artist-only', questId: 'q-ostra-set', minute: 12, consent: { artist: true, festival: false }, decision: 'approved' },
-  { id: 'm-pending', questId: 'q-ostra-set', minute: 14, consent: both },
-  { id: 'm-rejected', questId: 'q-ostra-set', minute: 16, consent: both, decision: 'rejected' },
-  { id: 'm-brand', questId: 'q-pulse', minute: 20, consent: both, decision: 'approved' },
+  { id: 'm-late', questId: 'q-ugc-ostra', minute: 30, consent: both, decision: 'approved' },
+  { id: 'm-early', questId: 'q-ugc-ostra', minute: 5, kind: 'photo', consent: both, decision: 'approved' },
+  { id: 'm-festival-only', questId: 'q-ugc-ostra', minute: 10, consent: { artist: false, festival: true }, decision: 'approved' },
+  { id: 'm-artist-only', questId: 'q-ugc-ostra', minute: 12, consent: { artist: true, festival: false }, decision: 'approved' },
+  { id: 'm-pending', questId: 'q-ugc-ostra', minute: 14, consent: both },
+  { id: 'm-rejected', questId: 'q-ugc-ostra', minute: 16, consent: both, decision: 'rejected' },
+  { id: 'm-brand', questId: 'q-ugc-volta', minute: 20, consent: both, decision: 'approved' },
+  { id: 'm-withdrawn', questId: 'q-ugc-ostra', minute: 22, consent: both, decision: 'approved', withdrawn: true },
 ];
 
 describe('recaps from fans moments', () => {
+  // Every case reads lane B's ugc.moments: approved, consented, not withdrawn.
   it("the artist recap has only approved moments of the artist's quests with consent for the artist", async () => {
     const recap = await makeApp(FIXTURE).fanRecap.artistFanRecap(ostra, { artistId: 'ostra' });
     expect(recap.moments.map((m) => m.submissionId)).toEqual(['m-early', 'm-artist-only', 'm-late']);
@@ -82,7 +86,7 @@ describe('recaps from fans moments', () => {
     const recap = await makeApp(FIXTURE).fanRecap.festivalFanRecap(organizer, undefined);
     const byId = Object.fromEntries(recap.moments.map((m) => [m.submissionId, m]));
     expect(byId['m-early']!.caption).toBe('Photo from Forest Stage, 21:25');
-    expect(byId['m-brand']).toMatchObject({ stageZoneId: 'D', caption: 'Clip from Pulse Zone, 21:40' });
+    expect(byId['m-brand']).toMatchObject({ stageZoneId: 'C', caption: 'Clip from Main Stage, 21:40' });
   });
 
   it('no shared moments gives an empty recap', async () => {

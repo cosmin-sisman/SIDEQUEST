@@ -2,6 +2,9 @@ import 'reflect-metadata';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { aurora } from '@sidequest/content';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join as joinPath } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { AppModule } from './app.module';
 import { DomainHost, memoryLog } from './domain-host';
@@ -12,6 +15,7 @@ const ORGANIZER_KEY = 'organizer-key-example';
 const STAFF_KEY = 'staff-pulse-key-example';
 const OSTRA_KEY = 'artist-ostra-key-example';
 const env = parseEnv({
+  MEDIA_DIR: mkdtempSync(joinPath(tmpdir(), 'sq-media-')),
   APP_SECRET: 'test-secret-0123456789',
   ACCESS_KEYS: `organizer=${ORGANIZER_KEY},staff:st-pulse=${STAFF_KEY},artist:ostra=${OSTRA_KEY}`,
 });
@@ -232,5 +236,43 @@ describe('the API host', () => {
     // The seeded clock_set is seq 1; fan_joined is private, so it never reaches the public stream.
     expect(text).toContain('id: 1\ndata: {"seq":1,"type":"clock","data":{"festivalTime":"2027-07-10T21:20:00+03:00","speed":1}}');
     expect(text).not.toContain('Mira');
+  });
+  test('a UGC moment: the file is stored, the clip needs the Forest Stage check-in, and approval gives the points (F18)', async () => {
+    const { token } = await join();
+    const bytes = Buffer.from('not really a video, but bytes');
+    const upload = await nest.inject({ method: 'POST', url: '/api/media', headers: { ...bearer(token), 'content-type': 'video/mp4' }, payload: bytes });
+    expect(upload.statusCode).toBe(200);
+    const { mediaId } = upload.json() as { mediaId: string };
+    const served = await nest.inject({ method: 'GET', url: `/api/media/${mediaId}` });
+    expect(served.statusCode).toBe(200);
+    expect(served.headers['content-type']).toBe('video/mp4');
+    expect(served.rawPayload.equals(bytes)).toBe(true);
+    expect((await nest.inject({ method: 'POST', url: '/api/media', headers: { 'content-type': 'video/mp4' }, payload: bytes })).statusCode).toBe(401);
+    expect((await nest.inject({ method: 'POST', url: '/api/media', headers: bearer(token), payload: { a: 1 } })).statusCode).toBe(400);
+
+    const moment = { mediaId, kind: 'clip', durationSec: 8, consent: { artist: true, festival: true } };
+    const early = await nest.inject({ method: 'POST', url: '/api/quests/q-ugc-ostra/ugc', headers: bearer(token), payload: moment });
+    expect(early.statusCode).toBe(409);
+    expect(early.json().error.code).toBe('no_anchor');
+
+    const qr = await nest.inject({ method: 'GET', url: '/api/stations/st-padure/qr', headers: bearer(ORGANIZER_KEY) });
+    const scan = await nest.inject({ method: 'POST', url: '/api/checkins', headers: bearer(token), payload: { token: qr.json().url.slice(3) } });
+    expect(scan.statusCode).toBe(200);
+
+    const sent = await nest.inject({ method: 'POST', url: '/api/quests/q-ugc-ostra/ugc', headers: bearer(token), payload: moment });
+    expect(sent.statusCode).toBe(200);
+    const { submissionId } = sent.json() as { submissionId: string };
+
+    expect((await nest.inject({ method: 'GET', url: '/api/org/ugc', headers: bearer(token) })).statusCode).toBe(403);
+    const queue = await nest.inject({ method: 'GET', url: '/api/org/ugc', headers: bearer(ORGANIZER_KEY) });
+    expect(queue.json()).toMatchObject([{ submissionId, status: 'pending', nickname: 'Mira', anchor: { stationId: 'st-padure' } }]);
+    const noReason = await nest.inject({ method: 'POST', url: `/api/org/ugc/${submissionId}/moderate`, headers: bearer(ORGANIZER_KEY), payload: { decision: 'rejected' } });
+    expect(noReason.statusCode).toBe(400);
+    const approved = await nest.inject({ method: 'POST', url: `/api/org/ugc/${submissionId}/moderate`, headers: bearer(ORGANIZER_KEY), payload: { decision: 'approved' } });
+    expect(approved.statusCode).toBe(200);
+
+    const mine = await nest.inject({ method: 'GET', url: '/api/me/ugc', headers: bearer(token) });
+    expect(mine.json()).toMatchObject([{ submissionId, status: 'approved', nickname: null }]);
+    expect(mine.json()[0].pointsAwarded).toBeGreaterThan(0);
   });
 });

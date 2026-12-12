@@ -9,11 +9,11 @@ import * as quests from './quests';
 import * as recap from './recap';
 import * as session from './session';
 import * as sim from './sim';
+import * as ugc from './ugc';
 import * as fanRecap from './ugc-recap';
-import * as ugcLocal from './ugc-local';
 
 /** Every slice; a slice reads another only through that slice's selectors. */
-export const slices = { org, session, fan, checkin, campaign, brand, sim, fraud, recap, artist, quests, ugcLocal, fanRecap };
+export const slices = { org, session, fan, checkin, campaign, brand, sim, fraud, recap, artist, quests, ugc, fanRecap };
 
 export type State = {
   org: org.OrgState;
@@ -27,6 +27,6 @@ export type State = {
   recap: recap.RecapState;
   artist: artist.ArtistState;
   quests: quests.QuestsState;
-  ugcLocal: ugcLocal.UgcLocalState;
+  ugc: ugc.UgcState;
   fanRecap: fanRecap.FanRecapState;
 };

@@ -26,6 +26,7 @@ export const adminCopy = {
     fraud: { name: 'Fraud', does: "Flagged check-ins waiting for a person's decision." },
     questEditor: { name: 'Quest editor', does: 'Every quest, a new one, and edits that reach the fans at once.' },
     simulator: { name: 'Simulator', does: 'Crowd flow without and with notifications, in under a second.' },
+    fanRecap: { name: 'Fan recap', does: "The festival's story from fans' moments, shared with consent." },
     station: { name: 'Pulse stand tablet', does: 'The check-in QR that changes every few seconds, and the last check-ins.' },
     brand: { name: 'Pulse Drinks', does: "The brand's own numbers: check-ins, crowding and rewards, with a summary." },
     artist: { name: 'Ostra', does: 'New fans and the discovery funnel for the set.' },
