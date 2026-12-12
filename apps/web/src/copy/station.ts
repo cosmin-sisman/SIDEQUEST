@@ -1,6 +1,14 @@
 // The station tablet at a brand's stand (scenario C3–C7). English; a later pass may translate.
 
 export const station = {
+  gate: {
+    title: 'Station access',
+    body: 'Enter this station’s key to show its check-in code.',
+    label: 'Station key',
+    submit: 'Open the station',
+    refused: 'This key does not open this station.',
+  },
+
   scanPrompt: 'Scan with your phone camera',
   codePrompt: 'Camera not working? Type this code in Quests',
   newCodeIn: (seconds: number) => `New code in ${seconds}s`,

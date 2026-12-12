@@ -9,7 +9,7 @@
 // calls the API at VITE_API_URL.
 
 import type { z } from 'zod'
-import { getFan, getStaffKey, type StaffRole } from '@/session'
+import { clearFan, getFan, getStaffKey, type StaffRole } from '@/session'
 import { httpTransport } from './http'
 import { mockTransport } from './mock'
 import { ApiError, type Method, type Transport } from './transport'
@@ -27,6 +27,17 @@ export interface RequestOptions {
   as?: StaffRole
 }
 
+/**
+ * The server does not know this fan any more (its event log was emptied). The browser would keep
+ * the dead session for good, so drop it and join again, then come back to the same screen.
+ */
+function rejoin(): void {
+  if (!getFan()) return // another request of this screen already did
+  clearFan()
+  const here = window.location.pathname + window.location.search
+  window.location.replace(`/join?next=${encodeURIComponent(here)}`)
+}
+
 async function request<T>(
   method: Method,
   path: string,
@@ -35,7 +46,10 @@ async function request<T>(
   options: RequestOptions = {},
 ): Promise<T> {
   const token = (options.as ? getStaffKey(options.as) : getFan()?.token) ?? undefined
-  const json = await transport({ method, path, body, token, role: options.as ?? 'fan' })
+  const json = await transport({ method, path, body, token, role: options.as ?? 'fan' }).catch((error: unknown) => {
+    if (apiMode === 'http' && !options.as && token && error instanceof ApiError && error.code === 'unauthorized') rejoin()
+    throw error
+  })
   const parsed = schema.safeParse(json)
   if (!parsed.success) {
     console.error(`Response of ${method} ${path} does not match its schema`, parsed.error)

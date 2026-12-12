@@ -4,6 +4,8 @@ One address for everything: the API, the web app in http mode, and a Postgres ev
 
 The Vercel link stays as it is: mock mode, each browser on its own.
 
+A phone stays the same fan in every tab, because its camera opens a station's QR in a new one. To play several fans on one laptop, use private windows.
+
 ```mermaid
 flowchart LR
   phones["Phones, console, tablet, screen"] -->|pages and /api| server["Render web service: apps/api serving apps/web/dist"]
@@ -21,7 +23,7 @@ flowchart LR
    - `ACCESS_KEYS`: one comma-separated line, for example `organizer=<key>,staff:st-pulse=<key>,brand:pulse=<key>,artist:ostra=<key>`. Invent new keys of 8 or more characters: this server is public.
    - One model key is enough (`GOOGLE_GENERATIVE_AI_API_KEY`, `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`). Leave the others empty.
 4. When the deploy is live, open `<address>/api/health`. It answers `{"ok":true}`.
-5. Open `<address>/join` on two phones and `<address>/console` on a laptop.
+5. Open `<address>/join` on two phones, `<address>/console` on a laptop and `<address>/station/st-pulse` on the tablet. Each staff screen asks for its own key once per tab.
 
 `APP_SECRET` and `DATABASE_URL` fill themselves in.
 
@@ -33,7 +35,7 @@ flowchart LR
 
 ## Start again from an empty festival
 
-Run `truncate table events restart identity;` on `sidequest-db`, then restart the service. This deletes every fan, point and check-in.
+Run `truncate table events restart identity;` on `sidequest-db`, then restart the service. This deletes every fan, point and check-in. Phones that had joined are sent back to the join screen.
 
 ## Try it on a laptop
 

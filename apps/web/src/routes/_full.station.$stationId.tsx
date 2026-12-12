@@ -6,6 +6,7 @@ import { encode } from 'uqr'
 import { api, ApiError, apiMode } from '@/api/client'
 import { station as copy } from '@/copy/station'
 import { Button, Chip } from '@/ds'
+import { clearStaffKey, getStaffKey, setStaffKey } from '@/session'
 
 export const Route = createFileRoute('/_full/station/$stationId')({
   component: StationScreen,
@@ -14,14 +15,77 @@ export const Route = createFileRoute('/_full/station/$stationId')({
 /** The station asks for the current token every 5 s (§8, P0), so a new code shows within seconds. */
 const REFRESH_MS = 5_000
 
+/** The API wants the station's key (mock mode needs none), so the tablet asks for it once. */
 function StationScreen() {
   const { stationId } = Route.useParams()
+  const [hasKey, setHasKey] = useState(() => apiMode === 'mock' || getStaffKey('station') !== null)
+  const [refused, setRefused] = useState(false)
+  if (!hasKey) return <StationGate refused={refused} onDone={() => setHasKey(true)} />
+  return (
+    <Station
+      stationId={stationId}
+      onRefused={() => {
+        clearStaffKey('station')
+        setRefused(true)
+        setHasKey(false)
+      }}
+    />
+  )
+}
+
+function StationGate({ refused, onDone }: { refused: boolean; onDone: () => void }) {
+  const [key, setKey] = useState('')
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    if (!key.trim()) return
+    setStaffKey('station', key.trim())
+    onDone()
+  }
+  return (
+    <div style={{ ...styles.page, justifyContent: 'center', alignItems: 'center' }}>
+      <form onSubmit={submit} style={{ ...styles.card, width: 'min(100%, 420px)' }}>
+        <h1 className="Title-M">{copy.gate.title}</h1>
+        <p className="Body-M">{copy.gate.body}</p>
+        <label className="Label" htmlFor="station-key" style={styles.muted}>
+          {copy.gate.label}
+        </label>
+        <input
+          id="station-key"
+          type="password"
+          value={key}
+          onChange={(e) => setKey(e.target.value)}
+          autoComplete="off"
+          autoFocus
+          className="Body-M"
+          style={styles.input}
+        />
+        <Button kind="ink" type="submit">
+          {copy.gate.submit}
+        </Button>
+        {refused && (
+          <p role="alert" className="Body-Strong" style={styles.error}>
+            {copy.gate.refused}
+          </p>
+        )}
+      </form>
+    </div>
+  )
+}
+
+const isRefusal = (error: unknown) =>
+  error instanceof ApiError && (error.status === 401 || error.status === 403)
+
+function Station({ stationId, onRefused }: { stationId: string; onRefused: () => void }) {
   const qr = useQuery({
     queryKey: ['station', stationId],
     queryFn: () => api.get(`/api/stations/${encodeURIComponent(stationId)}/qr`, StationQrResponse, { as: 'station' }),
     refetchInterval: REFRESH_MS,
-    retry: (count, error) => !(error instanceof ApiError && error.code === 'not_found') && count < 2,
+    retry: (count, error) => !isRefusal(error) && !(error instanceof ApiError && error.code === 'not_found') && count < 2,
   })
+  const wrongKey = isRefusal(qr.error)
+  useEffect(() => {
+    if (wrongKey) onRefused()
+  }, [wrongKey, onRefused])
   const festival = useQuery({ queryKey: ['festival'], queryFn: () => api.get('/api/festival', GetFestivalResponse) })
 
   const stationName = festival.data?.stations.find((s) => s.id === stationId)?.name ?? stationId
