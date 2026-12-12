@@ -13,5 +13,4 @@ export const handlers = defineHandlers({
   'PUT /api/me/schedule': (c) => mockApp().fan.setSchedule(actorOf(c), c.body as { concertIds: string[] }),
   'PUT /api/me/zone': (c) => mockApp().fan.setZone(actorOf(c), c.body as { zoneId: string }),
   'POST /api/quests/:questId/complete': (c) => mockApp().fan.completeQuest(actorOf(c), { questId: c.params.questId! }),
-}) }),
 })
