@@ -25,6 +25,25 @@ describe('org', () => {
     expect(await rhoOf(app)).toEqual({ A: 0.3, B: 0.35, C: 0.3, D: 0.3, E: 0.35, F: 0.55, G: 0.41 });
   });
 
+  it('pauses festival time at speed 0 and runs again from the same moment', async () => {
+    const { app, clock } = makeApp();
+    const festivalTime = async () => Date.parse((await app.org.clock(organizer, undefined)).festivalTime);
+    expect(await festivalTime()).toBe(Date.parse(aurora.demoOpensAt));
+    clock.now += 60_000;
+    const paused = await app.org.setClock(organizer, { speed: 0 });
+    expect(paused.speed).toBe(0);
+    const frozen = await festivalTime();
+    expect(frozen).toBe(Date.parse(aurora.demoOpensAt) + 60_000);
+
+    clock.now += 10 * 60_000;
+    expect(await festivalTime()).toBe(frozen);
+
+    await app.org.setClock(organizer, { speed: 1 });
+    clock.now += 60_000;
+    expect(await festivalTime()).toBe(frozen + 60_000);
+    await expect(app.org.setClock(organizer, { speed: 0.5 })).rejects.toMatchObject({ code: 'bad_request' });
+  });
+
   it('fills, empties and returns a zone to the simulation (B10)', async () => {
     const { app } = makeApp();
     const filled = await app.org.setZoneDensity(organizer, { zoneId: 'B', rho: 0.95 });

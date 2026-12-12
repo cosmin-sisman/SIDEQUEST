@@ -46,8 +46,8 @@ export type ErrorBody = z.infer<typeof ErrorBody>;
 /** `GET /api/now` and `POST /api/org/clock`. */
 export const Clock = z.object({
   festivalTime: IsoDateTime,
-  /** 1× to 60× (§12.3). */
-  speed: z.number().min(1).max(60),
+  /** 1× to 60× (§12.3); 0 pauses festival time, so the demo can hold a moment for the jury. */
+  speed: z.number().min(0).max(60),
 });
 export type Clock = z.infer<typeof Clock>;
 
@@ -174,7 +174,7 @@ export type QuestInvite = z.infer<typeof QuestInvite>;
 export const NowResponse = z.object({
   generatedAt: IsoDateTime,
   festivalTime: IsoDateTime,
-  speed: z.number().min(1).max(60),
+  speed: z.number().min(0).max(60),
   zoneId: Id.nullable(),
   nextConcert: NextConcert.nullable(),
   /** Top 3, at most one per brand. */
@@ -372,7 +372,7 @@ export type PatchConcertResponse = z.infer<typeof PatchConcertResponse>;
 
 /** POST /api/org/clock: either or both. */
 export const SetClockRequest = z
-  .object({ festivalTime: IsoDateTime.optional(), speed: z.number().min(1).max(60).optional() })
+  .object({ festivalTime: IsoDateTime.optional(), speed: z.number().min(0).max(60).optional() })
   .refine((b) => b.festivalTime !== undefined || b.speed !== undefined, {
     message: 'set festivalTime or speed',
   });
