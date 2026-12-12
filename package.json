@@ -13,7 +13,8 @@
     "typecheck": "pnpm -r typecheck",
     "check": "node scripts/check-english.mjs && pnpm typecheck && pnpm test",
     "deploy:web": "node scripts/deploy-web.mjs",
-    "tunnel": "node scripts/tunnel.mjs"
+    "tunnel": "node scripts/tunnel.mjs",
+    "demo:live": "node scripts/demo-live.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
