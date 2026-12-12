@@ -1,0 +1,7 @@
+import type { Chain } from '@sidequest/contracts';
+
+// A chain is complete when every quest with its chainId is done (quests.ts).
+export const chains: Chain[] = [
+  { id: 'drum', name: 'Road to Aurora', phase: 'pre', rewardId: 'r-fast-lane' },
+  { id: 'sambata', name: 'Saturday at Aurora', phase: 'festival', rewardId: 'r-tshirt' },
+];
