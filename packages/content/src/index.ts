@@ -7,7 +7,7 @@ import { quests } from './quests';
 import { rewards } from './rewards';
 import { stages } from './stages';
 import { stations } from './stations';
-import { walkMinutes } from './walk';
+import { alleys, walkMinutes } from './walk';
 import { zones } from './zones';
 
 /** Aurora 2027, the invented festival of the demo (demo scenarios §1). Each entity kind lives in its own file. */
@@ -29,6 +29,7 @@ export const aurora: Festival = {
   rewards,
   chains,
   walkMinutes,
+  alleys,
 };
 
-export { artists, brands, chains, concerts, quests, rewards, stages, stations, walkMinutes, zones };
+export { artists, brands, chains, concerts, quests, rewards, stages, stations, walkMinutes, alleys, zones };
