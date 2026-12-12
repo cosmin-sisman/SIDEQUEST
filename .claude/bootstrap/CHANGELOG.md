@@ -2,6 +2,25 @@
 
 What changed in the agent blueprint. Each version is exported from a real project that used the previous one, so every change comes from work that needed it.
 
+## v3
+
+### Memory and the ledger in git, for several people
+
+- **`.claude/memory/`** (new): the project's memory notes, one file per note with an index (`MEMORY.md`), added through PRs. Each note names its author by GitHub login (`author:` and `Recorded by: GitHub \`<login>\``). A note kept only in a personal `~/.claude` memory never reaches the other people and machines.
+- **`.claude/orchestrator-archive/`** (new): the orchestrator's ledger, briefs and parts, copied from the gitignored `.claude/orchestrator/` at every pause, handoff or end of day, scanned for personal data first. The snapshot line names whose machine it came from.
+- **`docs/agents/status.md`** (new): the durable state (phase, in progress, waiting for the owner, reservations, risks, decisions) and the steps for taking over on a fresh clone.
+- **`orchestrate`:** `setup.md` (the sessions on a machine; several people on one repo: reserving numbered resources on GitHub, archiving the ledger, who decides and who merges), `brief-header.md` and `build-rules.md` (the header and the shared tail of every brief), `triage.md` with `triage-candidates.mjs` (the weekly triage), `watch-workers.sh` (a Monitor for permission prompts, stalls and lost worker windows), and 24 more rules learned the hard way in `brief.md`.
+- **Attribution in blueprint files** says "Decided by the owner"; the login and the owner's words live in `docs/agents/project.md` → Principles, so the export isn't refused on the owner's login.
+
+### Smaller changes
+
+- **`pr`:** the push is confirmed with `git ls-remote`; the owner's production steps go under `Before release (owner)`, never as unchecked boxes; `<N>` is the number `gh pr create` printed.
+- **A `needs-owner` question stays open until its answers are applied** (policy, `triage-labels.md`); `gh-meta.mjs check` warns about one closed too early.
+- **`worktree.mjs new`** runs the project's `worktree:setup` script when `package.json` has one (through a shell, so `pnpm.cmd` works on Windows).
+- **`security.md`:** imports and real accounts are the owner's; agents write and test the logic on invented data only.
+- **`reflect`:** a lesson goes into git, as a rule or a memory note.
+- **The export** leaves out the memory notes and the archived ledger, and ships blank `MEMORY.md`, archive README and `status.md` from `.claude/bootstrap/`.
+
 ## v2
 
 ### GitHub workflow: board, issue types, fields, relations
