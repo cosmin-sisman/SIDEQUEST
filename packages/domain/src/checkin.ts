@@ -123,11 +123,12 @@ export function award(
   fanId: string,
   questId: string,
   via: AwardVia,
-  at?: { stationId: string; zoneId: string },
+  at?: { stationId: string; zoneId: string | null },
 ): NewEvent[] {
   const quest = questById(ctx, questId);
   if (!quest) return [];
-  const zoneId = at?.zoneId ?? questZone(quest);
+  // No zone (an in-app quest, a city station): no density rule applies, so 1×.
+  const zoneId = at ? (at.zoneId ?? questZone(quest)) : questZone(quest);
   const density = zoneId === null ? undefined : org.densityByZone(state, ctx)[zoneId];
   const multiplier = density === undefined ? 1 : crowdLevel(density).multiplier;
   const pointsAwarded = quest.points * multiplier;
@@ -138,7 +139,7 @@ export function award(
       {
         type: 'checkin_recorded',
         actor,
-        payload: { fanId, questId, stationId: at.stationId, zoneId: at.zoneId, method: via, pointsAwarded, multiplier, fraudFlag: null },
+        payload: { fanId, questId, stationId: at.stationId, zoneId, method: via, pointsAwarded, multiplier, fraudFlag: null },
       },
     ];
   }
@@ -236,7 +237,7 @@ function checkInAt(state: State, ctx: Ctx, fanId: string, station: Station, via:
   }
   // A fan who holds a place gets in even if the zone filled up meanwhile (§7.5).
   const holding = campaign.activeHold(state, ctx, fanId)?.questId === quest.id;
-  const density = org.densityByZone(state, ctx)[station.zoneId];
+  const density = station.zoneId === null ? undefined : org.densityByZone(state, ctx)[station.zoneId];
   if (!holding && density !== undefined && crowdLevel(density).paused) {
     return refuse(fanId, station.id, quest.id, 'quest_paused');
   }
