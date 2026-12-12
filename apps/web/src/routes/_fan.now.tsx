@@ -3,6 +3,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { ApiError } from '@/api/client'
 import { errorText, fan as copy } from '@/copy/fan'
+import { map as mapCopy } from '@/copy/map'
 import { Avatar, Button, Chip, NextSetCard, Points, QuestCard } from '@/ds'
 import {
   clock,
@@ -145,9 +146,14 @@ function ZonePicker({ zoneId }: { zoneId: string | null }) {
       ) : (
         <div className="fan-between">
           <span className="Body-Strong">{copy.now.youAreIn(look.zoneName(zoneId) ?? '')}</span>
-          <button type="button" className="fan-link" onClick={() => setOpen(true)}>
-            {copy.now.change}
-          </button>
+          <span className="fan-row">
+            <Link to="/map" className="fan-link">
+              {mapCopy.fan.link}
+            </Link>
+            <button type="button" className="fan-link" onClick={() => setOpen(true)}>
+              {copy.now.change}
+            </button>
+          </span>
         </div>
       )}
     </section>

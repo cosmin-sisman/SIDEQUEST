@@ -1,5 +1,5 @@
-import type { BrandStats } from '@sidequest/contracts';
-import { brandSummary, type BrandSummaryInput } from './functions';
+import type { BrandStats, NightRecap } from '@sidequest/contracts';
+import { brandSummary, nightRecap, titleLines, type BrandSummaryInput } from './functions';
 import type { ModelSource } from './models';
 import { runAi, type AiFunction, type AiResult } from './router';
 
@@ -22,6 +22,13 @@ export class Ai {
     const { funnel, perHour, segments } = stats;
     const { text } = await this.run(brandSummary, { funnel, perHour, segments });
     return { text, numbersVerified: true };
+  }
+
+  /** The recap's titles from a model that passed the number guard ("AI-assisted"), else the template's as they are. */
+  async nightRecap(recap: NightRecap): Promise<NightRecap> {
+    const { text, model } = await this.run(nightRecap, recap);
+    const titles = model === 'stub' ? null : titleLines(text);
+    return titles ? { ...recap, titles, aiAssisted: true } : recap;
   }
 
   private run<I>(fn: AiFunction<I>, input: I): Promise<AiResult> {

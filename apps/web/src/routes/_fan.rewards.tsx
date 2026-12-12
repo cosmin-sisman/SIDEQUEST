@@ -1,9 +1,10 @@
 import type { Festival, RewardView } from '@sidequest/contracts'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { ApiError } from '@/api/client'
 import { fan } from '@/copy/fan'
+import { recap as recapCopy } from '@/copy/recap'
 import { rewards as copy } from '@/copy/rewards'
-import { Button, ChainProgress, Chip } from '@/ds'
+import { Button, ChainProgress, Chip, Icon } from '@/ds'
 import { useClaimReward, useFestival, useMe, useRewards } from '@/fan/data'
 
 export const Route = createFileRoute('/_fan/rewards')({
@@ -84,6 +85,11 @@ function RewardsScreen() {
           )}
         </>
       )}
+
+      {/* F14: the night's story, below everything the demo uses on this screen. */}
+      <Link to="/recap" className="fan-link fan-row">
+        <Icon name="sparkle" size={18} /> {recapCopy.link}
+      </Link>
     </div>
   )
 }

@@ -109,6 +109,16 @@ export function completed(state: State, fanId: string): ReadonlySet<string> {
   return new Set(state.checkin.completions.filter((c) => c.fanId === fanId).map((c) => c.questId));
 }
 
+/** A fan's completions, in the order they happened (the recap reads them). */
+export function completionsOf(state: State, fanId: string): readonly Completion[] {
+  return state.checkin.completions.filter((c) => c.fanId === fanId);
+}
+
+/** A fan's claimed rewards, in claim order. */
+export function claimsOf(state: State, fanId: string): readonly Claim[] {
+  return state.checkin.claims.filter((c) => c.fanId === fanId);
+}
+
 /** Points earned, minus what a person cancelled on a fraud flag (B16). */
 export function points(state: State, fanId: string): number {
   const earned = state.checkin.completions.reduce((sum, c) => (c.fanId === fanId ? sum + c.pointsAwarded : sum), 0);
