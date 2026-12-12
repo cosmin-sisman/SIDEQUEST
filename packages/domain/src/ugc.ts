@@ -190,6 +190,15 @@ const submit: Command<UgcSubmitRequest & { questId: string }, UgcSubmission> = (
   if (!inWindow(quest.window, ctx.festivalNowMs)) throw new DomainError('outside_window', `${quest.title} is not open now.`);
   if (quest.minAge >= 18 && !fan.profile(state, fanId)?.isAdult) throw new DomainError('too_young', `${quest.title} is 18+.`);
 
+  let anchor: Submission['anchor'] = { stationId: null, checkinSeq: null };
+  if (quest.stationId) {
+    const at = anchorCheckin(state, ctx, fanId, quest.stationId);
+    if (!at) {
+      throw new DomainError('no_anchor', `Check in at the station first: the moment counts within ${ANCHOR_WINDOW_MIN} minutes.`);
+    }
+    anchor = { stationId: quest.stationId, checkinSeq: at.seq };
+  }
+
   const { ugc } = quest;
   if (input.kind !== ugc.kind) throw new DomainError('bad_media', `${quest.title} asks for a ${ugc.kind}.`);
   if (ugc.kind === 'clip') {
@@ -204,15 +213,6 @@ const submit: Command<UgcSubmitRequest & { questId: string }, UgcSubmission> = (
   // A quest's points come once: after an approval, a withdrawn moment cannot be replaced for more.
   if (open || checkin.completed(state, fanId).has(quest.id)) {
     throw new DomainError('already_done', `You already sent a moment for ${quest.title}.`);
-  }
-
-  let anchor: Submission['anchor'] = { stationId: null, checkinSeq: null };
-  if (quest.stationId) {
-    const at = anchorCheckin(state, ctx, fanId, quest.stationId);
-    if (!at) {
-      throw new DomainError('no_anchor', `Check in at the station first: the moment counts within ${ANCHOR_WINDOW_MIN} minutes.`);
-    }
-    anchor = { stationId: quest.stationId, checkinSeq: at.seq };
   }
 
   const payload = {

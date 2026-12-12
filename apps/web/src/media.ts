@@ -111,7 +111,16 @@ export function readDuration(file: Blob): Promise<number | null> {
       URL.revokeObjectURL(url)
       resolve(value)
     }
-    video.onloadedmetadata = () => done(Number.isFinite(video.duration) ? Math.round(video.duration * 10) / 10 : null)
+    const read = () => (Number.isFinite(video.duration) ? Math.round(video.duration * 10) / 10 : null)
+    video.onloadedmetadata = () => {
+      if (read() !== null) return done(read())
+      // A WebM from MediaRecorder has no length in its header: seeking far makes the browser find it.
+      video.ondurationchange = () => {
+        if (read() !== null) done(read())
+      }
+      video.currentTime = Number.MAX_SAFE_INTEGER
+      window.setTimeout(() => done(read()), 3000)
+    }
     video.onerror = () => done(null)
     video.src = url
   })
