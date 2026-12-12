@@ -1,5 +1,6 @@
-import type { BrandStats } from '@sidequest/contracts';
+import type { BrandStats, NightRecap } from '@sidequest/contracts';
 import { brandSummarySystem } from './prompts/brand-summary';
+import { nightRecapSystem } from './prompts/night-recap';
 import type { AiFunction } from './router';
 
 /** What brandSummary reads: the numbers of the brand panel. */
@@ -61,4 +62,42 @@ export const brandSummary: AiFunction<BrandSummaryInput> = {
       .filter(Boolean)
       .join(' ');
   },
+};
+
+/** The facts of a fan's night, one per line; the nickname stays out (the model needs no name of a person). */
+export function nightFacts(r: NightRecap): string[] {
+  const list = (items: string[]) => (items.length > 0 ? items.join(', ') : 'none');
+  return [
+    `Festival: ${r.festivalName}`,
+    `Day: ${r.day}`,
+    `Artists seen: ${list(r.artists.map((a) => `${a.name} at ${a.stageName}`))}`,
+    `Artist discovered: ${r.discovered ? `${r.discovered.name}${r.discovered.genres.length ? ` (${r.discovered.genres.join(', ')})` : ''}` : 'none'}`,
+    `Quests done: ${r.questsDone}`,
+    `Points: ${r.points}`,
+    `Rewards: ${list(r.rewards.map((x) => x.name))}`,
+    `Brand stands visited: ${list(r.brands.map((b) => b.name))}`,
+  ];
+}
+
+/** The model's answer as the three titles, or null when it is not exactly three short lines. */
+export function titleLines(text: string): NightRecap['titles'] | null {
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+  if (lines.length !== 3 || lines.some((l) => l.length > 60)) return null;
+  const [opening, quests, closing] = lines as [string, string, string];
+  return { opening, quests, closing };
+}
+
+export const nightRecap: AiFunction<NightRecap> = {
+  name: 'nightRecap',
+  // Tried in order; a provider without a key in env is skipped. Three short lines: small, fast models.
+  routes: [
+    { model: 'google:gemini-3.8-flash', reasoning: 'low', maxOutputTokens: 200 },
+    { model: 'openai:gpt-5.4-mini', reasoning: 'low', maxOutputTokens: 200 },
+    { model: 'anthropic:claude-haiku-5-5', reasoning: 'low', maxOutputTokens: 200 },
+  ],
+  system: nightRecapSystem,
+  prompt: (input) => `Facts:\n${nightFacts(input).map((f) => `- ${f}`).join('\n')}`,
+  accept: (text, input) => titleLines(text) !== null && onlyKnownNumbers(text, nightFacts(input)),
+  // Without a model, the domain's template titles stand.
+  stub: ({ titles }) => [titles.opening, titles.quests, titles.closing].join('\n'),
 };

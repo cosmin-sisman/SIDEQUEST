@@ -496,3 +496,32 @@ export const FraudDecideRequest = z
     path: ['reason'],
   });
 export type FraudDecideRequest = z.infer<typeof FraudDecideRequest>;
+
+// ─── "Your night" recap (F14) ────────────────────────────────────────────────
+
+/**
+ * GET /api/me/recap: the fan's night, only from their own events. The titles come from a template;
+ * the API may rewrite them with a model (`aiAssisted`), keeping only numbers from the facts.
+ */
+export const NightRecap = z.object({
+  nickname: z.string(),
+  festivalName: z.string(),
+  /** The festival day of the fan's first check-in (or today), in the festival's time zone: "Saturday". */
+  day: z.string(),
+  /** Sets the fan checked in at, in check-in order. */
+  artists: z.array(z.object({ artistId: Id, name: z.string(), stageName: z.string(), start: IsoDateTime })),
+  /**
+   * The first artist the fan saw who was not among their artists at join or in their schedule, or
+   * null. §10.1 also asks that a recommendation showed the artist first; the log does not record
+   * what was shown yet (`quests_shown` has no writer), so that part is not checked.
+   */
+  discovered: z.object({ artistId: Id, name: z.string(), genres: z.array(Genre) }).nullable(),
+  questsDone: z.number().int().nonnegative(),
+  points: z.number().int(),
+  rewards: z.array(z.object({ rewardId: Id, name: z.string() })),
+  /** Brand stands with a check-in, once each. */
+  brands: z.array(z.object({ brandId: Id, name: z.string(), stationName: z.string() })),
+  titles: z.object({ opening: z.string(), quests: z.string(), closing: z.string() }),
+  aiAssisted: z.boolean(),
+});
+export type NightRecap = z.infer<typeof NightRecap>;
