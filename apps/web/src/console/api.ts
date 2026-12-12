@@ -15,11 +15,15 @@ import {
   PatchQuestResponse,
   PatchZoneResponse,
   SetClockResponse,
+  UgcStatus,
+  UgcSubmission,
   type FraudDecideRequest,
+  type UgcModerateRequest,
   type PatchZoneRequest,
   type SetClockRequest,
 } from '@sidequest/contracts'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { z } from 'zod'
 import { api } from '@/api/client'
 
 const as = 'organizer' as const
@@ -32,6 +36,7 @@ export const keys = {
   overview: ['admin', 'overview'],
   fraud: ['admin', 'fraud'],
   fanRecap: ['org', 'fan-recap'],
+  ugc: ['org', 'ugc'],
 } as const
 
 /** Simulated density moves with the festival clock, not only with events: poll it. */
@@ -112,3 +117,13 @@ export const useCampaign = () =>
 /** The festival's recap from fans' moments (#75). Re-read now and then: new approvals, and the title card once generated. */
 export const useFestivalFanRecap = () =>
   useQuery({ queryKey: keys.fanRecap, queryFn: () => api.get('/api/org/fan-recap', FanRecap, { as }), refetchInterval: 10_000 })
+/** UGC moments waiting for review first (F18). */
+export const useUgcQueue = () =>
+  useQuery({ queryKey: keys.ugc, queryFn: () => api.get('/api/org/ugc', z.array(UgcSubmission), { as }), refetchInterval: LIVE_MS })
+
+export const useModerateUgc = () =>
+  useWrite(
+    ({ submissionId, ...body }: { submissionId: string } & UgcModerateRequest) =>
+      api.post(`/api/org/ugc/${encodeURIComponent(submissionId)}/moderate`, body, z.object({ submissionId: z.string(), status: UgcStatus }), { as }),
+    [keys.ugc, keys.overview, keys.fanRecap],
+  )

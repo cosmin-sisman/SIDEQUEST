@@ -4,6 +4,7 @@ import { Button } from '@/ds'
 import { consoleCopy as copy } from '@/copy/console'
 import { simulator as simulatorCopy } from '@/copy/simulator'
 import { fraud as fraudCopy } from '@/copy/fraud'
+import { ugc as ugcCopy } from '@/copy/ugc'
 import { map as mapCopy } from '@/copy/map'
 import { artistCopy } from '@/copy/artist'
 import { questsAdmin as questsAdminCopy } from '@/copy/quests-admin'
@@ -35,6 +36,9 @@ export function StaffFrame({ title, children }: { title: string; children: React
         </Link>
         <Link to="/fraud" className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
           {fraudCopy.nav}
+        </Link>
+        <Link to="/moderation" className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
+          {ugcCopy.moderation.title}
         </Link>
         <Link to="/zones" className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
           {mapCopy.console.nav}

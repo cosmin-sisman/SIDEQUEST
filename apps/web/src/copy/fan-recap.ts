@@ -14,7 +14,6 @@ export const fanRecapCopy = {
   picked: (shown: number, shared: number) => `The story shows ${shown} of the ${shared} moments fans shared with you.`,
   consentNote: 'Only moments a moderator approved and the fan agreed, at upload, to share with this audience.',
   empty: "No shared moments yet. Fans add theirs with one tap: let's share the hype together.",
-  mediaMissing: 'This moment is not available on this device.',
   loading: 'Loading the fans’ moments…',
   failed: 'Could not load the fans’ moments. It retries on its own.',
 }

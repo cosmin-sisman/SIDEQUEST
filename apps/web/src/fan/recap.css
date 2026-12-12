@@ -157,3 +157,9 @@
   position: relative;
   z-index: 2;
 }
+
+/* "Your moment" (F18): the fan's photo or muted clip, inside the card. */
+.recap-moment {
+  max-height: 52vh;
+  border-radius: var(--radius-sm);
+}

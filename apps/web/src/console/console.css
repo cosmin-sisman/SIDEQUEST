@@ -246,3 +246,18 @@
   gap: var(--space-24);
   align-items: start;
 }
+
+/* UGC moderation (F18): the moment's photo or muted clip, small enough to scan a queue. */
+.console__media {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.08);
+}
+.console__media.fan-media--empty {
+  aspect-ratio: 9 / 16;
+  max-height: 200px;
+}

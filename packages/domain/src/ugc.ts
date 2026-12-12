@@ -201,7 +201,10 @@ const submit: Command<UgcSubmitRequest & { questId: string }, UgcSubmission> = (
   const open = state.ugc.submissions.find(
     (s) => s.fanId === fanId && s.questId === quest.id && (s.status === 'pending' || s.status === 'approved'),
   );
-  if (open) throw new DomainError('already_done', `You already sent a moment for ${quest.title}.`);
+  // A quest's points come once: after an approval, a withdrawn moment cannot be replaced for more.
+  if (open || checkin.completed(state, fanId).has(quest.id)) {
+    throw new DomainError('already_done', `You already sent a moment for ${quest.title}.`);
+  }
 
   let anchor: Submission['anchor'] = { stationId: null, checkinSeq: null };
   if (quest.stationId) {
@@ -240,7 +243,7 @@ const moderate: Command<UgcModerateRequest & { submissionId: string }, { submiss
   if (submission.status !== 'pending') throw new DomainError('already_done', 'This moment was already moderated.');
   const reason = input.decision === 'rejected' ? input.reason : null;
   const events = [newEvent('ugc_moderated', actor, { submissionId: submission.submissionId, decision: input.decision, reason })];
-  if (input.decision === 'approved') {
+  if (input.decision === 'approved' && !checkin.completed(state, submission.fanId).has(submission.questId)) {
     const at = submission.anchor.stationId ? { stationId: submission.anchor.stationId, zoneId: submission.zoneId } : undefined;
     events.push(...checkin.award(state, ctx, submission.fanId, submission.questId, 'ugc', at));
   }
