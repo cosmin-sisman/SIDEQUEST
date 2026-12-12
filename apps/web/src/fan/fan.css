@@ -254,6 +254,27 @@
     gap: var(--space-16);
     align-items: start;
   }
+
+  /* A quest in the grid is one card: the quest on top, its action inside, normal size, on the right. */
+  .fan-questitem {
+    background: var(--color-night-surface);
+    border: 1px solid var(--color-night-line);
+    border-radius: var(--radius-lg);
+  }
+  .fan-questitem .sq-quest {
+    background: transparent;
+    border: 0;
+  }
+  .fan-questitem > .fan-stack {
+    align-items: flex-end;
+    padding: 0 var(--space-16) var(--space-16);
+  }
+  .fan-questitem > .fan-stack:empty {
+    display: none;
+  }
+  .fan-questitem .fan-note {
+    align-self: stretch;
+  }
 }
 
 /* The quiet staff link at the bottom of Join, kept out of the join steps. */
