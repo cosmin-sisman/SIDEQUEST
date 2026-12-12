@@ -18,7 +18,9 @@ const quest = {
   stock: 300,
   minAge: 0,
   verification: 'rotating_qr',
+  verificationTarget: null,
   chainId: null,
+  rewardId: 'r-smoothie',
 };
 
 const festival = {
@@ -28,8 +30,8 @@ const festival = {
   days: ['2027-07-10', '2027-07-11', '2027-07-12', '2027-07-13'],
   demoOpensAt: '2027-07-11T21:20:00+03:00',
   zones: [
-    { id: 'C', name: 'Main Stage', capacity: 6000 },
-    { id: 'D', name: 'Pulse Zone', capacity: 1200 },
+    { id: 'C', name: 'Main Stage', capacity: 6000, baseRho: 0.3 },
+    { id: 'D', name: 'Pulse Zone', capacity: 1200, baseRho: 0.3 },
   ],
   stages: [{ id: 'main', name: 'Main Stage', zoneId: 'C' }],
   stations: [{ id: 'st-pulse', name: 'Pulse stand', zoneId: 'D', brandId: 'b-pulse' }],

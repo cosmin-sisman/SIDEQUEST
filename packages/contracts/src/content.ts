@@ -29,6 +29,8 @@ export const Zone = z.object({
   name: z.string().min(1),
   /** People the zone holds; density ρ = people / capacity (§7.1). */
   capacity: z.number().int().positive(),
+  /** The simulated density ρ the zone shows without an override (demo scenarios §1, e.g. 0.35). */
+  baseRho: z.number().nonnegative(),
 });
 export type Zone = z.infer<typeof Zone>;
 
@@ -110,7 +112,10 @@ export type QuestLocation = z.infer<typeof QuestLocation>;
 export const VerificationMethod = z.enum([
   'rotating_qr',
   'answer',
+  /** The fan taps "done" (`POST /api/quests/{id}/complete`). */
   'self',
+  /** Completes by itself when the fan's schedule holds `verificationTarget` concerts. */
+  'schedule',
   'photo_ai',
   'crew_qr',
   'ugc_review',
@@ -140,7 +145,11 @@ export const Quest = z.object({
   stock: z.number().int().nonnegative().nullable(),
   minAge: z.number().int().nonnegative(),
   verification: VerificationMethod,
+  /** The number behind `schedule` (5 concerts); `null` for the other methods (§13.3 `verification.target`). */
+  verificationTarget: z.number().int().positive().nullable(),
   chainId: Id.nullable(),
+  /** A reward unlocked by this one quest (e.g. a free smoothie); chains unlock theirs through `Chain.rewardId`. */
+  rewardId: Id.nullable(),
 });
 export type Quest = z.infer<typeof Quest>;
 
