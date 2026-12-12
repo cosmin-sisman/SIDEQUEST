@@ -58,9 +58,12 @@ p {
 }
 
 /* The phone tab bar sits on the bottom edge of the screen, whatever the page's height, above the
-   home indicator; the screen keeps room under its last line so nothing hides behind the bar. */
+   home indicator; the screen keeps room under its last line so nothing hides behind the bar.
+   The bar is as tall as its tabs (56 px: the design system's 84 px already counts a home
+   indicator) plus the device's bottom inset, so Safari's inset is never added twice. */
 .app-night {
-  --tabbar-height: calc(84px + env(safe-area-inset-bottom));
+  --tabbar-inset: max(var(--space-4), env(safe-area-inset-bottom));
+  --tabbar-height: calc(57px + var(--tabbar-inset)); /* 1 px top border + 56 px of tabs */
 }
 
 .app-night__tabs {
@@ -70,8 +73,8 @@ p {
   z-index: 10;
   width: 100%;
   max-width: 430px;
-  height: var(--tabbar-height);
-  padding-bottom: env(safe-area-inset-bottom);
+  height: auto;
+  padding-bottom: var(--tabbar-inset);
   transform: translateX(-50%);
 }
 
