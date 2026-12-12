@@ -7,13 +7,12 @@ import { campaignRoutes } from './campaign';
 import { checkinRoutes } from './checkin';
 import { fanRoutes } from './fan';
 import { orgRoutes } from './org';
-import type { Route } from './route';
+import type { DomainApp, Route } from './route';
 import { sessionRoutes } from './session';
 
 /** Every route of the API. A slice's routes live in its own file. */
 export const routes: Route[] = [...sessionRoutes, ...fanRoutes, ...checkinRoutes, ...orgRoutes, ...campaignRoutes, ...brandRoutes];
 
-type DomainFn = (actor: Actor, input: unknown) => Promise<unknown>;
 
 function parse(schema: Route['body'], value: unknown, what: string): Record<string, unknown> {
   if (!schema) return (value ?? {}) as Record<string, unknown>;
@@ -31,8 +30,15 @@ async function authorize(host: DomainHost, route: Route, authorization: string |
   return actor;
 }
 
+async function callNamed(app: DomainApp, route: Route, actor: Actor, input: Record<string, unknown>): Promise<unknown> {
+  const name = typeof route.name === 'function' ? route.name(input) : route.name;
+  const fn = app[route.slice]?.[name];
+  if (!fn) throw new HttpError('not_implemented', `${route.slice}.${name} is not built yet.`);
+  return fn(actor, input);
+}
+
 export function registerRoutes(fastify: FastifyInstance, host: DomainHost): void {
-  const app = host.app as unknown as Record<string, Record<string, DomainFn | undefined>>;
+  const app = host.app as unknown as DomainApp;
   for (const route of routes) {
     fastify.route({
       method: route.method,
@@ -45,10 +51,7 @@ export function registerRoutes(fastify: FastifyInstance, host: DomainHost): void
             ...parse(route.body, request.body, 'body'),
             ...(request.params as Record<string, string>),
           };
-          const name = typeof route.name === 'function' ? route.name(input) : route.name;
-          const fn = app[route.slice]?.[name];
-          if (!fn) throw new HttpError('not_implemented', `${route.slice}.${name} is not built yet.`);
-          const result = await fn(actor, input);
+          const result = route.call ? await route.call(app, actor, input) : await callNamed(app, route, actor, input);
           return reply.code(200).send(result ?? null);
         } catch (error) {
           const { status, body } = toErrorResponse(error);

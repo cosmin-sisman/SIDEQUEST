@@ -26,7 +26,10 @@ async function waitFor<T>(find: () => T | null | undefined, timeoutMs = 2000): P
   }
 }
 
-beforeEach(() => localStorage.clear())
+beforeEach(() => {
+  localStorage.clear()
+  sessionStorage.clear()
+})
 
 describe('the / route', () => {
   it('sends a visitor without a session to /join', async () => {
