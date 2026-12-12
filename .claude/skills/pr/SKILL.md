@@ -25,6 +25,7 @@ State: !`git status -sb`
 ## 2. Verify
 
 - Run the rows of `docs/agents/project.md` → Checks that match the diff, and record the exact results.
+  - **Read the Checks row yourself,** even when a brief or a GO names a shorter command. Rebase first, so every check runs on the head you push.
 - **Prove it on the real thing** ([engineering.md](../../rules/engineering.md)): the repro from `/fix` now passes, or the feature works on the running app. "It compiles" isn't proof.
 - **Blast radius:** name what else the change could break beyond the diff (other callers, stored data, an API's JSON, a migration under the old code) and the one fact it's safe because of. Check that fact by running code when it's cheap.
 - Delegate the bulky checks to subagents (`ui-verifier` for UI) and keep their tables, not their logs.
@@ -41,6 +42,9 @@ git commit -F <file>
 git push -u origin HEAD
 ```
 
+- **Run the push without a pipe, then confirm it on the remote:** `git ls-remote origin <branch>` equals `git rev-parse HEAD`. The pre-push hook runs `pnpm check`, so a push can be refused minutes later, and `git push … | tail` still exits 0.
+- **Push every commit meant for this PR before you open it.** A reviewer or the orchestrator may merge as soon as the PR exists.
+
 ## 4. Title and description (English)
 
 - **Title:** `<type>(<scope>): <summary> [#N]`, where the suffix lists exactly the issues under `Closes` / `Refs`. Write the description file first, then check the title:
@@ -54,9 +58,10 @@ git push -u origin HEAD
   - Exit 2: the call is wrong. Fix the call, not the title.
 - **Description:** lead `## What` with the smallest visual that makes the change clear (pseudocode, a call tree, a diff sketch, Mermaid), and give evidence as before → after (`pr-body` in the `library` skill has the menu). Use the structure of [.github/pull_request_template.md](../../../.github/pull_request_template.md):
   - `## How it was tested` holds the real results from step 2.
-  - `## Diagrams` holds a copy of every diagram the PR adds or changes. A PR that changes a flow, a contract, a route, a schema or the topology updates its diagram in `docs/architecture/` and the index row ([diagram-guide.md](../../../docs/architecture/diagram-guide.md) → Keeping diagrams true). When a Mermaid block changed, run `pnpm docs:diagrams`.
+  - `## Diagrams` holds a copy of every diagram the PR adds or changes. A PR that changes a flow, a contract, a route, a schema or the topology updates its diagram in `docs/architecture/` and the index row ([diagram-guide.md](../../../docs/architecture/diagram-guide.md) → Keeping diagrams true). `pnpm check` parses every Mermaid block; when a diagram's layout matters, also render it with `pnpm docs:diagrams`.
   - `## Blast radius` holds what it could break and the fact it's safe because of (proven or unproven).
   - `## Before merge` holds only the unchecked items that still block the merge.
+  - `## Production` says what changes in production, or "Nothing". What only the owner can do there (a migration to apply, an env var, a hosted setting, a one-off command) goes under a `Before release (owner)` heading, as plain bullets, and into the release checklist issue when the project has one. Never write those as unchecked boxes under `## Before merge`: nothing deploys from `development`, and an open box there makes `gh-meta.mjs check` block `/ship`. What ships must let the owner do each one: a screen, a script or a documented command.
   - The last line is `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
 - **The issue link:** `## Why` says `Closes #N`. The metadata (assignee, type label, milestone, board) is set in step 5, from that issue.
 
@@ -67,6 +72,7 @@ gh pr create --base development --title "<title>" --body-file <file>    # --base
 gh pr checks <N> --watch --interval 15
 ```
 
+- **`<N>` is the number `gh pr create` printed,** never a guessed "next" number: a PATCH with a wrong number once replaced another PR's body. Before any write by number, check `gh api repos/{owner}/{repo}/pulls/<N> --jq .head.ref` is your branch.
 - **Metadata:** `node .claude/scripts/gh-meta.mjs pr <N>`. It assigns the author, adds the type label of the title, copies the issue's milestone, puts the PR on the board as `In review`, and moves the issue it closes to `In review` (an issue it only refs stays where it is). (Priority and Effort stay on the issue: GitHub's issue fields don't exist on PRs.) It must print `metadata: ok`; then tick the metadata box of the checklist.
 - **Reviewers:** as `docs/agents/project.md` → GitHub says.
 - Comment the PR on the issue (the `github-workflow` skill).

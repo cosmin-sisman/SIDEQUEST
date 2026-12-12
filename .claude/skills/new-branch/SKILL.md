@@ -50,7 +50,7 @@ What the script does:
 
 ## 4. Enter it
 
-- Call EnterWorktree with `path` set to the printed path. Then install the dependencies (`docs/agents/project.md` → Project).
+- Call EnterWorktree with `path` set to the printed path. The script ran the project's `worktree:setup` script, when `package.json` has one (for instance an install with the frozen lockfile, then the local keys the integration runs need). If it printed `setup: … FAILED`, run it in the worktree; a project without that script installs its dependencies by hand (`docs/agents/project.md` → Project).
 - If you need a dev server, use the next free port from 5174.
 - **An orchestrator preparing a worktree for a worker** doesn't enter it. The path goes into the brief.
 

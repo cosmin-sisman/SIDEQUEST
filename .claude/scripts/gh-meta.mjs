@@ -158,15 +158,26 @@ export function normalize(node, projectId, repo) {
     refs: node.__typename === 'PullRequest' ? referencedIssues(node.body).filter((i) => !closingIssues(node.body, repo).includes(i)) : [],
     linked: [...linked].sort((a, b) => a - b),
     stateReason: node.stateReason ?? null,
+    comments: (node.comments?.nodes ?? []).map((c) => c.body ?? ''),
     // The merged PRs of this repository that closed it: an unmerged or a foreign PR doesn't count.
     closedBy: (node.closedByPullRequestsReferences?.nodes ?? []).filter((p) => p.merged && p.repository?.nameWithOwner === repo).map((p) => p.number),
     item: item && { id: item.id, values: fieldValues(item.fieldValues?.nodes) },
   }
 }
 
+/** The labels of a question for the owner (docs/agents/triage-labels.md). */
+const QUESTION_LABELS = ['needs-owner', 'question']
+/**
+ * How the orchestrator's comment starts when it closes an answered question with nothing to build:
+ * where the answers went (a spec, an ADR, new tickets) follows. The comment is Romanian, as
+ * issues are.
+ */
+export const ANSWERS_APPLIED = 'Răspunsurile au intrat în:' // english-check: allow — the marker a Romanian issue comment starts with
+
 /**
  * What `s` (a normalized issue or PR) is missing, as { problems, unchecked, warnings }. Warnings
- * never fail a check: a PR that only refs its issue, an issue closed without a PR. For a PR, `issue`
+ * never fail a check: a PR that only refs its issue, an issue closed without a PR, a question
+ * closed before its answers were applied. For a PR, `issue`
  * is the normalized issue it closes. `typed`: the repo has Issue Types. `issueFields`: the
  * names of the organization's issue fields.
  */
@@ -182,9 +193,15 @@ export function missing(s, { issue = null, typed = true, issueFields = Object.va
     const stale = s.labels.filter((l) => TYPE_LABELS.includes(l))
     if (typed && stale.length) problems.push(`type label ${stale.join(', ')}: the Issue Type replaces it, remove the label`)
     const warnings = []
-    // Closed as done with no PR behind it: its Linked pull requests column stays empty. Questions and won't-dos are exempt.
-    if (s.state === 'CLOSED' && s.stateReason === 'COMPLETED' && !s.closedBy.length && !s.labels.some((l) => ['needs-owner', 'question'].includes(l)))
-      warnings.push('closed with no PR that closed it: its Linked pull requests column stays empty (link the PR, or close it as not planned if no code was needed)')
+    // Closed as done with no PR behind it: its Linked pull requests column stays empty. A won't-do
+    // (not planned) is exempt, and so is one the orchestrator closed saying where its answers went.
+    const applied = (s.comments ?? []).some((c) => c.trimStart().startsWith(ANSWERS_APPLIED))
+    if (s.state === 'CLOSED' && s.stateReason === 'COMPLETED' && !s.closedBy.length && !applied)
+      warnings.push(
+        s.labels.some((l) => QUESTION_LABELS.includes(l))
+          ? `a question closed before its answers were applied: it stays open until the PR that applies them closes it, or the orchestrator closes it with a comment that starts "${ANSWERS_APPLIED}" (docs/agents/triage-labels.md); reopen it`
+          : 'closed with no PR that closed it: its Linked pull requests column stays empty (link the PR, or close it as not planned if no code was needed)',
+      )
     return { problems, unchecked: [], warnings }
   }
   if (s.author?.id && !s.assignees.includes(s.author.login)) problems.push(`the author ${s.author.login} is not an assignee`)
@@ -215,6 +232,7 @@ const COMMON = `id number state title body milestone { id title } assignees(firs
   projectItems(first: 10) { nodes { ${ITEM} } }`
 const NODE = `__typename
   ... on Issue { ${COMMON} stateReason issueType { name } parent { number } blockedBy(first: 30) { nodes { number state } }
+    comments(last: 30) { nodes { body } }
     closedByPullRequestsReferences(first: 10, includeClosedPrs: true) { nodes { number merged repository { nameWithOwner } } }
     issueFieldValues(first: 20) { nodes { ... on IssueFieldSingleSelectValue { name ${ISSUE_FIELD} } ... on IssueFieldDateValue { value ${ISSUE_FIELD} } } } }
   ... on PullRequest { ${COMMON} author { login ... on User { id } } closingIssuesReferences(first: 10) { nodes { number repository { nameWithOwner } } } }`
@@ -302,12 +320,28 @@ function statusFor(gh, s, status) {
   return st
 }
 
+/**
+ * The board item of `s`, adding `s` to the board when it isn't there. A board workflow (such as
+ * "Auto-add sub-issues to project", fired by `addSubIssue`) can add it between our read and our
+ * add; GitHub then answers "Content already exists in this project", and we use that item.
+ */
+export function boardItemId(gh, s) {
+  if (s.item) return s.item.id
+  try {
+    return gh.gql(`mutation($p: ID!, $c: ID!) { addProjectV2ItemById(input: { projectId: $p, contentId: $c }) { item { id } } }`, { p: gh.board.id, c: s.id })
+      .addProjectV2ItemById.item.id
+  } catch (e) {
+    if (!/already exists/i.test(e.message)) throw e
+    const item = gh.fetch(s.number).item
+    if (!item) throw e
+    return item.id
+  }
+}
+
 /** Put `s` on the board (if it isn't) and set the resolved Status. */
 function setStatus(gh, s, { field, option }) {
   if (s.item?.values[STATUS] === option.name) return
-  const itemId =
-    s.item?.id ??
-    gh.gql(`mutation($p: ID!, $c: ID!) { addProjectV2ItemById(input: { projectId: $p, contentId: $c }) { item { id } } }`, { p: gh.board.id, c: s.id }).addProjectV2ItemById.item.id
+  const itemId = boardItemId(gh, s)
   gh.gql(
     `mutation($p: ID!, $i: ID!, $f: ID!, $o: String!) { updateProjectV2ItemFieldValue(input: { projectId: $p, itemId: $i, fieldId: $f, value: { singleSelectOptionId: $o } }) { clientMutationId } }`,
     { p: gh.board.id, i: itemId, f: field.id, o: option.id },

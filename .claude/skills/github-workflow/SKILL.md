@@ -42,7 +42,7 @@ node .claude/scripts/gh-meta.mjs check <n>                                      
 
 ## Questions for the owner
 
-- A decision only the owner can make becomes a `needs-owner` issue, assigned to them: the question, the options with their consequences, a recommendation, and who recorded it. When they answer, quote them ("Decided by `<login>`, <date>") in the issue, act on it, and close it.
+- A decision only the owner can make becomes a `needs-owner` issue, assigned to them: the question, the options with their consequences, a recommendation, and who recorded it. When they answer, quote them ("Decided by `<login>`, <date>") in the issue, swap `needs-owner` for `ready-for-agent` and leave it open: it closes with the PR that applies the answers, or, with nothing to build, with the orchestrator's comment that starts `Răspunsurile au intrat în:` ([triage-labels.md](../../../docs/agents/triage-labels.md)).
 
 ## Progress comments
 

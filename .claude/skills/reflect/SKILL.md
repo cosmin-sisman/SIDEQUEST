@@ -39,4 +39,5 @@ Also scan, as `retro` (in the `library` skill) does: navigation (was something h
   - **Backlog:** larger enforcement that needs its own ticket.
 - **Once approved:** apply it as a normal change (`/new-branch chore/…` → `/pr`). The orchestrator hands it to a worker instead.
 - **Prove the check:** a new check must fail on the real past mistake before it counts.
+- **Lessons live in git, for everyone.** A lesson or an owner preference that should outlive this session goes through a PR into the file that owns its topic, or as a note in [.claude/memory/](../../memory/README.md) (one file per note, one line in its index). A note kept only in a personal `~/.claude` memory never reaches the other people and machines working on the project.
 - **Keep the system lean:** if a rule's mistake can no longer happen, delete the rule.
