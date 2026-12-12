@@ -249,6 +249,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@sidequest/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@sidequest/domain':
         specifier: workspace:*
         version: link:../../packages/domain
