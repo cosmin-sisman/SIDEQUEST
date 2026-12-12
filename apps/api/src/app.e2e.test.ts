@@ -1,0 +1,154 @@
+import 'reflect-metadata';
+import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
+import { Test } from '@nestjs/testing';
+import { aurora } from '@sidequest/content';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { AppModule } from './app.module';
+import { DomainHost, memoryLog } from './domain-host';
+import { parseEnv } from './env';
+import { configureHttp } from './http';
+
+const ORGANIZER_KEY = 'organizer-key-example';
+const STAFF_KEY = 'staff-pulse-key-example';
+const env = parseEnv({
+  APP_SECRET: 'test-secret-0123456789',
+  ACCESS_KEYS: `organizer=${ORGANIZER_KEY},staff:st-pulse=${STAFF_KEY}`,
+});
+
+let nest: NestFastifyApplication;
+
+beforeEach(async () => {
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule.with(env, aurora, memoryLog())] }).compile();
+  nest = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
+  configureHttp(nest);
+  await nest.init();
+  await nest.getHttpAdapter().getInstance().ready();
+});
+
+afterEach(async () => {
+  await nest.close();
+});
+
+const bearer = (credential: string) => ({ authorization: `Bearer ${credential}` });
+
+async function join(nickname = 'Mira') {
+  const res = await nest.inject({ method: 'POST', url: '/api/users', payload: { nickname } });
+  expect(res.statusCode).toBe(200);
+  return res.json() as { fan: { id: string; nickname: string }; token: string };
+}
+
+describe('the API host', () => {
+  test('health answers through a Nest controller', async () => {
+    const res = await nest.inject({ method: 'GET', url: '/api/health' });
+    expect(res.json()).toEqual({ ok: true });
+  });
+
+  test('a fan joins, and the token identifies the fan', async () => {
+    const { fan, token } = await join();
+
+    const me = await nest.inject({ method: 'GET', url: '/api/me', headers: bearer(token) });
+
+    expect(me.statusCode).toBe(200);
+    expect(me.json()).toEqual({ id: fan.id, nickname: 'Mira', points: 0 });
+  });
+
+  test('a domain refusal comes back as the fixed error body', async () => {
+    const res = await nest.inject({ method: 'POST', url: '/api/users', payload: { nickname: 'A' } });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toEqual({ error: { code: 'bad_request', message: expect.any(String) } });
+  });
+
+  test('a malformed JSON body gets the same error body', async () => {
+    const res = await nest.inject({ method: 'POST', url: '/api/users', payload: '{"nickname":', headers: { 'content-type': 'application/json' } });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error.code).toBe('bad_request');
+  });
+
+  test('without a credential a fan route is 401, with the wrong role 403', async () => {
+    const { token } = await join();
+
+    const anonymous = await nest.inject({ method: 'GET', url: '/api/me' });
+    const unknown = await nest.inject({ method: 'GET', url: '/api/me', headers: bearer('not-a-token') });
+    const staffOnFanRoute = await nest.inject({ method: 'GET', url: '/api/me', headers: bearer(STAFF_KEY) });
+    const fanOnConsole = await nest.inject({ method: 'POST', url: '/api/org/clock', headers: bearer(token), payload: { speed: 10 } });
+
+    expect([anonymous.statusCode, unknown.statusCode, staffOnFanRoute.statusCode, fanOnConsole.statusCode]).toEqual([401, 401, 403, 403]);
+    expect(fanOnConsole.json().error.code).toBe('forbidden');
+  });
+
+  test('/api/now answers for a fan, or 501 until the fan slice builds it', async () => {
+    const { token } = await join();
+    const built = typeof (nest.get(DomainHost).app.fan as Record<string, unknown>).now === 'function';
+
+    const res = await nest.inject({ method: 'GET', url: '/api/now', headers: bearer(token) });
+
+    if (built) expect(res.statusCode).toBe(200);
+    else expect(res.json()).toEqual({ error: { code: 'not_implemented', message: 'fan.now is not built yet.' } });
+  });
+
+  test('a body that fails its contract schema is refused before the domain runs', async () => {
+    const res = await nest.inject({ method: 'POST', url: '/api/org/clock', headers: bearer(ORGANIZER_KEY), payload: { speed: 99 } });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error.code).toBe('bad_request');
+  });
+
+  test('the organizer sets the clock through the console slice', async () => {
+    const res = await nest.inject({
+      method: 'POST',
+      url: '/api/org/clock',
+      headers: bearer(ORGANIZER_KEY),
+      payload: { festivalTime: '2027-07-10T22:00:00+03:00', speed: 10 },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ speed: 10 });
+  });
+
+  test('a zone patch sets the density override and the limit, and reads both back', async () => {
+    const zoneId = aurora.zones[0]!.id;
+
+    const both = await nest.inject({ method: 'PATCH', url: `/api/admin/zones/${zoneId}`, headers: bearer(ORGANIZER_KEY), payload: { maxPeople: 3, densityOverride: 0.9 } });
+    const limitOnly = await nest.inject({ method: 'PATCH', url: `/api/admin/zones/${zoneId}`, headers: bearer(ORGANIZER_KEY), payload: { maxPeople: 5 } });
+
+    expect(both.json()).toEqual({ zoneId, maxPeople: 3, densityOverride: 0.9 });
+    expect(limitOnly.json()).toEqual({ zoneId, maxPeople: 5, densityOverride: 0.9 });
+  });
+
+  test('a connected stream receives the events a POST records', async () => {
+    await nest.listen(0, '127.0.0.1');
+    const address = nest.getHttpServer().address() as { port: number };
+    const abort = new AbortController();
+    const res = await fetch(`http://127.0.0.1:${address.port}/api/events`, { signal: abort.signal });
+    const reader = res.body!.getReader();
+    let text = new TextDecoder().decode((await reader.read()).value);
+    expect(text).toContain(': connected');
+
+    // The first command on the fresh log records the seeded clock_set, then fan_joined (private).
+    await join();
+    while (!text.includes('"type":"clock"')) text += new TextDecoder().decode((await reader.read()).value);
+    abort.abort();
+
+    expect(text).toContain('id: 1\ndata: {"seq":1,"type":"clock"');
+  });
+
+  test('the stream replays what follows Last-Event-ID', async () => {
+    await join();
+    await nest.listen(0, '127.0.0.1');
+    const address = nest.getHttpServer().address() as { port: number };
+    const abort = new AbortController();
+
+    const res = await fetch(`http://127.0.0.1:${address.port}/api/events`, { headers: { 'last-event-id': '0' }, signal: abort.signal });
+    const reader = res.body!.getReader();
+    let text = '';
+    while (!text.includes('"type":"clock"')) text += new TextDecoder().decode((await reader.read()).value);
+    abort.abort();
+
+    expect(res.headers.get('content-type')).toBe('text/event-stream');
+    // The seeded clock_set is seq 1; fan_joined is private, so it never reaches the public stream.
+    expect(text).toContain('id: 1\ndata: {"seq":1,"type":"clock","data":{"festivalTime":"2027-07-10T21:20:00+03:00","speed":1}}');
+    expect(text).not.toContain('Mira');
+  });
+});

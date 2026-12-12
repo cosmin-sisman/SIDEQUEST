@@ -22,7 +22,8 @@ export const ErrorCode = z.enum([
   'out_of_stock', // 409: quest or reward stock is gone
   'too_young', // 409: below the quest's minimum age
   'quest_paused', // 409: the zone is over 85% or the organizer paused it
-  'no_places', // 409: the quest's or zone's places are taken (§7.5)
+  'no_places', // 409: the quest's places are taken (§7.5)
+  'zone_full', // 409: the zone's "max sent" is reached: holds plus check-ins of the last 30 min (§7.5)
   'already_done', // 409: the fan already checked in on this quest
   'invalid_token', // 409: the QR token or 6-character code is wrong or expired
   'no_active_quest', // 409: the station has no quest open for this fan

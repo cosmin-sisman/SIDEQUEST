@@ -249,6 +249,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@sidequest/content':
+        specifier: workspace:*
+        version: link:../../packages/content
       '@sidequest/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -326,6 +329,10 @@ importers:
       '@sidequest/engine':
         specifier: workspace:*
         version: link:../engine
+    devDependencies:
+      '@sidequest/content':
+        specifier: workspace:*
+        version: link:../content
 
   packages/engine: {}
 
