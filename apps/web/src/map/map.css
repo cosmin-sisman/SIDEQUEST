@@ -58,3 +58,7 @@
 .zmap__tag { fill: var(--zmap-muted); font-size: 13px; }
 .zmap__tag--stage { font-style: italic; }
 .zmap__here { fill: var(--color-accent-lime); font-size: 14px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; }
+
+/* The fan's map keeps a readable width and scrolls sideways on a phone. */
+.zmap-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.zmap-scroll > .zmap { min-width: 760px; }

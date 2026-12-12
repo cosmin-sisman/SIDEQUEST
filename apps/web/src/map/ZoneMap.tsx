@@ -26,8 +26,11 @@ type Props = {
 export function ZoneMap({ festival, rho, highlightZoneId, theme }: Props) {
   const placed = festival.zones.filter((z) => z.x !== undefined && z.y !== undefined)
   const at = new Map(placed.map((z) => [z.id, { x: z.x!, y: z.y!, r: radius(z.capacity) }]))
-  const labelsOf = (zoneId: string) => [
-    ...festival.stages.filter((s) => s.zoneId === zoneId).map((s) => ({ text: s.name, kind: 'stage' as const })),
+  // A stage named like its zone (Main Stage in Main Stage) would only repeat the name.
+  const labelsOf = (zoneId: string, zoneName: string) => [
+    ...festival.stages
+      .filter((s) => s.zoneId === zoneId && s.name !== zoneName)
+      .map((s) => ({ text: s.name, kind: 'stage' as const })),
     ...festival.stations.filter((s) => s.zoneId === zoneId).map((s) => ({ text: s.name, kind: 'station' as const })),
   ]
 
@@ -38,11 +41,19 @@ export function ZoneMap({ festival, rho, highlightZoneId, theme }: Props) {
         const b = at.get(to)
         const minutes = festival.walkMinutes[from]?.[to]
         if (!a || !b || minutes === undefined) return null
-        const mx = (a.x + b.x) / 2
-        const my = (a.y + b.y) / 2
+        // From rim to rim, with the label in the middle of the visible part.
+        const length = Math.hypot(b.x - a.x, b.y - a.y)
+        const ux = (b.x - a.x) / length
+        const uy = (b.y - a.y) / length
+        const x1 = a.x + ux * a.r
+        const y1 = a.y + uy * a.r
+        const x2 = b.x - ux * b.r
+        const y2 = b.y - uy * b.r
+        const mx = (x1 + x2) / 2
+        const my = (y1 + y2) / 2
         return (
           <g key={`${from}-${to}`} className="zmap__alley">
-            <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+            <line x1={x1} y1={y1} x2={x2} y2={y2} />
             <rect x={mx - 30} y={my - 13} width={60} height={26} rx={13} />
             <text x={mx} y={my + 5}>{copy.minutes(minutes)}</text>
           </g>
@@ -54,7 +65,12 @@ export function ZoneMap({ festival, rho, highlightZoneId, theme }: Props) {
         const zoneRho = rho?.get(zone.id)
         const state = zoneRho === undefined ? 'neutral' : densityState(zoneRho)
         const here = zone.id === highlightZoneId
-        const labels = labelsOf(zone.id)
+        const labels = labelsOf(zone.id, zone.name)
+        // A zone near the top edge has its labels above it, clear of the alleys that leave downwards.
+        const above = y - r < 120
+        const nameY = above ? y - r - 14 - labels.length * 18 : y + r + 22
+        const tagY = (i: number) => (above ? y - r - 14 - (labels.length - 1 - i) * 18 + 4 : y + r + 42 + i * 18)
+        const hereY = above ? y + r + 26 : y - r - 18
         return (
           <g key={zone.id} className={`zmap__zone zmap__zone--${state}${here ? ' zmap__zone--here' : ''}`}>
             <title>{zone.name}</title>
@@ -68,16 +84,16 @@ export function ZoneMap({ festival, rho, highlightZoneId, theme }: Props) {
                 {copy.percent(Math.round(zoneRho * 100))}
               </text>
             )}
-            <text className="zmap__name" x={x} y={y + r + 22}>
+            <text className="zmap__name" x={x} y={nameY}>
               {zone.name}
             </text>
             {labels.map((label, i) => (
-              <text key={label.text} className={`zmap__tag zmap__tag--${label.kind}`} x={x} y={y + r + 42 + i * 18}>
+              <text key={label.text} className={`zmap__tag zmap__tag--${label.kind}`} x={x} y={tagY(i)}>
                 {label.text}
               </text>
             ))}
             {here && (
-              <text className="zmap__here" x={x} y={y - r - 18}>
+              <text className="zmap__here" x={x} y={hereY}>
                 {copy.youAreHere}
               </text>
             )}
