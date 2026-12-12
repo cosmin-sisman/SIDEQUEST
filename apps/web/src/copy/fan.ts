@@ -78,7 +78,6 @@ export const fan = {
     doublePoints: '2× points: quiet zone',
     chainStep: (name: string, done: number, total: number) => `${name}: ${done} of ${total}`,
     unlocked: (reward: string) => `Reward unlocked: ${reward}`,
-    where: { app: 'In the app', city: 'In the city' },
     back: 'All quests',
     /** Where an in-app step of the road is done. */
     open: { '/blind': 'Start listening', '/people': 'Open People', '/now': 'Open' } as Record<string, string>,

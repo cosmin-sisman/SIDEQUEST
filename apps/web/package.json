@@ -10,9 +10,12 @@
     "typecheck": "tsr generate && tsc --noEmit"
   },
   "dependencies": {
+    "@mediapipe/tasks-text": "^1.4.0",
+    "@mediapipe/tasks-vision": "^1.4.0",
     "@sidequest/content": "workspace:*",
     "@sidequest/contracts": "workspace:*",
     "@sidequest/domain": "workspace:*",
+    "@sidequest/engine": "workspace:*",
     "@tanstack/react-query": "^5.108.7",
     "@tanstack/react-router": "^1.171.0",
     "react": "^19.3.1",

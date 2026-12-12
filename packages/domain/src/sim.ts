@@ -69,7 +69,8 @@ export function simInput(
   const stageZone = new Map(content.stages.map((s) => [s.id, s.zoneId]));
   const artist = new Map(content.artists.map((a) => [a.id, a]));
   const quests: PlannerQuest[] = content.quests.flatMap((q) =>
-    q.phase === 'festival' && q.location.kind === 'zone'
+    // Crowd quests open by themselves when a zone is full; the evening without them is the baseline.
+    q.phase === 'festival' && q.location.kind === 'zone' && !q.whenCrowded
       ? [
           {
             questId: q.id,

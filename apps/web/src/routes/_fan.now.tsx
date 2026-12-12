@@ -27,6 +27,7 @@ import { BeforeHome } from '@/journey/BeforeHome'
 import { useJourney } from '@/journey/data'
 import { FanHeader } from '@/journey/FanHeader'
 import { BlindCallback, MateTeaser } from '@/journey/LiveCards'
+import { CrowdAlert } from '@/fan/CrowdAlert'
 import { CopilotAsk, CopilotUnderstood } from '@/fan/Copilot'
 import '@/fan/fan.css'
 
@@ -51,6 +52,7 @@ function LiveNow() {
     <div className="fan-stack fan-now">
       <FanHeader />
 
+      {now.data && <CrowdAlert now={now.data} />}
       {now.data && <MovedNotices now={now.data} timeZone={look.timeZone} />}
 
       {/* Two columns from 1024 px; below that both wrappers are display: contents and the

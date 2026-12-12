@@ -20,7 +20,10 @@ run('pnpm', ['build'], { VITE_API_MODE: 'mock' });
 rmSync(output, { recursive: true, force: true });
 mkdirSync(output, { recursive: true });
 cpSync(join(web, 'dist'), join(output, 'static'), { recursive: true });
+// What the photo and search quests read stays on the phone: the page may only talk to its own
+// origin, so the AI library's usage metrics (sent to Google by default) never leave the browser.
+const headers = { 'content-security-policy': "connect-src 'self' blob: data:" };
 // Files first, then every other path is the single-page app (the same as apps/web/vercel.json).
-writeFileSync(join(output, 'config.json'), JSON.stringify({ version: 3, routes: [{ handle: 'filesystem' }, { src: '/(.*)', dest: '/index.html' }] }, null, 2));
+writeFileSync(join(output, 'config.json'), JSON.stringify({ version: 3, routes: [{ src: '/(.*)', headers, continue: true }, { handle: 'filesystem' }, { src: '/(.*)', dest: '/index.html' }] }, null, 2));
 
 run('vercel', ['deploy', '--prebuilt', '--prod']);

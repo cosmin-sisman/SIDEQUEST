@@ -146,6 +146,17 @@ export const UgcSpec = z.object({
 });
 export type UgcSpec = z.infer<typeof UgcSpec>;
 
+/** An object the recogniser found in a photo: its kind and how sure it is. A kind ("cup"), never a brand or a person. */
+export const PhotoSeen = z.object({ label: z.string().min(1).max(40), score: z.number().min(0).max(1) });
+export type PhotoSeen = z.infer<typeof PhotoSeen>;
+
+/**
+ * What a quest opens on the fan's phone. `map` and `ride` only open another app: the quest is still
+ * proven at its station or by the fan. The others are the quest: doing them completes it.
+ */
+export const QuestAction = z.enum(['map', 'ride', 'calendar', 'wallet', 'music', 'cashless', 'share']);
+export type QuestAction = z.infer<typeof QuestAction>;
+
 /**
  * §13.3. The planner (§6) reads `location` (zone), `durationMin`, `points`,
  * `tags`, `window`, `stock`, and the brand's pace through `brandId`.
@@ -176,8 +187,15 @@ export const Quest = z.object({
   rewardId: Id.nullable(),
   /** Set by the organizer's quest editor (B5): a paused quest stays listed but cannot be started or done. */
   paused: z.boolean().optional(),
-  /** Only on a `ugc_review` quest: what the fan uploads. */
+  /** On a `ugc_review` or `photo_ai` quest: what the fan uploads. */
   ugc: UgcSpec.optional(),
+  /** Only on a `photo_ai` quest: the kinds of object that prove it, as the recogniser names them (COCO labels). */
+  photoOf: z.array(z.string().min(1)).min(1).optional(),
+  action: QuestAction.optional(),
+  /** A crowd quest: it opens only while another zone is full, and only if its own zone has room. */
+  whenCrowded: z.boolean().optional(),
+  /** What a fan might say when this quest is the answer ("my phone is dying"), for the quest search. */
+  asks: z.array(z.string().min(1)).optional(),
 });
 export type Quest = z.infer<typeof Quest>;
 

@@ -5,12 +5,17 @@
  *   check-in there, so every moment is tied to a real place and set.
  * - **Consent:** asked at upload, off by default: may the moment join the artist's fan recap, the
  *   festival recap. Without it the moment stays the fan's own. The fan can withdraw it later.
+ * - **Photo quests (`photo_ai`):** a recogniser on the fan's phone names the object it sees. When it is
+ *   sure and the quest asks for that object, the moment is approved at once; otherwise it waits for a
+ *   person like any other. It is never rejected by the recogniser. The answer comes from the phone, so
+ *   it is as trustworthy as "I did it": the place is proven by the station's QR, not by the photo.
  * - **Moderation:** the organizer approves (points, through `checkin.award`) or rejects with a reason.
  *
  * The files live outside the event log (`mediaId`): the API's media store, or the browser in mock mode.
  */
 import type {
   Actor,
+  PhotoSeen,
   StoredEvent,
   UgcConsent,
   UgcKind,
@@ -22,12 +27,15 @@ import type {
 } from '@sidequest/contracts';
 import * as checkin from './checkin';
 import * as fan from './fan';
-import { DomainError, newEvent, payloadOf, type Command, type Ctx, type Query, type ReduceCtx } from './kernel';
+import { DomainError, newEvent, payloadOf, type Command, type Ctx, type NewEvent, type Query, type ReduceCtx } from './kernel';
 import * as org from './org';
 import type { State } from './state';
 
 /** How long after a check-in at the quest's station a moment still counts (§9.4). */
 export const ANCHOR_WINDOW_MIN = 30;
+
+/** From this score the recogniser's answer counts on its own (the model's usual cut-off). */
+export const PHOTO_SURE_FROM = 0.5;
 
 // ─── State ─────────────────────────────────────────────────────────────────
 
@@ -48,6 +56,8 @@ export interface Submission {
   atMs: number;
   status: UgcStatus;
   reason: string | null;
+  seen?: PhotoSeen | null | undefined;
+  decidedBy: 'ai' | 'person' | null;
 }
 
 export interface UgcState {
@@ -68,6 +78,7 @@ export function reduce(slice: UgcState, event: StoredEvent, ctx: ReduceCtx): Ugc
       atMs: Date.parse(event.at),
       status: 'pending',
       reason: null,
+      decidedBy: null,
     };
     return { submissions: [...slice.submissions, submission] };
   }
@@ -76,7 +87,7 @@ export function reduce(slice: UgcState, event: StoredEvent, ctx: ReduceCtx): Ugc
     return {
       submissions: slice.submissions.map((s) =>
         s.submissionId === moderated.submissionId && s.status === 'pending'
-          ? { ...s, status: moderated.decision, reason: moderated.reason }
+          ? { ...s, status: moderated.decision, reason: moderated.reason, decidedBy: event.actor.kind === 'system' ? 'ai' : 'person' }
           : s,
       ),
     };
@@ -174,16 +185,25 @@ function view(state: State, ctx: Ctx, s: Submission, withNickname: boolean): Ugc
     pointsAwarded: award?.pointsAwarded ?? null,
     submittedTime: iso(s.atMs),
     nickname: withNickname ? (fan.profile(state, s.fanId)?.nickname ?? null) : null,
+    ...(s.seen !== undefined ? { seen: s.seen } : {}),
+    decidedBy: s.decidedBy,
   };
 }
 
 // ─── Commands ──────────────────────────────────────────────────────────────
 
+/** The points of an approved moment, at the zone of the station it was made at. */
+function approvalAward(state: State, ctx: Ctx, of: { fanId: string; questId: string; stationId: string | null }): NewEvent[] {
+  const zoneId = ctx.content.stations.find((s) => s.id === of.stationId)?.zoneId ?? null;
+  return checkin.award(state, ctx, of.fanId, of.questId, 'ugc', of.stationId ? { stationId: of.stationId, zoneId } : undefined);
+}
+
 /** POST /api/quests/{questId}/ugc. */
 const submit: Command<UgcSubmitRequest & { questId: string }, UgcSubmission> = (state, ctx, actor, input) => {
   const fanId = fanOf(actor);
   const quest = ctx.content.quests.find((q) => q.id === input.questId);
-  if (!quest || quest.verification !== 'ugc_review' || !quest.ugc) {
+  const looks = quest?.verification === 'photo_ai';
+  if (!quest || (quest.verification !== 'ugc_review' && !looks) || !quest.ugc) {
     throw new DomainError('not_found', `No UGC quest ${input.questId}.`);
   }
   if (quest.paused) throw new DomainError('quest_paused', `${quest.title} is paused.`);
@@ -222,12 +242,23 @@ const submit: Command<UgcSubmitRequest & { questId: string }, UgcSubmission> = (
     kind: input.kind,
     mediaId: input.mediaId,
     durationSec: input.kind === 'clip' ? input.durationSec : null,
-    consent: { artist: input.consent.artist, festival: input.consent.festival },
+    // A photo quest is only a proof: no person looked at it, so it never joins a recap.
+    consent: looks ? { artist: false, festival: false } : { artist: input.consent.artist, festival: input.consent.festival },
     anchor,
+    ...(looks ? { seen: input.seen ?? null } : {}),
   };
-  const event = newEvent('ugc_submitted', actor, payload);
-  const after = reduce(state.ugc, { ...event, seq: 0, at: new Date(ctx.nowMs).toISOString() }, ctx);
-  return { events: [event], result: view({ ...state, ugc: after }, ctx, after.submissions.at(-1)!, false) };
+  const events: NewEvent[] = [newEvent('ugc_submitted', actor, payload)];
+  const sure = looks && input.seen && input.seen.score >= PHOTO_SURE_FROM && quest.photoOf?.includes(input.seen.label);
+  if (sure) {
+    events.push(newEvent('ugc_moderated', { kind: 'system' }, { submissionId: payload.submissionId, decision: 'approved', reason: null }));
+    events.push(...approvalAward(state, ctx, { fanId, questId: quest.id, stationId: anchor.stationId }));
+  }
+  // The result reads the state as it will be, points included.
+  const at = new Date(ctx.nowMs).toISOString();
+  const stored = events.map((event, i) => ({ ...event, seq: Number.MAX_SAFE_INTEGER - events.length + i, at }) as StoredEvent);
+  const ugcAfter = stored.reduce((slice, event) => reduce(slice, event, ctx), state.ugc);
+  const checkinAfter = stored.reduce((slice, event) => checkin.reduce(slice, event, ctx), state.checkin);
+  return { events, result: view({ ...state, ugc: ugcAfter, checkin: checkinAfter }, ctx, ugcAfter.submissions.at(-1)!, false) };
 };
 
 /** POST /api/org/ugc/{submissionId}/moderate: approve (points) or reject with a reason. */
@@ -242,10 +273,9 @@ const moderate: Command<UgcModerateRequest & { submissionId: string }, { submiss
   if (!submission) throw new DomainError('not_found', `No moment ${input.submissionId}.`);
   if (submission.status !== 'pending') throw new DomainError('already_done', 'This moment was already moderated.');
   const reason = input.decision === 'rejected' ? input.reason : null;
-  const events = [newEvent('ugc_moderated', actor, { submissionId: submission.submissionId, decision: input.decision, reason })];
+  const events: NewEvent[] = [newEvent('ugc_moderated', actor, { submissionId: submission.submissionId, decision: input.decision, reason })];
   if (input.decision === 'approved' && !checkin.completed(state, submission.fanId).has(submission.questId)) {
-    const at = submission.anchor.stationId ? { stationId: submission.anchor.stationId, zoneId: submission.zoneId } : undefined;
-    events.push(...checkin.award(state, ctx, submission.fanId, submission.questId, 'ugc', at));
+    events.push(...approvalAward(state, ctx, { fanId: submission.fanId, questId: submission.questId, stationId: submission.anchor.stationId }));
   }
   return { events, result: { submissionId: submission.submissionId, status: input.decision } };
 };

@@ -135,6 +135,17 @@ function reasonText(reason: PlanReason, walkMin: number, ctx: Ctx, concerts: Map
   }
 }
 
+/**
+ * The zones that are full now and the crowd quests that opened because of it: a quest marked
+ * `whenCrowded` is on only while some other zone is full and its own zone has room.
+ */
+function crowdNow(state: State, ctx: Ctx): { fullZoneIds: string[]; open: ReadonlySet<string> } {
+  const density = org.densityByZone(state, ctx);
+  const full = new Set(ctx.content.zones.filter((z) => crowdLevel(density[z.id] ?? 0).paused).map((z) => z.id));
+  const open = full.size === 0 ? [] : ctx.content.quests.filter((q) => q.whenCrowded && !full.has(zoneOf(q) ?? ''));
+  return { fullZoneIds: [...full], open: new Set(open.map((q) => q.id)) };
+}
+
 /** Why the fan cannot start or check in on the quest now; `null` when they can. */
 function unavailableReason(state: State, ctx: Ctx, fanId: string, profile: FanProfile, quest: Quest): UnavailableReason | null {
   if (quest.window) {
@@ -144,6 +155,9 @@ function unavailableReason(state: State, ctx: Ctx, fanId: string, profile: FanPr
   }
   if (quest.stock !== null && quest.stock <= 0) return 'out_of_stock';
   if (quest.minAge >= 18 && !profile.isAdult) return 'too_young';
+  // Closed again once the crowd has gone, except for a fan already on the way.
+  const onTheWay = campaign.activeHold(state, ctx, fanId)?.questId === quest.id;
+  if (quest.whenCrowded && !onTheWay && !crowdNow(state, ctx).open.has(quest.id)) return 'outside_window';
   const zoneId = zoneOf(quest);
   if (zoneId && crowdLevel(org.densityByZone(state, ctx)[zoneId] ?? 0).paused) return 'zone_full';
   const refusal = campaign.refusal(state, ctx, fanId, quest.id);
@@ -195,8 +209,11 @@ function questViews(state: State, ctx: Ctx, fanId: string, profile: FanProfile, 
   const done = checkin.completed(state, fanId);
   const hold = campaign.activeHold(state, ctx, fanId);
   const density = org.densityByZone(state, ctx);
+  const crowd = crowdNow(state, ctx);
   return ctx.content.quests
     .filter((quest) => !phase || quest.phase === phase)
+    // A crowd quest the fan did or is on its way to stays listed after the crowd has gone.
+    .filter((quest) => !quest.whenCrowded || crowd.open.has(quest.id) || done.has(quest.id) || hold?.questId === quest.id)
     .map((quest) => {
       const zoneId = zoneOf(quest);
       const multiplier = zoneId ? crowdLevel(density[zoneId] ?? 0).multiplier : 1;
@@ -246,6 +263,7 @@ function now(state: State, ctx: Ctx, fanId: string, profile: FanProfile, intent:
   const artistName = (id: string) => content.artists.find((a) => a.id === id)?.name ?? id;
   const setInfo = new Map(concerts.map((c) => [c.id, { artist: artistName(c.artistId), startMs: Date.parse(c.start) }]));
   const hold = campaign.activeHold(state, ctx, fanId);
+  const crowd = crowdNow(state, ctx);
 
   const base = {
     generatedAt: new Date(ctx.nowMs).toISOString(),
@@ -256,6 +274,7 @@ function now(state: State, ctx: Ctx, fanId: string, profile: FanProfile, intent:
     invite: campaign.invite(state, ctx, fanId),
     personalized: profile.genres.length + profile.favoriteIds.length > 0,
     notices: notices(state, ctx, fanId, profile),
+    ...(crowd.fullZoneIds.length > 0 ? { crowd: { fullZoneIds: crowd.fullZoneIds, questIds: [...crowd.open].filter((id) => !done.has(id)) } } : {}),
     ...(intent ? { copilot: { intent, understood: copilot.understood(intent, copilot.upcomingSets(state, ctx), content.timezone) } } : {}),
   };
   if (!profile.zoneId) return { ...base, nextConcert: null, items: [], paused: [] };
@@ -266,6 +285,8 @@ function now(state: State, ctx: Ctx, fanId: string, profile: FanProfile, intent:
   for (const quest of content.quests) {
     const zoneId = zoneOf(quest);
     if (quest.phase !== 'festival' || !zoneId || done.has(quest.id)) continue;
+    // Crowd quests have their own place on Now (`crowd`); the top 3 stays the fan's plan.
+    if (quest.whenCrowded) continue;
     if (quest.stock !== null && quest.stock <= 0) continue;
     if (quest.minAge >= 18 && !profile.isAdult) continue;
     const refusal = campaign.refusal(state, ctx, fanId, quest.id);

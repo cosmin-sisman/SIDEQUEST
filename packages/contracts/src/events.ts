@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Genre, Id, IsoDateTime, Quest, TimeWindow, UgcKind } from './content';
+import { Genre, Id, IsoDateTime, PhotoSeen, Quest, TimeWindow, UgcKind } from './content';
 import { JourneyPhase, MoodWord } from './journey';
 import { CampaignProposal, FraudDecision, FraudFlag, ZoneSource } from './api';
 
@@ -167,6 +167,8 @@ export const UgcSubmitted = event('ugc_submitted', {
   durationSec: z.number().nonnegative().nullable(),
   consent: z.object({ artist: z.boolean(), festival: z.boolean() }),
   anchor: z.object({ stationId: z.string().nullable(), checkinSeq: z.number().int().nonnegative().nullable() }),
+  /** What the recogniser on the fan's phone saw (`photo_ai` quests); absent on other quests, `null` when it saw nothing it asked for. */
+  seen: PhotoSeen.nullable().optional(),
 });
 
 /** POST /api/org/ugc/{submissionId}/moderate: the organizer approves (points) or rejects (with a reason) a moment. */

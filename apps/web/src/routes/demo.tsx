@@ -12,12 +12,12 @@ import '@/journey/stage.css'
 export const Route = createFileRoute('/demo')({ component: DemoStage })
 
 const copy = journey.demo
-const PANES = { control: '/control', screen: '/screen', store: '/station/st-volta-store', ostraQr: '/station/st-padure', station: '/station/st-pulse', artist: '/artist/ostra' } as const
+const PANES = { control: '/control', screen: '/screen', store: '/station/st-volta-store', ostraQr: '/station/st-padure', shuttle: '/station/st-shuttle', photos: '/moderation', station: '/station/st-pulse', artist: '/artist/ostra' } as const
 type Pane = keyof typeof PANES
 /** The staff screens worth opening in each act. */
 const PANES_IN: Record<JourneyPhase, Pane[]> = {
   before: ['control', 'store', 'screen'],
-  live: ['control', 'ostraQr', 'station', 'screen', 'artist'],
+  live: ['control', 'ostraQr', 'station', 'shuttle', 'photos', 'screen', 'artist'],
   after: ['control', 'screen', 'artist'],
 }
 
@@ -163,7 +163,7 @@ function Scaled({ name, src, title, width, maxHeight = Infinity }: { name: strin
   }, [width, maxHeight])
   return (
     <div className="stage__frame" ref={box}>
-      <iframe name={name} src={src} title={title} allow="autoplay" style={fluid ? { width: '100%', height: '100%' } : { width, height, transform: `scale(${scale})`, marginRight: width * (scale - 1), marginBottom: height * (scale - 1) }} />
+      <iframe name={name} src={src} title={title} allow="autoplay; camera; web-share; clipboard-write" style={fluid ? { width: '100%', height: '100%' } : { width, height, transform: `scale(${scale})`, marginRight: width * (scale - 1), marginBottom: height * (scale - 1) }} />
     </div>
   )
 }

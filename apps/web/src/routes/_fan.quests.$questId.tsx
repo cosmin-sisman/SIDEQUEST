@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { fan as copy } from '@/copy/fan'
+import { phone } from '@/copy/phone'
 import { Points } from '@/ds'
 import { lookups, useFestival, useQuests } from '@/fan/data'
 import { QuestActions } from '@/fan/QuestActions'
@@ -25,7 +26,7 @@ function QuestScreen() {
           <p className="Caption fan-muted">
             {copy.now.meta([
               look.brandName(quest.brandId),
-              quest.location.kind === 'zone' ? look.zoneName(quest.location.zoneId) : null,
+              quest.location.kind === 'zone' ? look.zoneName(quest.location.zoneId) : phone.place(quest),
               look.stationName(quest.stationId),
             ])}
           </p>

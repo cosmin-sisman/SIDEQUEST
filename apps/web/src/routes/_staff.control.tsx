@@ -1,8 +1,9 @@
-import type { Festival, JourneyPhase, OrgJourney } from '@sidequest/contracts'
+import type { Festival, JourneyPhase, OrgJourney, ZoneDensity } from '@sidequest/contracts'
+import { crowdLevel, spreadCrowd } from '@sidequest/engine'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { apiMode } from '@/api/client'
-import { useDensity, useFestival, useLaunchMoment, useOrgJourney, useSetClock, useSimulateCrowd } from '@/console/api'
+import { useDensity, useFestival, useLaunchMoment, useOrgJourney, usePatchZones, useSetClock, useSimulateCrowd } from '@/console/api'
 import '@/console/control.css'
 import { Panel, Pending, StaffFrame, WriteError } from '@/console/StaffFrame'
 import { controlCopy as copy } from '@/copy/control'
@@ -184,27 +185,81 @@ function Live({ road, festival }: { road: OrgJourney; festival: Festival }) {
   return (
     <>
       <MomentPanel road={road} />
-      <Panel eyebrow={copy.density} aside={<span className="Caption console__muted">{copy.densityNote}</span>}>
-        {density.data ? (
-          <ul className="control__bars">
-            {density.data.map((z) => {
-              const state = z.rho > 0.85 ? 'full' : z.rho >= 0.4 ? 'busy' : 'free'
-              return (
-                <li key={z.zoneId} className="control__bar">
-                  <span className="Body-Strong">{festival.zones.find((x) => x.id === z.zoneId)?.name ?? z.zoneId}</span>
-                  <span className="control__track">
-                    <span className={`control__fill console__barfill--${state}`} style={{ width: `${Math.min(100, z.rho * 100)}%` }} />
-                  </span>
-                  <Density state={state} percent={Math.round(z.rho * 100)} />
-                </li>
-              )
-            })}
-          </ul>
-        ) : (
-          <Pending error={density.error} />
-        )}
-      </Panel>
+      {density.data ? <CrowdPanel zones={density.data} festival={festival} /> : <Pending error={density.error} />}
     </>
+  )
+}
+
+const FULL_RHO = 0.95
+
+/** Fill a zone and watch the festival answer: its quests pause, quests with room open elsewhere, and the crowd spreads. */
+function CrowdPanel({ zones, festival }: { zones: ZoneDensity[]; festival: Festival }) {
+  const patch = usePatchZones()
+  const nameOf = (id: string) => festival.zones.find((z) => z.id === id)?.name ?? id
+  const full = zones.filter((z) => crowdLevel(z.rho).paused)
+  const opened = full.length === 0 ? [] : festival.quests.filter((q) => q.whenCrowded && q.location.kind === 'zone' && !full.some((z) => q.location.kind === 'zone' && z.zoneId === q.location.zoneId))
+  const { people, oneIn, rhoAfter } = spreadCrowd(zones)
+  const touched = zones.filter((z) => z.overridden)
+
+  return (
+    <Panel eyebrow={copy.density} aside={<span className="Caption console__muted">{copy.densityNote}</span>}>
+      <p className="Body-M console__muted">{copy.crowd.lead}</p>
+      <ul className="control__bars">
+        {zones.map((z) => {
+          const isFull = crowdLevel(z.rho).paused
+          const state = isFull ? 'full' : crowdLevel(z.rho).multiplier > 1 ? 'free' : 'busy'
+          return (
+            <li key={z.zoneId} className="control__bar control__bar--zone">
+              <span className="Body-Strong">{nameOf(z.zoneId)}</span>
+              <span className="control__track">
+                <span className={`control__fill console__barfill--${state}`} style={{ width: `${Math.min(100, z.rho * 100)}%` }} />
+              </span>
+              <Density state={state} percent={Math.round(z.rho * 100)} />
+              <button
+                type="button"
+                className="control__fillzone"
+                disabled={patch.isPending}
+                aria-label={isFull ? copy.crowd.emptyZone(nameOf(z.zoneId)) : copy.crowd.fillZone(nameOf(z.zoneId))}
+                onClick={() => patch.mutate({ [z.zoneId]: isFull ? null : FULL_RHO })}
+              >
+                {isFull ? copy.crowd.empty : copy.crowd.fill}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      {full.length > 0 && (
+        <div className="control__crowd" aria-live="polite">
+          <p className="Title-M">{copy.crowd.full(full.map((z) => nameOf(z.zoneId)))}</p>
+          <p className="Body-M">{copy.crowd.answer(opened.length)}</p>
+          <ul className="control__opened">
+            {opened.map((q) => (
+              <li key={q.id}>
+                <span className="Body-Strong">{q.title}</span>
+                <span className="Body-S">{q.location.kind === 'zone' ? nameOf(q.location.zoneId) : ''}</span>
+              </li>
+            ))}
+          </ul>
+          {oneIn !== null && (
+            <div className="control__spread">
+              <p className="Body-M">{copy.crowd.math(oneIn, people)}</p>
+              <Button icon="walk" disabled={patch.isPending} onClick={() => patch.mutate(rhoAfter)}>
+                {copy.crowd.move}
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+      {full.length === 0 && touched.length > 0 && (
+        <div className="console__row">
+          <p className="Body-M">{copy.crowd.open}</p>
+          <Button kind="secondary" icon="refresh" disabled={patch.isPending} onClick={() => patch.mutate(Object.fromEntries(touched.map((z) => [z.zoneId, null])))}>
+            {copy.crowd.reset}
+          </Button>
+        </div>
+      )}
+      <WriteError error={patch.error} />
+    </Panel>
   )
 }
 

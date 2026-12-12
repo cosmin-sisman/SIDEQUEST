@@ -1,10 +1,13 @@
-import type { CheckinResult, QuestView } from '@sidequest/contracts'
+import type { CheckinResult, QuestAction, QuestView } from '@sidequest/contracts'
 import { Link } from '@tanstack/react-router'
 import { useState, type FormEvent } from 'react'
 import { ApiError } from '@/api/client'
 import { errorText, fan as copy } from '@/copy/fan'
+import { phone } from '@/copy/phone'
 import { Button, Chip } from '@/ds'
 import { useCancelQuest, useCheckinCode, useCompleteQuest, useStartQuest } from './data'
+import { opensOnly, PhonePanel } from './PhoneQuest'
+import { PhotoQuest } from './PhotoQuest'
 import { UgcMission } from './Ugc'
 
 const errorOf = (error: unknown) => errorText(error instanceof ApiError ? error.code : undefined)
@@ -21,11 +24,43 @@ export function Earned({ result }: { result: CheckinResult }) {
   )
 }
 
-/** The action a quest offers now: done, a held place, Start quest, "I did it", or a UGC moment to send. */
-export function QuestActions({ quest }: { quest: QuestView }) {
+/**
+ * The action a quest offers now: done, a held place, Start quest, "I did it", or a UGC moment to send.
+ * In a list (`compact`), a quest that needs room (a photo, a map, a pass) only links to its page.
+ */
+export function QuestActions({ quest, compact = false }: { quest: QuestView; compact?: boolean }) {
+  const needsRoom = quest.verification === 'photo_ai' || quest.action !== undefined
+  if (compact && needsRoom && quest.status !== 'completed') {
+    return (
+      <Link to="/quests/$questId" params={{ questId: quest.id }} className="fan-link">
+        {phone.open}
+      </Link>
+    )
+  }
+  if (quest.verification === 'photo_ai' && !compact) return <PhotoQuest quest={quest} />
+  if (quest.action && !compact) return <PhoneQuest quest={quest} action={quest.action} />
   if (quest.verification === 'ugc_review') return <UgcMission quest={quest} />
   if (quest.verification === 'app' && quest.status !== 'completed') return <RoadStep questId={quest.id} />
   return <QuestButtons quest={quest} />
+}
+
+/** What the quest opens on the phone, then its proof: the panel itself, the QR, or "I did it". */
+function PhoneQuest({ quest, action }: { quest: QuestView; action: QuestAction }) {
+  const complete = useCompleteQuest()
+  return (
+    <>
+      <PhonePanel action={action} quest={quest} busy={complete.isPending} finish={() => complete.mutate(quest.id)} />
+      {opensOnly(action) ? (
+        <QuestButtons quest={quest} />
+      ) : (
+        <>
+          {complete.data && <Earned result={complete.data} />}
+          {complete.error && <p className="Body-S fan-note fan-note--error">{errorOf(complete.error)}</p>}
+          {quest.status === 'completed' && !complete.data && <Chip kind="selected">{copy.quests.done}</Chip>}
+        </>
+      )}
+    </>
+  )
 }
 
 /** The road's steps complete by themselves, on the screen where they happen. */

@@ -108,6 +108,17 @@ export const usePatchZone = () =>
     [keys.density, keys.flow],
   )
 
+/** Several zones' simulated density at once (`null` returns a zone to the schedule's own simulation). */
+export const usePatchZones = () =>
+  useWrite(
+    async (rhoByZone: Record<string, number | null>) => {
+      for (const [zoneId, rho] of Object.entries(rhoByZone)) {
+        await api.patch(`/api/admin/zones/${encodeURIComponent(zoneId)}`, { densityOverride: rho } satisfies PatchZoneRequest, PatchZoneResponse, { as })
+      }
+    },
+    [keys.density, keys.flow],
+  )
+
 export const usePatchQuest = () =>
   useWrite(
     ({ questId, maxPeople }: { questId: string; maxPeople: number | null }) =>

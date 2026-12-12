@@ -120,10 +120,30 @@ describe('fan slice', () => {
     await app.fan.completeQuest(mara, { questId: 'q-ostra-listen' });
 
     const pre = await app.fan.quests(mara, { phase: 'pre' });
-    expect(pre.map((q) => q.id)).toEqual(['q-five-sets', 'q-volta-store', 'q-ostra-listen', 'q-ugc-fit', 'q-blind', 'q-crew', 'q-day-tue', 'q-day-wed', 'q-day-thu', 'q-day-fri']);
+    expect(pre.map((q) => q.id)).toEqual(['q-five-sets', 'q-volta-store', 'q-ostra-listen', 'q-ugc-fit', 'q-blind', 'q-crew', 'q-day-tue', 'q-day-wed', 'q-day-thu', 'q-day-fri', 'q-calendar', 'q-wallet', 'q-music', 'q-photo-bag', 'q-city-murals', 'q-city-coffee', 'q-city-dish']);
     expect(pre.find((q) => q.id === 'q-ostra-listen')?.status).toBe('completed');
 
     const chains = await app.fan.chains(mara, undefined);
     expect(chains.find((c) => c.phase === 'pre')).toMatchObject({ done: 1, total: 3 });
+  });
+
+  it('opens crowd quests only while another zone is full, never in the full one', async () => {
+    const app = setup();
+    const mara = await joinMara(app);
+    const crowdIds = async () => (await app.fan.quests(mara, { phase: 'festival' })).filter((q) => q.whenCrowded).map((q) => q.id);
+    expect(await crowdIds()).toEqual([]);
+    expect((await app.fan.now(mara, undefined)).crowd).toBeUndefined();
+
+    await app.org.setZoneDensity({ kind: 'organizer' }, { zoneId: 'C', rho: 0.95 });
+    expect(await crowdIds()).toEqual(['q-relief-lake', 'q-relief-court', 'q-relief-pulse', 'q-relief-forest', 'q-relief-trucks', 'q-relief-gate']);
+    await app.org.setZoneDensity({ kind: 'organizer' }, { zoneId: 'E', rho: 0.9 });
+    expect(await crowdIds()).not.toContain('q-relief-court');
+    expect((await app.fan.now(mara, undefined)).crowd?.fullZoneIds).toEqual(['C', 'E']);
+
+    const done = await app.fan.completeQuest(mara, { questId: 'q-relief-pulse' });
+    expect(done.pointsAwarded).toBe(100); // 50, doubled: the Pulse Zone is quiet
+    for (const zoneId of ['C', 'E']) await app.org.setZoneDensity({ kind: 'organizer' }, { zoneId, rho: null });
+    expect(await crowdIds()).toEqual(['q-relief-pulse']); // done stays listed, the rest closed again
+    await expect(app.fan.completeQuest(mara, { questId: 'q-relief-lake' })).rejects.toMatchObject({ code: 'outside_window' });
   });
 });

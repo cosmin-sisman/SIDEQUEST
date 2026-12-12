@@ -6,6 +6,7 @@ import {
   Id,
   IsoDateTime,
   Minutes,
+  PhotoSeen,
   Quest,
   QuestPhase,
   Reward,
@@ -260,6 +261,8 @@ export const NowResponse = z.object({
   personalized: z.boolean(),
   /** Moved concerts the fan cares about and has not dismissed; absent from older servers. */
   notices: z.array(ConcertNotice).optional(),
+  /** The zones that are full now and the crowd quests that opened elsewhere because of it; absent when no zone is full. */
+  crowd: z.object({ fullZoneIds: z.array(Id), questIds: z.array(Id) }).optional(),
   /** The intent this plan follows, and its "Understood" line ("40 min · food · Nova Kairo 22:00"); absent without one. */
   copilot: z.object({ intent: CopilotIntent, understood: z.string() }).optional(),
 });
@@ -696,6 +699,8 @@ export const UgcSubmitRequest = z.object({
   /** A clip's length, read by the browser; `null` for a photo. */
   durationSec: z.number().nonnegative().max(600).nullable(),
   consent: UgcConsent,
+  /** On a `photo_ai` quest: the object the recogniser on the phone found, `null` when it found none. */
+  seen: PhotoSeen.nullable().optional(),
 });
 export type UgcSubmitRequest = z.infer<typeof UgcSubmitRequest>;
 
@@ -720,6 +725,10 @@ export const UgcSubmission = z.object({
   submittedTime: IsoDateTime,
   /** The fan's nickname (moderation only); `null` in the fan's own list. */
   nickname: z.string().nullable(),
+  /** What the recogniser saw; absent on a quest it does not look at. */
+  seen: PhotoSeen.nullable().optional(),
+  /** Who decided: the recogniser on its own, or a person; `null` while pending. */
+  decidedBy: z.enum(['ai', 'person']).nullable(),
 });
 export type UgcSubmission = z.infer<typeof UgcSubmission>;
 

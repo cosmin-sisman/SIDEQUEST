@@ -15,10 +15,23 @@ The 60 fans around them are simulated and every staff screen says so. Mara, Andr
 | 1:05 | | Control room | What the crowd falls for before it knows the names |
 | 1:20 | **Live** | Mara: "You chose this blind": Ostra is on stage now. Open **Forest Stage QR**, type its code in Mara's **Quests → Camera not working?** | +120 points |
 | 1:50 | | Both phones: **People → Introduce me to someone** | They are matched on hip-hop, get a meeting place and a first question. Type Andrei's code on Mara's phone, then **Keep** on both |
+| 2:15 | | Control room, **Where the crowd is**: **Fill** next to Main Stage, then **Simulate them walking** | Both phones say Main Stage is full and show quests where there is room. The panel says how many people have to move for it to reopen; after the walk the quests close by themselves |
 | 2:30 | | Control room: **Launch the moment**, then **I'm in** on both phones (8 seconds), then **Big screen** | Every phone and the big screen turn the same slow colours, with a live count |
 | 3:05 | **After** | Mara's phone, scrolling | What Mara came for and what Mara leaves with. Pick how it felt, then **This one** on the next chapter |
 | 3:30 | | Andrei: **People → Join** with Mara's crew code | The stranger from Saturday is in the crew for the next festival |
 | 3:45 | | **Ostra** tab | New fans, and how many came from a song with no name |
+
+## More to show, if a juror asks
+
+| Do | What appears |
+|---|---|
+| **Quests → Ask for a quest**: tap an example or type ("my battery is almost empty") | The closest open quests by meaning, read by a model that runs in the browser |
+| **Quests → Refill, do not rebuy**: take a photo of a cup or a bottle | A box around the object, how sure the AI is, and the points at once. Not sure? The photo goes to **Photos**, where a person decides |
+| **Quests → With your phone** (Before): calendar, wallet pass, music | A real calendar file; the pass and the music account are shown, not connected |
+| **Quests → In the city** (Before): **Open in maps** | The phone's own map app, with the way there |
+| **Quests → Share the ride home** (Live), then **Shuttle QR** | People going the same way, the phone's ride app, and points for the shuttle |
+
+The first search and the first photo need a few seconds and a connection: about 10 MB each, once.
 
 ## If something goes wrong
 
@@ -29,6 +42,9 @@ The 60 fans around them are simulated and every staff screen says so. Mara, Andr
 ## Say it honestly
 
 - The songs are sounds synthesised in the app from each artist's genres, not recordings.
+- The photo AI recognises the kind of object (a cup, a bottle), never a brand or a person. The photo is read on the phone.
+- How full each zone is, the people walking, the ride companions, the wallet pass, the music account and the wristband payment are simulated, and the screens say so.
+- The quest search understands English; a few Romanian words (food, drinks, quiet) work too.
 - The simulated crowd shows what the screens look like when full. Its numbers are not results.
 - Artists, brands and festivals are invented.
 
