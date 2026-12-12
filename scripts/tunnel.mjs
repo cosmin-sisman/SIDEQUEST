@@ -6,6 +6,9 @@
 //
 // phone → https://<random>.trycloudflare.com → cloudflared → vite preview :4174 (apps/web/dist)
 //                                                              └─ /api/* → the API (API_PROXY_TARGET)
+// Live updates do not cross it: Cloudflare quick tunnels buffer text/event-stream, so
+// /api/events opens but never delivers (measured, and in Cloudflare's quick tunnel limits).
+// Screens refresh on their own reads; live pushes need a named tunnel or the same network.
 // The link is public while this runs and dies with it (Ctrl+C). Needs cloudflared installed;
 // CLOUDFLARED overrides its path, TUNNEL_PORT the local port. API_PROXY_TARGET defaults to http://localhost:3001.
 import { execFileSync, spawn } from 'node:child_process';
