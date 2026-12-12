@@ -1,6 +1,6 @@
 import type { Actor } from '@sidequest/contracts';
 import type { DomainHost } from '../domain-host';
-import type { FastifyInstance, FastifyReply, FastifyRequest } from '../fastify';
+import type { FastifyInstance } from '../fastify';
 import { HttpError, toErrorResponse } from '../errors';
 import { brandRoutes } from './brand';
 import { campaignRoutes } from './campaign';
@@ -22,8 +22,8 @@ function parse(schema: Route['body'], value: unknown, what: string): Record<stri
   return parsed.data as Record<string, unknown>;
 }
 
-async function authorize(host: DomainHost, route: Route, request: FastifyRequest): Promise<Actor> {
-  const actor = await host.actorFor(request.headers.authorization);
+async function authorize(host: DomainHost, route: Route, authorization: string | undefined): Promise<Actor> {
+  const actor = await host.actorFor(authorization);
   if (route.auth === 'public') return actor ?? { kind: 'system' };
   if (!actor) throw new HttpError('unauthorized', 'A fan token or a role key is required.');
   const allowed = route.auth === 'fan' ? actor.kind === 'fan' : (route.auth as readonly string[]).includes(actor.kind);
@@ -37,9 +37,9 @@ export function registerRoutes(fastify: FastifyInstance, host: DomainHost): void
     fastify.route({
       method: route.method,
       url: route.url,
-      handler: async (request: FastifyRequest, reply: FastifyReply) => {
+      handler: async (request, reply) => {
         try {
-          const actor = await authorize(host, route, request);
+          const actor = await authorize(host, route, request.headers.authorization);
           const input = {
             ...parse(route.query, request.query, 'query'),
             ...parse(route.body, request.body, 'body'),
