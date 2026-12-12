@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsup --watch --onSuccess \"node --enable-source-maps dist/main.cjs\"",
+    "dev": "tsup --watch --onSuccess \"node --env-file-if-exists=.env --enable-source-maps dist/main.cjs\"",
     "build": "tsup",
-    "start": "node --enable-source-maps dist/main.cjs",
+    "start": "node --env-file-if-exists=.env --enable-source-maps dist/main.cjs",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit"
   },
