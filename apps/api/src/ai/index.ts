@@ -1,7 +1,9 @@
-import type { BrandStats, CopilotIntent, NightRecap } from '@sidequest/contracts';
+import type { BrandStats, CopilotIntent, FanRecap, NightRecap } from '@sidequest/contracts';
 import {
   brandSummary,
   copilotIntent,
+  editedMoments,
+  momentsEdit,
   nightRecap,
   parseIntentJson,
   titleLines,
@@ -10,8 +12,10 @@ import {
 } from './functions';
 import type { ModelSource } from './models';
 import { runAi, type AiFunction, type AiResult } from './router';
+import { noTitleCards, type TitleCards } from './title-card';
 
 export { modelsFromEnv, type ModelSource } from './models';
+export { higgsfieldTitleCards, noTitleCards, type TitleCards } from './title-card';
 
 /** Distinct prompts kept: a panel that refreshes every few seconds asks again only when its numbers change. */
 const CACHE_SIZE = 100;
@@ -23,6 +27,7 @@ export class Ai {
   constructor(
     private readonly models: ModelSource,
     private readonly log: (message: string) => void = () => {},
+    private readonly titleCards: TitleCards = noTitleCards,
   ) {}
 
   /** BrandStats.aiSummary: model text that passed the number guard, or the stub's, which only uses the facts. */
@@ -43,6 +48,19 @@ export class Ai {
   async copilotIntent(input: CopilotIntentInput): Promise<CopilotIntent> {
     const { text } = await this.run(copilotIntent, input);
     return parseIntentJson(text) ?? input.keywords;
+  }
+
+  /**
+   * A fans' recap edited by a model that passed the guards ("AI-edited"), else the template's time
+   * order and captions; plus the generated title card once a provider made one. `mood` describes
+   * the background (genres, never a person).
+   */
+  async fanRecap(recap: FanRecap, mood: string): Promise<FanRecap> {
+    if (recap.moments.length === 0) return recap;
+    const { text, model } = await this.run(momentsEdit, recap);
+    const moments = model === 'stub' ? null : editedMoments(text, recap);
+    const url = this.titleCards.get(`${recap.audience}:${recap.artistId ?? 'festival'}`, mood);
+    return { ...recap, ...(moments ? { moments, aiEdited: true } : {}), titleCard: url ? { url } : null };
   }
 
   private run<I>(fn: AiFunction<I>, input: I): Promise<AiResult> {

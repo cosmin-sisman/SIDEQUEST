@@ -1,6 +1,8 @@
-import { CopilotIntent, type BrandStats, type NightRecap } from '@sidequest/contracts';
+import { CopilotIntent, type BrandStats, type FanRecap, type NightRecap } from '@sidequest/contracts';
+import { z } from 'zod';
 import { brandSummarySystem } from './prompts/brand-summary';
 import { copilotIntentSystem } from './prompts/copilot-intent';
+import { momentsEditSystem } from './prompts/moments-edit';
 import { nightRecapSystem } from './prompts/night-recap';
 import type { AiFunction } from './router';
 
@@ -146,4 +148,50 @@ export const copilotIntent: AiFunction<CopilotIntentInput> = {
   accept: acceptIntent,
   // Without a model, the domain's keyword reading stands.
   stub: ({ keywords }) => JSON.stringify(keywords),
+};
+
+/** The facts of a fans' recap: its title, then one moment per line as `id | template caption`. */
+export function momentFacts(r: FanRecap): string[] {
+  return [`Story: ${r.title}`, ...r.moments.map((m) => `${m.submissionId} | ${m.caption}`)];
+}
+
+const MomentsEditJson = z.object({
+  moments: z.array(z.object({ id: z.string(), caption: z.string().trim().min(1).max(60) })).min(1),
+});
+
+/**
+ * The model's JSON as the recap's moments in its order with its captions, or null when it breaks a
+ * guard: an id not in the recap or twice, fewer than half the moments, a caption over 60 characters,
+ * or a number that is not in the facts.
+ */
+export function editedMoments(text: string, input: FanRecap): FanRecap['moments'] | null {
+  const body = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  let parsed;
+  try {
+    parsed = MomentsEditJson.safeParse(JSON.parse(body));
+  } catch {
+    return null;
+  }
+  if (!parsed.success) return null;
+  const byId = new Map(input.moments.map((m) => [m.submissionId, m]));
+  const ids = parsed.data.moments.map((m) => m.id);
+  if (new Set(ids).size !== ids.length || ids.some((id) => !byId.has(id))) return null;
+  if (ids.length < Math.ceil(input.moments.length / 2)) return null;
+  if (!onlyKnownNumbers(parsed.data.moments.map((m) => m.caption).join('\n'), momentFacts(input))) return null;
+  return parsed.data.moments.map((m) => ({ ...byId.get(m.id)!, caption: m.caption }));
+}
+
+export const momentsEdit: AiFunction<FanRecap> = {
+  name: 'momentsEdit',
+  // Tried in order; a provider without a key in env is skipped. A short JSON answer over at most 8 lines.
+  routes: [
+    { model: 'google:gemini-3.8-flash', reasoning: 'low', maxOutputTokens: 600 },
+    { model: 'openai:gpt-5.4-mini', reasoning: 'low', maxOutputTokens: 600 },
+    { model: 'anthropic:claude-haiku-5-5', reasoning: 'low', maxOutputTokens: 600 },
+  ],
+  system: momentsEditSystem,
+  prompt: (input) => momentFacts(input).join('\n'),
+  accept: (text, input) => editedMoments(text, input) !== null,
+  // Without a model, the domain's time order and template captions stand.
+  stub: ({ moments }) => JSON.stringify({ moments: moments.map((m) => ({ id: m.submissionId, caption: m.caption })) }),
 };

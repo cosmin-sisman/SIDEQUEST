@@ -673,3 +673,37 @@ export const NightRecap = z.object({
   aiAssisted: z.boolean(),
 });
 export type NightRecap = z.infer<typeof NightRecap>;
+
+// ─── Recaps from fans' moments (#75) ─────────────────────────────────────────
+
+/** An approved photo or clip a fan shared, with consent for the recap's audience. */
+export const FanMoment = z.object({
+  submissionId: Id,
+  questId: Id,
+  kind: z.enum(['photo', 'clip']),
+  mediaId: Id,
+  artistId: Id.nullable(),
+  stageZoneId: Id.nullable(),
+  festivalTime: IsoDateTime,
+});
+export type FanMoment = z.infer<typeof FanMoment>;
+
+/**
+ * GET /api/artists/{id}/fan-recap and GET /api/org/fan-recap: up to 8 moments in story order, each
+ * with a short caption. Only moments approved by moderation and consented for this audience at
+ * upload. The order and captions come from a template; the API may let a model choose and order
+ * them (`aiEdited`). A model never generates people, faces or voices.
+ */
+export const FanRecap = z.object({
+  audience: z.enum(['artist', 'festival']),
+  artistId: Id.nullable(),
+  title: z.string(),
+  tagline: z.string(),
+  moments: z.array(FanMoment.extend({ caption: z.string() })).max(8),
+  /** Every moment this audience may use, before the pick of 8. */
+  shared: z.number().int().nonnegative(),
+  aiEdited: z.boolean(),
+  /** A generated abstract background for the first card (no people), when a provider made one. */
+  titleCard: z.object({ url: z.url() }).nullable(),
+});
+export type FanRecap = z.infer<typeof FanRecap>;

@@ -7,6 +7,7 @@ import { brandRoutes } from './brand';
 import { campaignRoutes } from './campaign';
 import { checkinRoutes } from './checkin';
 import { fanRoutes } from './fan';
+import { fanRecapRoutes } from './fan-recap';
 import { fraudRoutes } from './fraud';
 import { orgRoutes } from './org';
 import { questRoutes } from './quests';
@@ -15,7 +16,7 @@ import { domainFn, type DomainApp, type Route } from './route';
 import { sessionRoutes } from './session';
 
 /** Every route of the API. A slice's routes live in its own file. */
-export const routes: Route[] = [...sessionRoutes, ...fanRoutes, ...checkinRoutes, ...orgRoutes, ...campaignRoutes, ...brandRoutes, ...fraudRoutes, ...recapRoutes, ...artistRoutes, ...questRoutes];
+export const routes: Route[] = [...sessionRoutes, ...fanRoutes, ...checkinRoutes, ...orgRoutes, ...campaignRoutes, ...brandRoutes, ...fraudRoutes, ...recapRoutes, ...artistRoutes, ...questRoutes, ...fanRecapRoutes];
 
 
 function parse(schema: Route['body'], value: unknown, what: string): Record<string, unknown> {
