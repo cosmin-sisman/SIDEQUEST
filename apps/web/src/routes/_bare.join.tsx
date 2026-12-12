@@ -1,35 +1,46 @@
-import { JoinResponse } from '@sidequest/contracts'
+import { JoinResponse, SocialProvider } from '@sidequest/contracts'
 import { useMutation } from '@tanstack/react-query'
 import { createFileRoute, Link, redirect, useRouter } from '@tanstack/react-router'
 import { useMemo, useState, type FormEvent } from 'react'
+import { z } from 'zod'
 import { api, ApiError } from '@/api/client'
 import { adminCopy } from '@/copy/admin'
 import { errorText, fan as copy } from '@/copy/fan'
+import { signin } from '@/copy/signin'
 import { Button, Chip, Logo } from '@/ds'
 import { useFestival } from '@/fan/data'
 import '@/fan/fan.css'
-import { getFan, setFan } from '@/session'
+import { getFan } from '@/session'
+import { nextOf, useEnterFan, useFanSocial, useRegister, useSendCode } from '@/signin/data'
+import { CodeStep, Field } from '@/signin/parts'
 
-/** Only a path inside the app, such as `/c/<token>` from the QR landing. */
-const safeNext = (value: unknown) =>
-  typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : undefined
+/** What the social step of the sign-in page handed over. */
+const handedOver = (state: unknown) => state as { credential?: string; name?: string }
 
 export const Route = createFileRoute('/_bare/join')({
-  validateSearch: (search: Record<string, unknown>): { next?: string } => {
-    const next = safeNext(search.next)
-    return next ? { next } : {}
+  validateSearch: (search: Record<string, unknown>): { next?: string; with?: 'email' | SocialProvider } => {
+    const way = z.enum(['email', ...SocialProvider.options]).safeParse(search.with)
+    return { ...nextOf(search), ...(way.success ? { with: way.data } : {}) }
   },
-  beforeLoad: ({ search }) => {
+  beforeLoad: ({ search, location }) => {
     if (getFan()) throw redirect({ href: search.next ?? '/now', replace: true })
+    // A social step that was lost (a reload) starts over from the sign-in page.
+    const { next, with: way } = search
+    if (way && way !== 'email' && !handedOver(location.state).credential) throw redirect({ to: '/login', search: next ? { next } : {}, replace: true })
   },
   component: JoinScreen,
 })
 
 function JoinScreen() {
-  const { next } = Route.useSearch()
+  const { next, with: way } = Route.useSearch()
   const router = useRouter()
+  const enter = useEnterFan(next)
+  const [handed] = useState(() => handedOver(router.state.location.state))
+  const provider = way && way !== 'email' ? way : undefined
   const festival = useFestival()
-  const [nickname, setNickname] = useState('')
+  const [nickname, setNickname] = useState(handed.name ?? '')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [genres, setGenres] = useState<string[]>([])
   const [artistIds, setArtistIds] = useState<string[]>([])
   const [isAdult, setIsAdult] = useState(false)
@@ -42,29 +53,62 @@ function JoinScreen() {
   const toggle = (list: string[], set: (v: string[]) => void, id: string) =>
     set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
 
-  const join = useMutation({
-    mutationFn: () =>
-      api.post('/api/users', { nickname: nickname.trim(), genres, artistIds, isAdult }, JoinResponse),
-    onSuccess: (joined) => {
-      setFan({ id: joined.fan.id, nickname: joined.fan.nickname, token: joined.token })
-      router.history.replace(next ?? '/now')
-    },
-  })
+  const profile = { nickname: nickname.trim(), genres, artistIds, isAdult }
+  const asGuest = useMutation({ mutationFn: () => api.post('/api/users', profile, JoinResponse), onSuccess: enter })
+  const social = useFanSocial()
+  const send = useSendCode()
+  const register = useRegister()
+  const sendCode = () => send.mutate({ email, purpose: 'fan_sign_up' }, { onSuccess: () => register.reset() })
 
-  const valid = nickname.trim().length >= 2 && nickname.trim().length <= 20 && consent
+  const named = nickname.trim().length >= 2 && nickname.trim().length <= 20
+  const valid = named && consent && (way !== 'email' || (email.includes('@') && password.length >= 10))
+  const pending = asGuest.isPending || social.isPending || send.isPending
+  const error = asGuest.error ?? social.error ?? send.error
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (valid) join.mutate()
+    if (!valid) return
+    if (way === 'email') return sendCode()
+    if (!provider) return asGuest.mutate()
+    social.mutate({ provider, credential: handed.credential ?? '', join: profile }, { onSuccess: (answer) => answer.status === 'in' && enter(answer) })
   }
 
+  if (send.data) {
+    return (
+      <CodeStep
+        surface="night"
+        email={email}
+        sent={send.data}
+        pending={register.isPending}
+        error={register.error ?? send.error}
+        onCode={(code) => register.mutate({ challengeId: send.data.challengeId, code, password, join: profile }, { onSuccess: enter })}
+        onAgain={sendCode}
+        onChange={() => send.reset()}
+      />
+    )
+  }
   return (
     <form className="fan-stack" onSubmit={submit}>
-      <Logo />
-      <h1 className="Display-XL">{copy.join.title}</h1>
-      <p className="Body-M fan-muted">{copy.join.lead}</p>
+      <div className="fan-between">
+        <Logo />
+        <Link to="/login" search={next ? { next } : {}} className="fan-link">
+          {signin.register.haveAccount}
+        </Link>
+      </div>
+      <h1 className="Display-XL">{way ? signin.register.title : copy.join.title}</h1>
+      <p className="Body-M fan-muted">{provider ? signin.register.from(provider) : way ? signin.register.lead : copy.join.lead}</p>
 
       <section className="fan-section">
         <p className="Label fan-eyebrow">{copy.join.step(1)}</p>
+        {way === 'email' && (
+          <>
+            <Field label={signin.fan.email}>
+              <input className="fan-input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </Field>
+            <Field label={signin.fan.password} hint={signin.register.passwordHint}>
+              <input className="fan-input" type="password" required minLength={10} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </Field>
+          </>
+        )}
         <label className="fan-stack" style={{ gap: 'var(--space-8)' }}>
           <span className="Title-S">{copy.join.nickname}</span>
           <input
@@ -121,14 +165,22 @@ function JoinScreen() {
         </label>
       </section>
 
-      {join.error && (
+      {error && (
         <p className="Body-S fan-note fan-note--error" role="alert">
-          {join.error instanceof ApiError ? join.error.message || errorText(join.error.code) : errorText(undefined)}
+          {error instanceof ApiError ? error.message || errorText(error.code) : errorText(undefined)}
         </p>
       )}
-      <Button type="submit" block disabled={!valid || join.isPending}>
-        {next?.startsWith('/c/') ? copy.join.submitFromQr : copy.join.submit}
+      <Button type="submit" block disabled={!valid || pending}>
+        {way ? signin.register.submit : next?.startsWith('/c/') ? copy.join.submitFromQr : copy.join.submit}
       </Button>
+      {!way && (
+        <p className="Body-S fan-muted">
+          {signin.register.guestHint}{' '}
+          <Link to="/join" search={{ ...(next ? { next } : {}), with: 'email' }} className="fan-link">
+            {signin.register.upgrade}
+          </Link>
+        </p>
+      )}
       <Link to="/admin" className="Caption fan-staff">
         {adminCopy.joinLink}
       </Link>

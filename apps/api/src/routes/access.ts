@@ -6,6 +6,7 @@ import {
   PatchFestivalRequest,
   PatchSettingsRequest,
   SetPermissionRequest,
+  SetUpAccountRequest,
   StartSupportRequest,
 } from '@sidequest/contracts';
 import { get, patch, post } from './route';
@@ -18,7 +19,7 @@ export const accessRoutes = [
   get('/api/settings', 'public', 'access', 'publicSettings'),
   // The invitation's token travels in the body, never in the URL, so no log keeps it.
   post('/api/auth/invitation', 'public', 'access', 'invitation', { body: AcceptInvitationRequest }),
-  post('/api/auth/accept', 'public', 'access', 'accept', { body: AcceptInvitationRequest }),
+  post('/api/auth/accept', 'public', 'access', 'accept', { body: SetUpAccountRequest }),
   get('/api/auth/me', staff, 'access', 'me'),
 
   get('/api/team', staff, 'access', 'team'),

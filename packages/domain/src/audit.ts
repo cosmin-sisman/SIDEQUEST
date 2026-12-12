@@ -43,7 +43,9 @@ export function auditEntry(event: StoredEvent, access: AccessState, content: Fes
       return { module: 'team', text: `Cancelled the invitation for ${name ?? invitationId}` };
     }
     case 'invitation_accepted':
-      return { module: 'team', text: 'Accepted the invitation' };
+      return { module: 'team', text: 'Set up the account from the invitation' };
+    case 'staff_signed_in':
+      return { module: 'team', text: 'Signed in with a code' };
     case 'account_updated': {
       const { accountId, ...patch } = payloadOf(event, 'account_updated')!;
       const before = account(accountId)!;

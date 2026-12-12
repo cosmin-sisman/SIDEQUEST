@@ -33,10 +33,10 @@ beforeEach(() => {
 })
 
 describe('the / route', () => {
-  it('sends a visitor without a session to /join', async () => {
+  it('sends a visitor without a session to /login', async () => {
     const { router } = routerAt('/')
     await router.load()
-    expect(router.state.location.pathname).toBe('/join')
+    expect(router.state.location.pathname).toBe('/login')
   })
 
   it('sends a fan with a session to /now', async () => {

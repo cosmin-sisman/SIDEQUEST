@@ -106,13 +106,16 @@ export const InviteRequest = z.object({
 });
 export type InviteRequest = z.infer<typeof InviteRequest>;
 /** The link's token is shown once; only its hash is kept. */
-export const InviteResponse = z.object({ invitation: Invitation, token: z.string().min(32) });
+export const InviteResponse = z.object({ invitation: Invitation, token: z.string().min(32), mailed: z.boolean() });
 export type InviteResponse = z.infer<typeof InviteResponse>;
 /** GET /api/auth/invitations/{token}: what the invited person sees before accepting. */
 export const InvitationPreview = z.object({ invitation: Invitation, festivalName: z.string().nullable(), scopeName: z.string().nullable() });
 export type InvitationPreview = z.infer<typeof InvitationPreview>;
 export const AcceptInvitationRequest = z.object({ token: z.string().min(32) });
 export type AcceptInvitationRequest = z.infer<typeof AcceptInvitationRequest>;
+/** POST /api/auth/accept: the name is the person's to correct. */
+export const SetUpAccountRequest = AcceptInvitationRequest.extend({ name: z.string().trim().min(2).max(40).optional() });
+export type SetUpAccountRequest = z.infer<typeof SetUpAccountRequest>;
 export const AcceptInvitationResponse = z.object({ account: Account, token: z.string().min(32) });
 export type AcceptInvitationResponse = z.infer<typeof AcceptInvitationResponse>;
 

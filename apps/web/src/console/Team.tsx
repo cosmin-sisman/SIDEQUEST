@@ -2,9 +2,11 @@
 // and a brand (its own people). The server decides who is in the list.
 import { RoleId, type Account, type InviteResponse, type RoleLevel } from '@sidequest/contracts'
 import { LEVEL } from '@sidequest/domain'
-import { useRouter } from '@tanstack/react-router'
+import { Link, useRouter } from '@tanstack/react-router'
 import { useState, type FormEvent } from 'react'
+import { apiMode } from '@/api/client'
 import { access, levelNames, roleNames } from '@/copy/access'
+import { signin } from '@/copy/signin'
 import { Button, Chip } from '@/ds'
 import { homeOf, useAccess, useCan, useInvite, usePatchAccount, useRevoke, useStartSupport, useTeam } from './access'
 import { PersonAvatar, useScopeNames } from './Account'
@@ -224,7 +226,12 @@ function InviteForm({ level, superAdmin, scopeIds }: { level: RoleLevel; superAd
               {copy.openLink}
             </a>
           </div>
-          <p className="Body-S console__muted">{copy.linkNote}</p>
+          <p className="Body-S console__muted">{made.mailed ? copy.mailed(made.invitation.emailMasked) : copy.linkNote}</p>
+          {made.mailed && apiMode === 'mock' && (
+            <Link to="/mail" target="_blank" className="tabs__tab">
+              {signin.demo.all}
+            </Link>
+          )}
         </div>
       )}
     </Panel>

@@ -225,7 +225,7 @@ describe('rewards', () => {
 
     // The two self-confirmed quests, through award, as the fan slice calls it.
     const state = await app.state();
-    const ctx = { content, secret: SECRET, newId: () => 'x', nowMs: clock.now, festivalNowMs: Date.parse('2027-07-10T21:20:00+03:00') };
+    const ctx = { content, secret: SECRET, newId: () => 'x', nowMs: clock.now, canMail: false, festivalNowMs: Date.parse('2027-07-10T21:20:00+03:00') };
     const events = [...award(state, ctx, 'f-mara', 'q-3', 'self'), ...award(state, ctx, 'f-mara', 'q-4', 'self')];
     expect(events.map((e) => [e.type, e.payload.method, e.payload.pointsAwarded])).toEqual([
       ['quest_completed', 'self', 20],

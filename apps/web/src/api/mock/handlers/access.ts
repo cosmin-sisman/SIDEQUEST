@@ -8,6 +8,7 @@ import {
   PatchSettingsRequest,
   RoleId,
   SetPermissionRequest,
+  SetUpAccountRequest,
   StartSupportRequest,
 } from '@sidequest/contracts'
 import { actorOf, mockApp } from '../host'
@@ -17,10 +18,11 @@ import { defineHandlers } from '../registry'
 export const handlers = defineHandlers({
   'GET /api/settings': (c) => mockApp().access.publicSettings(actorOf(c), undefined),
   'POST /api/auth/invitation': (c) => mockApp().access.invitation(actorOf(c), parseBody(AcceptInvitationRequest, c.body)),
-  'POST /api/auth/accept': (c) => mockApp().access.accept(actorOf(c), parseBody(AcceptInvitationRequest, c.body)),
+  'POST /api/auth/accept': (c) => mockApp().access.accept(actorOf(c), parseBody(SetUpAccountRequest, c.body)),
   'GET /api/auth/me': (c) => mockApp().access.me(actorOf(c), undefined),
   // The sign-in page's list of people, in the demo only: the API has no such route.
   'GET /api/demo/accounts': () => mockApp().access.demoAccounts({ kind: 'system' }, undefined),
+
 
   'GET /api/team': (c) => mockApp().access.team(actorOf(c), undefined),
   'POST /api/team/invitations': (c) => mockApp().access.invite(actorOf(c), parseBody(InviteRequest, c.body)),

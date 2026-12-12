@@ -152,6 +152,12 @@
   color: var(--color-accent-lime);
 }
 
+.fan-now__me {
+  color: inherit;
+  text-decoration: none;
+  min-height: 44px;
+}
+
 /* ─── Now: phone order, and two columns from 1024 px ───────────────────────
    Below 1024 px the two column wrappers are display: contents, so every block is
    a child of .fan-stack again and `order` keeps the phone order of the screen. */

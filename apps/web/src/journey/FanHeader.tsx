@@ -1,4 +1,6 @@
+import { Link } from '@tanstack/react-router'
 import { fan as copy } from '@/copy/fan'
+import { signin } from '@/copy/signin'
 import { Avatar, Points } from '@/ds'
 import { useMe } from '@/fan/data'
 import { Bell, PhoneAsk } from '@/notify/Notify'
@@ -9,10 +11,10 @@ export function FanHeader() {
   return (
     <>
       <header className="fan-between fan-now__header">
-        <div className="fan-row">
+        <Link to="/account" className="fan-row fan-now__me" aria-label={signin.account.open}>
           <Avatar initials={(me.data?.nickname ?? '?').slice(0, 2)} color="violet" label={me.data?.nickname} />
           <h1 className="Title-M">{me.data ? copy.now.hello(me.data.nickname) : ' '}</h1>
-        </div>
+        </Link>
         <div className="fan-row">
           {me.data && <Points value={me.data.points} />}
           <Bell />

@@ -1,18 +1,20 @@
 // Who is signed in, on every staff screen: the sign-in page, the bar in the header, and the door
 // that stays closed for a role.
 import { LEVEL } from '@sidequest/domain'
-import type { Account, RoleLevel } from '@sidequest/contracts'
+import type { AccessMe, Account, RoleLevel } from '@sidequest/contracts'
 import { Link, useRouter } from '@tanstack/react-router'
 import { useState, type FormEvent } from 'react'
 import { z } from 'zod'
-import { DEMO_ACCOUNT } from '@/api/mock'
 import { api, apiMode } from '@/api/client'
 import { access as copy, levelNames, roleNames } from '@/copy/access'
+import { signin } from '@/copy/signin'
 import { Avatar, Button, Chip } from '@/ds'
 import { homeOf, useAccess, useDemoAccounts, useEndSupport, useSession } from './access'
 import { useFestival } from './api'
 import { formatTime } from './time'
 import { clearStaffKey, setStaffKey, type StaffRole } from '@/session'
+import { useSendCode, useSignInOptions, useStaffCode } from '@/signin/data'
+import { CodeStep, Field, Refusal } from '@/signin/parts'
 import './access.css'
 
 const LEVELS: RoleLevel[] = ['platform', 'festival', 'brand', 'artist', 'station']
@@ -41,29 +43,103 @@ export function useEnter() {
 /** The role key a screen also accepts (spec §5), and a read that proves it. */
 export type RoleKey = { role: StaffRole; probe: string }
 
+/** Staff sign in with a code sent to their email; a screen that takes a role key still offers it. */
 export function SignIn({ roleKey }: { roleKey?: RoleKey }) {
-  return apiMode === 'mock' ? <PickPerson /> : <EnterKey roleKey={roleKey} />
-}
-
-/** The demo's way in: pick one of the invented people. */
-function PickPerson() {
-  const people = useDemoAccounts().data ?? []
-  const scopeName = useScopeNames()
-  const enter = useEnter()
+  const options = useSignInOptions().data
+  const me = useAccess().data
+  if (!options) return null
   return (
     <div className="console">
+      {me && <SignedIn me={me} />}
+      {options.mail && <ByCode />}
+      {apiMode === 'http' && <EnterKey roleKey={roleKey} secondary={options.mail} />}
+    </div>
+  )
+}
+
+function SignedIn({ me }: { me: AccessMe }) {
+  const { signOut } = useSession()
+  const router = useRouter()
+  return (
+    <div className="who__now">
+      <span className="Title-S access__grow">{signin.staff.signedIn(me.account.name)}</span>
+      <Button kind="ink" icon={false} onClick={() => void router.navigate({ href: homeOf(me) })}>
+        {signin.staff.home}
+      </Button>
+      <Button kind="secondary" icon={false} onClick={() => void signOut()}>
+        {signin.staff.signOut}
+      </Button>
+    </div>
+  )
+}
+
+function ByCode() {
+  const enter = useEnter()
+  const send = useSendCode()
+  const byCode = useStaffCode()
+  const [email, setEmail] = useState('')
+  const sendTo = (to: string) => {
+    setEmail(to)
+    send.mutate({ email: to, purpose: 'staff' }, { onSuccess: () => byCode.reset() })
+  }
+  if (send.data) {
+    const { challengeId } = send.data
+    return (
+      <CodeStep
+        surface="paper"
+        email={email}
+        sent={send.data}
+        pending={byCode.isPending}
+        error={byCode.error ?? send.error}
+        onCode={(code) => byCode.mutate({ challengeId, code }, { onSuccess: ({ token }) => void enter(token) })}
+        onAgain={() => sendTo(email)}
+        onChange={() => send.reset()}
+      />
+    )
+  }
+  return (
+    <>
+      <form
+        className="signin"
+        onSubmit={(event) => {
+          event.preventDefault()
+          sendTo(email)
+        }}
+      >
+        <h1 className="Display-L">{signin.staff.title}</h1>
+        <p className="Body-M console__muted">{signin.staff.lead}</p>
+        <Field label={signin.staff.email}>
+          <input className="console__input access__text" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </Field>
+        <Refusal error={send.error} />
+        <Button kind="ink" type="submit" block disabled={send.isPending}>
+          {signin.staff.send}
+        </Button>
+        <p className="Body-S console__muted">{signin.staff.firstTime}</p>
+      </form>
+      {apiMode === 'mock' && <DemoTeam onPick={sendTo} />}
+    </>
+  )
+}
+
+/** The demo's invented people: one tap types their address. */
+function DemoTeam({ onPick }: { onPick: (email: string) => void }) {
+  const people = useDemoAccounts().data ?? []
+  const scopeName = useScopeNames()
+  return (
+    <section className="who">
       <div>
-        <h1 className="Display-L">{copy.signIn.title}</h1>
-        <p className="Body-M console__muted">{copy.signIn.lead}</p>
+        <h2 className="Title-M">{signin.staff.demoTitle}</h2>
+        <p className="Body-S console__muted">{signin.staff.demoLead}</p>
       </div>
       {LEVELS.map((level) => (
-        <section key={level} className="who">
-          <h2 className="Label console__eyebrow console__muted">{levelNames[level]}</h2>
+        <div key={level} className="who">
+          <h3 className="Label console__eyebrow console__muted">{levelNames[level]}</h3>
           <div className="who__list">
             {people
               .filter((a) => LEVEL[a.membership.role] === level)
               .map((a) => (
-                <button key={a.id} type="button" className="who__card" disabled={a.status === 'suspended'} onClick={() => void enter(`${DEMO_ACCOUNT}${a.id}`)}>
+                <button key={a.id} type="button" className="who__card" disabled={a.status === 'suspended'} onClick={() => onPick(a.email)}>
                   <PersonAvatar name={a.name} />
                   <span className="who__text">
                     <span className="Title-S">{a.name}</span>
@@ -73,15 +149,14 @@ function PickPerson() {
                 </button>
               ))}
           </div>
-        </section>
+        </div>
       ))}
-      <p className="Body-S console__muted">{copy.signIn.demoNote}</p>
-    </div>
+    </section>
   )
 }
 
 /** An account's session or, on a screen that takes one, a role key. Tried once, so a wrong key never gets past the gate. */
-function EnterKey({ roleKey }: { roleKey?: RoleKey | undefined }) {
+function EnterKey({ roleKey, secondary }: { roleKey?: RoleKey | undefined; secondary: boolean }) {
   const enter = useEnter()
   const [key, setKey] = useState('')
   const [error, setError] = useState<Error | null>(null)
@@ -105,11 +180,11 @@ function EnterKey({ roleKey }: { roleKey?: RoleKey | undefined }) {
   }
   return (
     <form className="console console__gate" onSubmit={submit}>
-      <h1 className="Display-L">{copy.signIn.keyTitle}</h1>
+      <h1 className={secondary ? 'Title-M' : 'Display-L'}>{secondary ? signin.staff.keyTitle : copy.signIn.keyTitle}</h1>
       <p className="Body-M console__muted">{copy.signIn.keyLead}</p>
       <label className="console__field">
         <span className="Label">{copy.signIn.keyLabel}</span>
-        <input className="console__input" type="password" value={key} onChange={(e) => setKey(e.target.value)} autoFocus />
+        <input className="console__input" type="password" value={key} onChange={(e) => setKey(e.target.value)} autoFocus={!secondary} />
       </label>
       <Button kind="ink" type="submit">
         {copy.signIn.open}

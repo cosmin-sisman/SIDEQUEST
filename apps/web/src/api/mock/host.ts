@@ -7,6 +7,7 @@ import { aurora } from '@sidequest/content';
 import { createApp, newEvent, type App, type EventLog, type NewEvent } from '@sidequest/domain';
 import { publish } from '@/live/bus';
 import { clearFan } from '@/session';
+import { deliver, demoSocial, emptyMailbox } from './mailbox';
 import type { MockContext } from './registry';
 
 export const LOG_KEY = 'sq-log';
@@ -56,6 +57,8 @@ export function mockApp(): App {
     secret: 'sidequest-mock-secret',
     now: () => Date.now(),
     newId: () => crypto.randomUUID(),
+    mail: deliver,
+    social: demoSocial,
   });
   startLiveUpdates(app);
   startTicking(app);
@@ -76,6 +79,7 @@ export function actorOf(c: MockContext): Actor {
  */
 export function resetMock(): void {
   localStorage.removeItem(LOG_KEY);
+  emptyMailbox();
   seedLog(0);
   restartTab();
 }

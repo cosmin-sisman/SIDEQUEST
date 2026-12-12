@@ -47,7 +47,7 @@ describe('campaign', () => {
     expect(state.campaign.waves[0]!.fanIds).toEqual(FANS);
 
     for (const fanId of ['f-1', 'f-2', 'f-3']) {
-      const invite = campaign.invite(await app.state(), { content: aurora, secret: 's', newId: () => 'x', nowMs: REAL_START, festivalNowMs: Date.parse(aurora.demoOpensAt) }, fanId);
+      const invite = campaign.invite(await app.state(), { content: aurora, secret: 's', newId: () => 'x', nowMs: REAL_START, canMail: false, festivalNowMs: Date.parse(aurora.demoOpensAt) }, fanId);
       expect(invite?.questId).toBe('q-pulse');
       await app.campaign.answerInvite(fanActor(fanId), { waveId: invite!.waveId, action: 'open' });
       const started = await app.campaign.startQuest(fanActor(fanId), { questId: 'q-pulse' });
@@ -104,7 +104,7 @@ describe('campaign', () => {
     await app.campaign.setCampaign(organizer, { questId: 'q-volta-charge', active: true });
     const wave = (await app.state()).campaign.waves[0]!;
     await app.campaign.answerInvite(fanActor('f-2'), { waveId: wave.waveId, action: 'dismiss' });
-    const ctx = { content: aurora, secret: 's', newId: () => 'x', nowMs: REAL_START, festivalNowMs: Date.parse(aurora.demoOpensAt) };
+    const ctx = { content: aurora, secret: 's', newId: () => 'x', nowMs: REAL_START, canMail: false, festivalNowMs: Date.parse(aurora.demoOpensAt) };
     expect(campaign.invite(await app.state(), ctx, 'f-2')).toBeNull();
     expect(campaign.invite(await app.state(), ctx, 'f-3')?.questId).toBe('q-volta-charge');
   });

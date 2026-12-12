@@ -8,6 +8,7 @@ import type {
   Actor,
   AuditRow,
   CreateFestivalRequest,
+  DemoPerson,
   Festival,
   FestivalAdmin,
   FestivalModule,
@@ -29,6 +30,7 @@ import type {
   RoleId,
   RoleView,
   SetPermissionRequest,
+  SetUpAccountRequest,
   StartSupportRequest,
   StoredEvent,
   SupportVisit,
@@ -41,18 +43,22 @@ import * as fan from './fan';
 import * as fraud from './fraud';
 import * as notify from './notify';
 import * as partners from './partners';
-import { FESTIVALS, LIVE_FESTIVAL, PEOPLE, SETTINGS } from './platform-seed';
-import { hashToken } from './session';
+import { FESTIVALS, LIVE_FESTIVAL, PEOPLE, PEOPLE_EMAILS, SETTINGS } from './platform-seed';
+import { emailHash, hashToken, maskEmail, newToken } from './secrets';
 import type { State } from './state';
 
-type StoredInvitation = { invitation: Invitation; tokenHash: string };
+type StoredInvitation = { invitation: Invitation; tokenHash: string; emailHash?: string | undefined };
+/** A staff session ends by itself after this long (spec §10.5). */
+const SESSION_HOURS = 12;
 type AuditLine = Omit<AuditRow, 'who' | 'role'> & { actor: Actor };
 
 export interface AccessState {
   accounts: Account[];
   invitations: StoredInvitation[];
-  /** SHA-256 of an accepted invitation's session token → account id. */
-  sessions: Record<string, string>;
+  /** SHA-256 of each session's token → whose it is and until when. */
+  sessions: Record<string, { accountId: string; untilMs: number }>;
+  /** The keyed hash of an accepted invitation's address → account id. */
+  idByEmail: Record<string, string>;
   /** What the super admin changed in the matrix, `role:module.action` → allowed. */
   changed: Record<string, boolean>;
   festivals: FestivalAdmin[];
@@ -68,6 +74,7 @@ export const initial: AccessState = {
   accounts: PEOPLE,
   invitations: [],
   sessions: {},
+  idByEmail: {},
   changed: {},
   festivals: FESTIVALS,
   settings: SETTINGS,
@@ -80,6 +87,8 @@ const replace = <T extends { id: string }>(list: T[], id: string, change: (item:
 const setInvitation = (list: StoredInvitation[], id: string, status: Invitation['status']) =>
   list.map((x) => (x.invitation.id === id ? { ...x, invitation: { ...x.invitation, status } } : x));
 
+const sessionOf = (accountId: string, event: StoredEvent) => ({ accountId, untilMs: Date.parse(event.at) + SESSION_HOURS * 60 * 60_000 });
+
 function reduceOwn(state: AccessState, event: StoredEvent): AccessState {
   const invited = payloadOf(event, 'account_invited');
   if (invited) return { ...state, invitations: [...state.invitations, invited] };
@@ -87,14 +96,23 @@ function reduceOwn(state: AccessState, event: StoredEvent): AccessState {
   if (revoked) return { ...state, invitations: setInvitation(state.invitations, revoked.invitationId, 'revoked') };
   const accepted = payloadOf(event, 'invitation_accepted');
   if (accepted) {
-    const { name, emailMasked, membership } = state.invitations.find((x) => x.invitation.id === accepted.invitationId)!.invitation;
-    const account: Account = { id: accepted.accountId, name, emailMasked, membership, status: 'active', lastActionAt: null };
+    const { invitation, emailHash: hash } = state.invitations.find((x) => x.invitation.id === accepted.invitationId)!;
+    const { name, emailMasked, membership } = invitation;
+    const account: Account = { id: accepted.accountId, name: accepted.name ?? name, emailMasked, membership, status: 'active', lastActionAt: null };
     return {
       ...state,
       accounts: [...state.accounts, account],
       invitations: setInvitation(state.invitations, accepted.invitationId, 'accepted'),
-      sessions: { ...state.sessions, [accepted.sessionHash]: account.id },
+      sessions: { ...state.sessions, [accepted.sessionHash]: sessionOf(account.id, event) },
+      idByEmail: hash ? { ...state.idByEmail, [hash]: account.id } : state.idByEmail,
     };
+  }
+  const signedIn = payloadOf(event, 'staff_signed_in');
+  if (signedIn) return { ...state, sessions: { ...state.sessions, [signedIn.sessionHash]: sessionOf(signedIn.accountId, event) } };
+  const ended = payloadOf(event, 'signed_out');
+  if (ended) {
+    const { [ended.tokenHash]: _gone, ...sessions } = state.sessions;
+    return { ...state, sessions };
   }
   const account = payloadOf(event, 'account_updated');
   if (account) {
@@ -268,10 +286,11 @@ export function nameOf(access: AccessState, content: Festival, actor: Actor): st
 const invitationNow = (invitation: Invitation, nowMs: number): Invitation =>
   invitation.status === 'open' && Date.parse(invitation.expiresAt) <= nowMs ? { ...invitation, status: 'expired' } : invitation;
 
-/** `ana@aurora.test` → `a•••@•••.test`: enough to recognise it, not enough to write to it. */
-export function maskEmail(email: string): string {
-  const [local = '', domain = ''] = email.split('@');
-  return `${local.slice(0, 1)}•••@•••.${domain.split('.').at(-1)}`;
+/** The account an address belongs to. The demo's invented people have theirs in the seed. */
+export async function accountByEmail(access: AccessState, secret: string, hash: string): Promise<Account | null> {
+  let id = access.idByEmail[hash];
+  for (const [seeded, email] of Object.entries(PEOPLE_EMAILS)) if (!id && (await emailHash(secret, email)) === hash) id = seeded;
+  return access.accounts.find((a) => a.id === id) ?? null;
 }
 
 // ─── Whose accounts a person manages ─────────────────────────────────────────
@@ -319,8 +338,10 @@ function checkedMembership(content: Festival, access: AccessState, input: Invite
 // ─── Queries ─────────────────────────────────────────────────────────────────
 
 /** The account behind a session token, or null. Hosts call it with the system actor. */
-const accountIdForToken: Query<{ token: string }, string | null> = async (state, _ctx, _actor, { token }) =>
-  state.access.sessions[await hashToken(token)] ?? null;
+const accountIdForToken: Query<{ token: string }, string | null> = async (state, ctx, _actor, { token }) => {
+  const session = state.access.sessions[await hashToken(token)];
+  return session && session.untilMs > ctx.nowMs ? session.accountId : null;
+};
 
 /** GET /api/auth/me */
 const me: Query<void, AccessMe> = (state, ctx, actor) => {
@@ -436,22 +457,23 @@ const invitation: Query<{ token: string }, InvitationPreview> = async (state, ct
 };
 
 /** The accounts the demo's sign-in page offers. Only the mock host serves it: the API has no such route. */
-const demoAccounts: Query<void, Account[]> = (state) => state.access.accounts;
+const demoAccounts: Query<void, DemoPerson[]> = (state) =>
+  state.access.accounts.flatMap((a) => (PEOPLE_EMAILS[a.id] ? [{ ...a, email: PEOPLE_EMAILS[a.id]! }] : []));
 
 export const queries = { accountIdForToken, me, team, accounts: team, roles, festivals, settings, publicSettings, overview, audit, invitation, demoAccounts } satisfies Record<string, Query<any, any>>;
 
 // ─── Commands ────────────────────────────────────────────────────────────────
 
 const HOUR = 60 * 60_000;
-/** Two random ids: 244 random bits, like a fan's token. */
-const newToken = (ctx: Ctx) => `${ctx.newId()}${ctx.newId()}`.replaceAll('-', '');
 const iso = (ms: number) => new Date(ms).toISOString();
 
-/** POST /api/team/invitations: the link's token comes back once; only its hash is recorded. */
+/** POST /api/team/invitations: the link goes to the person's email, and comes back once to copy; only its hash is recorded. */
 const invite: Command<InviteRequest, InviteResponse> = async (state, ctx, actor, input) => {
   const membership = checkedMembership(ctx.content, state.access, input);
   if (!reach(state, actor, 'create')(membership)) throw new DomainError('forbidden', 'You cannot invite someone there.');
   requireGrantable(state, actor, input.role);
+  const hash = await emailHash(ctx.secret, input.email);
+  if (await accountByEmail(state.access, ctx.secret, hash)) throw new DomainError('already_done', 'This email already has an account.');
   const token = newToken(ctx);
   const created: Invitation = {
     id: `inv-${ctx.newId()}`,
@@ -462,7 +484,18 @@ const invite: Command<InviteRequest, InviteResponse> = async (state, ctx, actor,
     expiresAt: iso(ctx.nowMs + state.access.settings.invitationDays * 24 * HOUR),
     invitedBy: nameOf(state.access, ctx.content, actor),
   };
-  return { events: [newEvent('account_invited', actor, { invitation: created, tokenHash: await hashToken(token) })], result: { invitation: created, token } };
+  return {
+    events: [newEvent('account_invited', actor, { invitation: created, tokenHash: await hashToken(token), emailHash: hash })],
+    result: { invitation: created, token, mailed: ctx.canMail },
+    mail: [
+      {
+        to: input.email,
+        subject: `${created.invitedBy} invited you to SIDEQUEST`,
+        text: `Hi, ${input.name}. Open the link to set up your account. It works once, for ${state.access.settings.invitationDays} days. After that you sign in with a code we send to this address.`,
+        link: `/invite/${token}`,
+      },
+    ],
+  };
 };
 
 /** POST /api/team/invitations/{id}/revoke */
@@ -474,13 +507,15 @@ const revokeInvitation: Command<{ invitationId: string }, null> = (state, ctx, a
 };
 
 /** POST /api/auth/accept (public): the link works once, makes the account and signs it in on this device. */
-const accept: Command<{ token: string }, AcceptInvitationResponse> = async (state, ctx, _actor, input) => {
+const accept: Command<SetUpAccountRequest, AcceptInvitationResponse> = async (state, ctx, _actor, input) => {
   const found = await openInvitation(state, ctx, input.token);
   if (found.status !== 'open') throw new DomainError('already_done', `This invitation is ${found.status}.`);
+  const hash = state.access.invitations.find((x) => x.invitation.id === found.id)?.emailHash;
+  if (hash && (await accountByEmail(state.access, ctx.secret, hash))) throw new DomainError('already_done', 'This email already has an account. Sign in with a code.');
   const token = newToken(ctx);
   const accountId = `a-${ctx.newId()}`;
-  const event = newEvent('invitation_accepted', { kind: 'account', id: accountId, accountId }, { invitationId: found.id, accountId, sessionHash: await hashToken(token) });
-  const account: Account = { id: accountId, name: found.name, emailMasked: found.emailMasked, membership: found.membership, status: 'active', lastActionAt: null };
+  const event = newEvent('invitation_accepted', { kind: 'account', id: accountId, accountId }, { invitationId: found.id, accountId, sessionHash: await hashToken(token), ...(input.name ? { name: input.name } : {}) });
+  const account: Account = { id: accountId, name: input.name ?? found.name, emailMasked: found.emailMasked, membership: found.membership, status: 'active', lastActionAt: null };
   return { events: [event], result: { account, token } };
 };
 

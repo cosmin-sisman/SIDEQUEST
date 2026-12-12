@@ -13,12 +13,13 @@ import * as partners from './partners';
 import * as quests from './quests';
 import * as recap from './recap';
 import * as session from './session';
+import * as signin from './signin';
 import * as sim from './sim';
 import * as ugc from './ugc';
 import * as fanRecap from './ugc-recap';
 
 /** Every slice; a slice reads another only through that slice's selectors. */
-export const slices = { org, session, fan, checkin, campaign, brand, sim, fraud, recap, artist, quests, assistant, ugc, fanRecap, journey, access, partners, notify };
+export const slices = { org, session, fan, checkin, campaign, brand, sim, fraud, recap, artist, quests, assistant, ugc, fanRecap, journey, access, partners, notify, signin };
 
 export type State = {
   org: org.OrgState;
@@ -39,4 +40,5 @@ export type State = {
   access: access.AccessState;
   partners: partners.PartnersState;
   notify: notify.NotifyState;
+  signin: signin.SigninState;
 };

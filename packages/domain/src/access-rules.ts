@@ -184,6 +184,10 @@ export const CALLS: Record<string, Need> = {
   'access.accept': 'open',
   'access.publicSettings': 'open',
   'partners.pages': 'open',
+  'signin.options': 'open',
+  'signin.sendCode': 'open',
+  'signin.staffCode': 'open',
+  'signin.signOut': 'open',
 };
 
 /** Calls that stop when the festival turns a module off, whoever makes them. */

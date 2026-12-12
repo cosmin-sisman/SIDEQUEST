@@ -3,6 +3,7 @@ import { Genre, Id, IsoDateTime, PhotoSeen, Quest, TimeWindow, UgcKind } from '.
 import { JourneyPhase, MoodWord } from './journey';
 import { AccountStatus, Boost, BrandPage, BrandPolicy, FestivalAdmin, Invitation, PatchFestivalRequest, PatchSettingsRequest, PermissionAction, PermissionModule, RoleId } from './access';
 import { BroadcastDraft, BroadcastSender, NotifyTopic } from './notify';
+import { CodePurpose, SocialProvider } from './signin';
 import { CampaignProposal, FraudDecision, FraudFlag, ZoneSource } from './api';
 
 // ─── The stored event (fixed shape) ────────────────────────────────────────
@@ -217,9 +218,10 @@ export const CrowdSimulated = event('crowd_simulated', { fanIds: z.array(Id).min
 
 // ─── Accounts, roles, festivals and brands (F19, F20) ───────────────────────
 
-export const AccountInvited = event('account_invited', { invitation: Invitation, tokenHash: z.string().min(1) });
+/** `emailHash`: what the person's email is recognised by later; the address itself is not kept. */
+export const AccountInvited = event('account_invited', { invitation: Invitation, tokenHash: z.string().min(1), emailHash: z.string().optional() });
 export const InvitationRevoked = event('invitation_revoked', { invitationId: Id });
-export const InvitationAccepted = event('invitation_accepted', { invitationId: Id, accountId: Id, sessionHash: z.string().min(1) });
+export const InvitationAccepted = event('invitation_accepted', { invitationId: Id, accountId: Id, sessionHash: z.string().min(1), name: z.string().min(1).optional() });
 export const AccountUpdated = event('account_updated', { accountId: Id, status: AccountStatus.optional(), role: RoleId.optional() });
 export const PermissionSet = event('permission_set', { role: RoleId, module: PermissionModule, action: PermissionAction, allowed: z.boolean() });
 export const FestivalAdded = event('festival_added', { festival: FestivalAdmin });
@@ -252,6 +254,19 @@ export const BroadcastStopped = event('broadcast_stopped', { broadcastId: Id });
 export const BroadcastOpened = event('broadcast_opened', { broadcastId: Id, fanId: Id });
 export const NotificationsRead = event('notifications_read', { fanId: Id, itemIds: z.array(Id) });
 export const NotificationPrefsSet = event('notification_prefs_set', { fanId: Id, off: z.array(NotifyTopic), push: z.boolean() });
+
+// ─── Signing in: only hashes are recorded, never an address, a password or a code ───
+
+/** A code was sent (or would have been: an unknown address leaves the same trace). Valid for a few minutes from the event's time. */
+export const LoginCodeSent = event('login_code_sent', { challengeId: Id, purpose: CodePurpose, emailHash: z.string().min(1), emailMasked: z.string(), codeHash: z.string().min(1) });
+export const LoginCodeRefused = event('login_code_refused', { challengeId: Id });
+export const LoginCodeUsed = event('login_code_used', { challengeId: Id });
+export const PasswordRefused = event('password_refused', { emailHash: z.string().min(1) });
+export const FanAccountSaved = event('fan_account_saved', { fanId: Id, emailHash: z.string().min(1), emailMasked: z.string(), passwordHash: z.string().optional() });
+export const FanSocialLinked = event('fan_social_linked', { fanId: Id, provider: SocialProvider, subjectHash: z.string().min(1) });
+export const FanSignedIn = event('fan_signed_in', { fanId: Id, tokenHash: z.string().min(1), how: z.enum(['password', 'code', 'social']) });
+export const StaffSessionStarted = event('staff_signed_in', { accountId: Id, sessionHash: z.string().min(1) });
+export const SignedOut = event('signed_out', { tokenHash: z.string().min(1) });
 
 export const DomainEvent = z.discriminatedUnion('type', [
   FanJoined,
@@ -319,6 +334,15 @@ export const DomainEvent = z.discriminatedUnion('type', [
   BroadcastOpened,
   NotificationsRead,
   NotificationPrefsSet,
+  LoginCodeSent,
+  LoginCodeRefused,
+  LoginCodeUsed,
+  PasswordRefused,
+  FanAccountSaved,
+  FanSocialLinked,
+  FanSignedIn,
+  StaffSessionStarted,
+  SignedOut,
 ]);
 export type DomainEvent = z.infer<typeof DomainEvent>;
 export type FanJoined = z.infer<typeof FanJoined>;

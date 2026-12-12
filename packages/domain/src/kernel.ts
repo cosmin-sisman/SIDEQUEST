@@ -1,7 +1,7 @@
 // The domain kernel: an append-only event log, a cached fold over it, and a queue that runs one
 // command at a time. Both hosts (the web mock and the API) run it. No Node or DOM API, no clock
 // and no randomness here: everything comes in through Deps.
-import type { Actor, DomainEvent, ErrorCode, EventType, Festival, StoredEvent } from '@sidequest/contracts';
+import type { Actor, DomainEvent, ErrorCode, EventType, Festival, Mail, SocialProvider, StoredEvent } from '@sidequest/contracts';
 import * as accessSlice from './access';
 import * as orgSlice from './org';
 import * as questsSlice from './quests';
@@ -25,8 +25,16 @@ export type Deps = {
   now: () => number;
   /** Ids and reward codes. */
   newId: () => string;
+  /** Delivers one message. A host without it has no email: what needs it answers `not_connected`. */
+  mail?: (mail: Mail) => Promise<void>;
+  social?: SocialGate;
 };
-export type Ctx = Omit<Deps, 'log' | 'now'> & { nowMs: number; festivalNowMs: number };
+/** The host's link to Google and Apple: it alone can tell whether a credential is real. */
+export type SocialGate = {
+  providers: SocialProvider[];
+  identify: (provider: SocialProvider, credential: string) => Promise<{ subject: string; email: string; name: string } | null>;
+};
+export type Ctx = Omit<Deps, 'log' | 'now' | 'mail'> & { canMail: boolean; nowMs: number; festivalNowMs: number };
 /**
  * What a reducer sees. No time: a reducer must give the same state when the log is replayed
  * later, so it reads time from the event (`at`, or a payload field), never from "now".
@@ -43,8 +51,8 @@ export class DomainError extends Error {
   }
 }
 
-/** A command returns the events to record and what the caller gets back. `error` with `events` records a refusal. */
-export type Decision<R> = { events: NewEvent[]; result?: R; error?: DomainError };
+/** A command returns the events to record and what the caller gets back. `error` with `events` records a refusal. `mail` goes out once they are recorded, and only to the person it is for. */
+export type Decision<R> = { events: NewEvent[]; result?: R; error?: DomainError; mail?: Mail[] };
 
 export type Query<I, R> = (state: State, ctx: Ctx, actor: Actor, input: I) => R | Promise<R>;
 export type Command<I, R> = (state: State, ctx: Ctx, actor: Actor, input: I) => Decision<R> | Promise<Decision<R>>;
@@ -161,6 +169,8 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
       content: contentOf(current),
       secret: deps.secret,
       newId: deps.newId,
+      canMail: deps.mail !== undefined,
+      ...(deps.social ? { social: deps.social } : {}),
       nowMs,
       festivalNowMs: orgSlice.festivalNowMs(current as unknown as Pick<State, 'org'>, nowMs),
     };
@@ -188,6 +198,7 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
         apply(stored);
         notify(stored);
       }
+      for (const mail of decision.mail ?? []) await deps.mail?.(mail);
       if (decision.error) throw decision.error;
       return decision.result;
     });

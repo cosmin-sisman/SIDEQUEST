@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { aurora } from '@sidequest/content';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join as joinPath } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
@@ -14,7 +14,9 @@ import { configureHttp } from './http';
 const ORGANIZER_KEY = 'organizer-key-example';
 const STAFF_KEY = 'staff-pulse-key-example';
 const OSTRA_KEY = 'artist-ostra-key-example';
+const MAIL_DIR = mkdtempSync(joinPath(tmpdir(), 'sq-mail-'));
 const env = parseEnv({
+  MAIL_DIR,
   MEDIA_DIR: mkdtempSync(joinPath(tmpdir(), 'sq-media-')),
   APP_SECRET: 'test-secret-0123456789',
   ACCESS_KEYS: `organizer=${ORGANIZER_KEY},staff:st-pulse=${STAFF_KEY},artist:ostra=${OSTRA_KEY}`,
@@ -69,6 +71,24 @@ describe('the API host', () => {
 
     expect(res.statusCode).toBe(400);
     expect(res.json().error.code).toBe('bad_request');
+  });
+
+  test('a login code goes to the mailbox, never back to whoever asked for it', async () => {
+    const post = (url: string, payload: object) => nest.inject({ method: 'POST', url, payload });
+    const asked = await post('/api/auth/code', { email: 'Mira@example.test', purpose: 'fan_sign_up' });
+    const [file] = readdirSync(MAIL_DIR);
+    const code = /^Subject: (\d{6})/m.exec(readFileSync(joinPath(MAIL_DIR, file!), 'utf8'))![1]!;
+    expect(asked.json()).toEqual({ challengeId: expect.any(String), minutes: 10 });
+    expect(asked.body).not.toContain(code);
+
+    const made = await post('/api/auth/fan/register', { challengeId: asked.json().challengeId, code, password: 'a long enough secret', join: { nickname: 'Mira' } });
+    expect(made.statusCode).toBe(200);
+    const back = await post('/api/auth/fan/password', { email: 'mira@example.test', password: 'a long enough secret' });
+    expect(back.json().fan).toEqual(made.json().fan);
+    expect((await post('/api/auth/fan/password', { email: 'mira@example.test', password: 'not the right one' })).statusCode).toBe(401);
+    const { token } = back.json();
+    await post('/api/auth/sign-out', { token });
+    expect((await nest.inject({ method: 'GET', url: '/api/me', headers: bearer(token) })).statusCode).toBe(401);
   });
 
   test('without a credential a fan route is 401, with the wrong role 403', async () => {

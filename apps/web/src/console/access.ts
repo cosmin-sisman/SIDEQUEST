@@ -5,6 +5,7 @@ import {
   AccessMe,
   Account,
   AuditRow,
+  DemoPerson,
   FestivalAdmin,
   Invitation,
   InvitationPreview,
@@ -21,12 +22,14 @@ import {
   type Permission,
   type RoleId,
   type SetPermissionRequest,
+  type SetUpAccountRequest,
   type StartSupportRequest,
 } from '@sidequest/contracts'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
 import { z } from 'zod'
 import { api } from '@/api/client'
+import { endSession } from '@/signin/data'
 import { clearAccount, clearStaffKey, getAccount, onAccountChange, setAccount } from '@/session'
 
 const as = 'organizer' as const
@@ -77,7 +80,9 @@ export function useSession() {
         throw error
       }
     },
-    signOut() {
+    async signOut() {
+      const token = getAccount()
+      if (token) await endSession(token).catch(() => undefined)
       clearAccount()
       for (const role of ['organizer', 'brand', 'artist', 'station'] as const) clearStaffKey(role)
       queryClient.clear()
@@ -85,7 +90,7 @@ export function useSession() {
   }
 }
 
-export const useDemoAccounts = () => useQuery({ queryKey: ['demo', 'accounts'], queryFn: () => api.get('/api/demo/accounts', z.array(Account)) })
+export const useDemoAccounts = () => useQuery({ queryKey: ['demo', 'accounts'], queryFn: () => api.get('/api/demo/accounts', z.array(DemoPerson)) })
 
 /** A write that refreshes every read: a role or a module changes what any screen shows. */
 export function useStaffWrite<I, R>(write: (input: I) => Promise<R>) {
@@ -104,7 +109,7 @@ export const usePatchAccount = () =>
   useStaffWrite(({ id, ...body }: { id: string } & PatchAccountRequest) => api.patch(`/api/team/accounts/${path(id)}`, body, Account, { as }))
 export const useInvitation = (token: string) =>
   useQuery({ queryKey: ['invitation', token], queryFn: () => api.post('/api/auth/invitation', { token }, InvitationPreview), retry: false, staleTime: Infinity })
-export const useAccept = () => useMutation({ mutationFn: (token: string) => api.post('/api/auth/accept', { token }, AcceptInvitationResponse) })
+export const useAccept = () => useMutation({ mutationFn: (body: SetUpAccountRequest) => api.post('/api/auth/accept', body, AcceptInvitationResponse) })
 
 // ─── The platform ────────────────────────────────────────────────────────────
 

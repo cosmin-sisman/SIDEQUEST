@@ -19,9 +19,6 @@ export const levelNames: Record<RoleLevel, string> = { platform: 'Platform', fes
 
 export const access = {
   signIn: {
-    title: 'Who are you tonight?',
-    lead: 'Pick a person and see the festival with their role. Every role opens different doors.',
-    demoNote: 'Demo people, all invented. No password: in production each person signs in with their own account.',
     keyTitle: 'Staff access',
     keyLead: 'Enter the access key you received.',
     keyLabel: 'Access key',
@@ -29,7 +26,7 @@ export const access = {
     suspended: 'Suspended',
   },
   bar: {
-    switch: 'Switch person',
+    switch: 'Switch account',
     signIn: 'Sign in',
     visiting: (name: string, role: string, until: string) => `You are looking as ${name}, ${role}. Read only, until ${until}.`,
     end: 'End the visit',
@@ -40,9 +37,7 @@ export const access = {
     home: 'Go to my screens',
   },
   invite: {
-    title: (name: string) => `Hi, ${name}`,
     body: (by: string, role: string, where: string) => `${by} invites you as ${role}, ${where}.`,
-    accept: 'Accept and open',
     closed: { accepted: 'This link was already used.', revoked: 'This invitation was cancelled.', expired: 'This invitation has expired.', open: '' },
     unknown: 'This link is not valid. Ask for a new one.',
   },
@@ -132,9 +127,10 @@ export const access = {
     email: 'Email',
     role: 'Role',
     scope: { brand: 'Brand', artist: 'Artist', station: 'Stand' } as Partial<Record<RoleLevel, string>>,
-    submit: 'Create the link',
+    submit: 'Send the invitation',
     linkTitle: (name: string) => `The link for ${name}`,
-    linkNote: 'It shows only once, works once, and expires. The demo sends no email: copy the link, or open it here.',
+    linkNote: 'It shows only once, works once, and expires. No email is connected here: copy the link and send it yourself.',
+    mailed: (email: string) => `Sent to ${email}. The link shows here only once, works once, and expires. After that they sign in with a code.`,
     copyLink: 'Copy the link',
     copied: 'Copied',
     openLink: 'Open it as the guest',
@@ -209,7 +205,8 @@ export const access = {
       { name: 'Copilot and campaign ideas', state: 'off', note: 'Rules and templates in the demo. The server uses a model when it has a key.' },
       { name: 'Crowd sensors', state: 'off', note: 'The crowd is simulated from the schedule.' },
       { name: 'Phone notifications', state: 'on', note: 'While the app is open behind another one. Reaching a closed app needs a push server.' },
-      { name: 'Email and SMS', state: 'off', note: 'They need a provider. Team invitations are links to copy.' },
+      { name: 'Email and SMS', state: 'off', note: 'They need a provider. In the demo, codes and invitations land in the demo mailbox (/mail).' },
+      { name: 'Google and Apple sign-in', state: 'off', note: 'The demo uses invented accounts. A real one needs a key from each of them.' },
       { name: 'Maps, rides, calendar, wallet, music', state: 'on', note: "They open the phone's own apps. No account is connected." },
     ] as { name: string; state: 'on' | 'off'; note: string }[],
     keys: 'Keys live on the server. No screen shows them or asks for them.',

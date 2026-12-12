@@ -39,8 +39,9 @@ The 60 fans around them are simulated and every staff screen says so. Mara, Andr
 | **Platform** tab → **Roles and permissions → Moderator**: untick Moderation, See. Then the **Photos** tab | The moderator's screen closes. The server refuses the call too, not only the menu |
 | **Platform** tab → **Aurora 2027 → Open**: turn **People** off | Both phones lose that part at once; the **Audit log** says who did it |
 | **Platform** tab → **Accounts**: **See what they see** next to Bea, with a reason | Irina looks at Bea's panel, read only, for 30 minutes, and the log keeps the reason |
-| **Accounts → Invite someone**, then **Open it as the guest** | A link that works once and opens exactly one role |
-| Click the name in a staff screen's header | Any of the 14 demo people, from super admin to stand staff |
+| `/login`: **Create an account**, then the code from the demo mailbox | A fan with an email. Sign out, then come back with the password, a code, or a demo Google or Apple account |
+| **Accounts → Invite someone**, **Open the demo mailbox**, **Open the link** | First time by the link: set up the account. From then on, a code by email |
+| Click the name in a staff screen's header | Sign out, or sign in as any of the 14 demo people: their code lands in the demo mailbox |
 
 The first search and the first photo need a few seconds and a connection: about 10 MB each, once.
 
@@ -55,8 +56,8 @@ The first search and the first photo need a few seconds and a connection: about 
 - The songs are sounds synthesised in the app from each artist's genres, not recordings.
 - The photo AI recognises the kind of object (a cup, a bottle), never a brand or a person. The photo is read on the phone.
 - How full each zone is, the people walking, the ride companions, the wallet pass, the music account and the wristband payment are simulated, and the screens say so.
-- The people who sign in are invented and have no passwords. In production each person gets an account by invitation; the server side of that is built and tested, the sign-in with email or Google is not.
-- Invitations are not emailed: the link is copied. Messages to fans do not leave by email or SMS either: both need a provider.
+- Signing in is real logic: codes that expire, a lock after wrong passwords, sessions that end, hashes only. What stands in for something else is marked: emails land in the demo mailbox (`/mail`), and the Google and Apple accounts are invented. A real email provider and real Google and Apple keys are the owner's step.
+- The staff people are invented. Messages to fans do not leave by email or SMS either: both need a provider.
 - Phone notifications show while the app is open behind another one. Reaching a closed app needs a push server, which the demo does not have; the app is ready to receive from one. On iPhone they need the app on the Home Screen. Tested in desktop Chrome, not yet on a physical phone.
 - Of the festivals on the platform only Aurora runs; the others are marked as samples.
 - The flash in "Light up the night" needs a phone whose browser lets a page use it. Where it does not, the screen lights up alone, and it says so.

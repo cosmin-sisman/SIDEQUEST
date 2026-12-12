@@ -31,6 +31,24 @@ export const PEOPLE: Account[] = [
   person('a-horia', 'Horia', 'festival_owner', 'h•••@•••.test', [], 'mareea'),
 ];
 
+/** Where the invented people sign in with a code. `.test` is reserved: no message can reach it. */
+export const PEOPLE_EMAILS: Record<string, string> = {
+  'a-irina': 'irina@sidequest.test',
+  'a-dan': 'dan@sidequest.test',
+  'a-teo': 'teo@sidequest.test',
+  'a-ana': 'ana@aurora.test',
+  'a-luca': 'luca@aurora.test',
+  'a-mihai': 'mihai@aurora.test',
+  'a-sonia': 'sonia@aurora.test',
+  'a-pavel': 'pavel@aurora.test',
+  'a-bea': 'bea@pulse.test',
+  'a-nico': 'nico@pulse.test',
+  'a-vlad': 'vlad@volta.test',
+  'a-ostra': 'ostra@aurora.test',
+  'a-kim': 'kim@aurora.test',
+  'a-horia': 'horia@mareea.test',
+};
+
 const ALL_ON: FestivalAdmin['modules'] = { city_quests: true, crowd_quests: true, ugc: true, photo_ai: true, copilot: true, people: true, moments: true, push: true };
 
 export const FESTIVALS: FestivalAdmin[] = [

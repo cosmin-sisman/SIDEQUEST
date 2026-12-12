@@ -38,6 +38,7 @@ export const ErrorCode = z.enum([
   'no_anchor', // 409: a UGC quest needs a check-in at its station in the last 30 min
   'bad_media', // 409: a photo where a clip is asked (or the reverse), or a clip outside its length
   'limit_reached', // 409: the contract's number of quests, boosts or stats is used up
+  'not_connected', // 409: this server has no email or social sign-in connected
   'internal', // 500
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
