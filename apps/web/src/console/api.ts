@@ -7,11 +7,14 @@ import {
   CampaignResponse,
   Clock,
   Festival,
+  FraudFlagView,
+  FraudFlagsResponse,
   GetDensityResponse,
   PatchConcertResponse,
   PatchQuestResponse,
   PatchZoneResponse,
   SetClockResponse,
+  type FraudDecideRequest,
   type PatchZoneRequest,
   type SetClockRequest,
 } from '@sidequest/contracts'
@@ -26,6 +29,7 @@ export const keys = {
   density: ['org', 'density'],
   flow: ['admin', 'flow'],
   overview: ['admin', 'overview'],
+  fraud: ['admin', 'fraud'],
 } as const
 
 /** Simulated density moves with the festival clock, not only with events: poll it. */
@@ -52,6 +56,9 @@ export const useOverview = () =>
     queryFn: () => api.get('/api/admin/overview', AdminOverviewResponse, { as }),
     refetchInterval: LIVE_MS,
   })
+
+export const useFraudFlags = () =>
+  useQuery({ queryKey: keys.fraud, queryFn: () => api.get('/api/admin/fraud', FraudFlagsResponse, { as }), refetchInterval: LIVE_MS })
 
 /** A write that refreshes `refresh` once it succeeds. */
 function useWrite<I, R>(write: (input: I) => Promise<R>, refresh: readonly (readonly string[])[]) {
@@ -84,6 +91,13 @@ export const usePatchQuest = () =>
     ({ questId, maxPeople }: { questId: string; maxPeople: number | null }) =>
       api.patch(`/api/admin/quests/${encodeURIComponent(questId)}`, { maxPeople }, PatchQuestResponse, { as }),
     [keys.flow],
+  )
+
+export const useDecideFraud = () =>
+  useWrite(
+    ({ flagId, ...body }: { flagId: string } & FraudDecideRequest) =>
+      api.post(`/api/admin/fraud/${encodeURIComponent(flagId)}/decide`, body, FraudFlagView, { as }),
+    [keys.fraud, keys.overview],
   )
 
 export const useCampaign = () =>

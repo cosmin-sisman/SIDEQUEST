@@ -30,6 +30,7 @@ import {
 } from '@sidequest/engine';
 import * as campaign from './campaign';
 import * as fan from './fan';
+import * as fraud from './fraud';
 import { DomainError, type Command, type Ctx, type Decision, type NewEvent, type Query, type ReduceCtx } from './kernel';
 import type { State } from './state';
 import * as org from './org';
@@ -108,8 +109,10 @@ export function completed(state: State, fanId: string): ReadonlySet<string> {
   return new Set(state.checkin.completions.filter((c) => c.fanId === fanId).map((c) => c.questId));
 }
 
+/** Points earned, minus what a person cancelled on a fraud flag (B16). */
 export function points(state: State, fanId: string): number {
-  return state.checkin.completions.reduce((sum, c) => (c.fanId === fanId ? sum + c.pointsAwarded : sum), 0);
+  const earned = state.checkin.completions.reduce((sum, c) => (c.fanId === fanId ? sum + c.pointsAwarded : sum), 0);
+  return earned - fraud.cancelledPoints(state, fanId);
 }
 
 /** How a quest was completed: a station scan, its 6-character code, or the fan's own confirmation. */
