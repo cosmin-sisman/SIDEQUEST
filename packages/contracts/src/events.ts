@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { Genre, Id, IsoDateTime } from './content';
-import { FraudFlag, ZoneSource } from './api';
+import { FraudDecision, FraudFlag, ZoneSource } from './api';
 
 // ─── The stored event (fixed shape) ────────────────────────────────────────
 
@@ -121,6 +121,14 @@ export const NotificationWaveSent = event('notification_wave_sent', {
 export const NotificationOpened = event('notification_opened', { waveId: Id, questId: Id, fanId: Id });
 /** The fan answered "not now"; the invite closes and the place stays free. */
 export const NotificationDismissed = event('notification_dismissed', { waveId: Id, questId: Id, fanId: Id });
+/** POST /api/admin/fraud/{flagId}/decide: a person's call on a flag; `cancel` takes `pointsCancelled` back. */
+export const FraudDecided = event('fraud_decided', {
+  flagId: Id,
+  fanId: Id,
+  action: FraudDecision,
+  reason: z.string().nullable(),
+  pointsCancelled: z.number().int().nonnegative(),
+});
 
 export const DomainEvent = z.discriminatedUnion('type', [
   FanJoined,
@@ -144,6 +152,7 @@ export const DomainEvent = z.discriminatedUnion('type', [
   NotificationWaveSent,
   NotificationOpened,
   NotificationDismissed,
+  FraudDecided,
 ]);
 export type DomainEvent = z.infer<typeof DomainEvent>;
 export type FanJoined = z.infer<typeof FanJoined>;
@@ -167,6 +176,7 @@ export type ConcertMoved = z.infer<typeof ConcertMoved>;
 export type CampaignSet = z.infer<typeof CampaignSet>;
 export type NotificationWaveSent = z.infer<typeof NotificationWaveSent>;
 export type NotificationOpened = z.infer<typeof NotificationOpened>;
+export type FraudDecided = z.infer<typeof FraudDecided>;
 export type EventType = DomainEvent['type'];
 /** The payload of one event type, e.g. `EventPayload<'clock_set'>`. */
 export type EventPayload<T extends EventType> = Extract<DomainEvent, { type: T }>['payload'];

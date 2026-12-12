@@ -18,6 +18,7 @@ import type {
 import { crowdLevel } from '@sidequest/engine';
 import * as checkin from './checkin';
 import * as fan from './fan';
+import * as fraud from './fraud';
 import { DomainError, newEvent, payloadOf, type Command, type Ctx, type NewEvent, type Query, type ReduceCtx } from './kernel';
 import * as org from './org';
 import type { State } from './state';
@@ -41,7 +42,7 @@ const MIN = 60_000;
 
 type Hold = { questId: string; holdUntilMs: number; startedMs: number; fromZoneId: string | null; waveId: string | null };
 type Wave = { waveId: string; questId: string; wave: number; fanIds: string[]; sentMs: number; expiresMs: number };
-type Arrival = { fanId: string; questId: string; zoneId: string | null; stationId: string; festMs: number; fraud: boolean };
+type Arrival = { fanId: string; questId: string; zoneId: string | null; stationId: string; festMs: number };
 
 export type CampaignState = {
   /** The clock as this slice saw it, to put every event on festival time (a reducer has no "now"). */
@@ -130,7 +131,6 @@ export function reduce(state: CampaignState, event: StoredEvent, _ctx: ReduceCtx
       zoneId: recorded.zoneId,
       stationId: recorded.stationId,
       festMs: festMsOf(state, event),
-      fraud: recorded.fraudFlag !== null,
     };
     // Arriving uses up the held place: it now counts as "arrived" instead.
     const hold = state.holds[recorded.fanId];
@@ -265,7 +265,7 @@ const overview: Query<void, AdminOverviewResponse> = (state, ctx, actor) => {
     rewardsRedeemed: c.redeemed,
     quests: ctx.content.quests.length,
     activeStations: new Set(c.arrivals.filter((a) => a.festMs > hourAgo).map((a) => a.stationId)).size,
-    fraudFlags: c.arrivals.filter((a) => a.fraud).length,
+    fraudFlags: fraud.openFlags(state),
     checkinsPerHour: [...perHour.entries()].sort(([a], [b]) => a - b).map(([hour, checkins]) => ({ hour: iso(hour), checkins })),
   };
 };

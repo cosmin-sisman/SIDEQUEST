@@ -458,3 +458,41 @@ export const AdminOverviewResponse = z.object({
   checkinsPerHour: z.array(z.object({ hour: IsoDateTime, checkins: z.number().int().nonnegative() })),
 });
 export type AdminOverviewResponse = z.infer<typeof AdminOverviewResponse>;
+
+// ─── Fraud (B16) ─────────────────────────────────────────────────────────────
+
+/** A person's call on a flag: take the check-in's points back, or let them stand. */
+export const FraudDecision = z.enum(['cancel', 'ignore']);
+export type FraudDecision = z.infer<typeof FraudDecision>;
+
+const FlagStop = z.object({ stationId: Id, name: z.string(), festivalTime: IsoDateTime });
+
+/** One flagged check-in: the fan reached `to` sooner than walking from `from` allows. */
+export const FraudFlagView = z.object({
+  flagId: Id,
+  kind: FraudFlag,
+  fanId: Id,
+  nickname: z.string().nullable(),
+  from: FlagStop,
+  to: FlagStop,
+  /** Festival minutes between the two check-ins. */
+  minutesApart: z.number().nonnegative(),
+  walkMinutes: z.number().nonnegative(),
+  /** The points of the `to` check-in: what "Cancel points" takes back. */
+  points: z.number().int().nonnegative(),
+  decision: z.object({ action: FraudDecision, reason: z.string().nullable(), decidedAt: IsoDateTime }).nullable(),
+});
+export type FraudFlagView = z.infer<typeof FraudFlagView>;
+
+/** GET /api/admin/fraud: open flags first, then decided ones, newest first. */
+export const FraudFlagsResponse = z.array(FraudFlagView);
+export type FraudFlagsResponse = z.infer<typeof FraudFlagsResponse>;
+
+/** POST /api/admin/fraud/{flagId}/decide. Cancelling needs a reason; ignoring doesn't. */
+export const FraudDecideRequest = z
+  .object({ action: FraudDecision, reason: z.string().trim().max(200).optional() })
+  .refine((d) => d.action !== 'cancel' || (d.reason ?? '').length >= 3, {
+    message: 'Cancelling points needs a reason.',
+    path: ['reason'],
+  });
+export type FraudDecideRequest = z.infer<typeof FraudDecideRequest>;
