@@ -1,8 +1,8 @@
 import { BrandStats, Festival, type QuestFunnel } from '@sidequest/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
-import { useState, type FormEvent } from 'react'
-import { api, apiMode } from '@/api/client'
+import { useEffect, useState, type FormEvent } from 'react'
+import { api, ApiError, apiMode } from '@/api/client'
 import { brandCopy as copy } from '@/copy/brand'
 import { Panel, WriteError } from '@/console/StaffFrame'
 import { formatDayTime, formatTime } from '@/console/time'
@@ -20,7 +20,16 @@ function BrandScreen() {
   const { brandId } = Route.useParams()
   const [hasKey, setHasKey] = useState(() => getStaffKey('brand') !== null)
   if (!hasKey) return <BrandGate brandId={brandId} onDone={() => setHasKey(true)} />
-  return <Panelled brandId={brandId} />
+  // A key kept from another brand's panel is refused here: drop it and ask again.
+  return (
+    <Panelled
+      brandId={brandId}
+      onRefused={() => {
+        clearStaffKey('brand')
+        setHasKey(false)
+      }}
+    />
+  )
 }
 
 function BrandGate({ brandId, onDone }: { brandId: string; onDone: () => void }) {
@@ -56,13 +65,17 @@ function BrandGate({ brandId, onDone }: { brandId: string; onDone: () => void })
   )
 }
 
-function Panelled({ brandId }: { brandId: string }) {
+function Panelled({ brandId, onRefused }: { brandId: string; onRefused: () => void }) {
   const stats = useQuery({
     queryKey: ['brand', brandId, 'stats'],
     queryFn: () => api.get(statsPath(brandId), BrandStats, { as: 'brand' }),
     refetchInterval: 5_000,
   })
   const festival = useQuery({ queryKey: ['festival'], queryFn: () => api.get('/api/festival', Festival) })
+  const refused = stats.error instanceof ApiError && (stats.error.status === 401 || stats.error.status === 403)
+  useEffect(() => {
+    if (refused) onRefused()
+  }, [refused, onRefused])
   if (!stats.data || !festival.data) {
     return <p className="Body-M console__muted">{stats.error || festival.error ? copy.failed : copy.loading}</p>
   }

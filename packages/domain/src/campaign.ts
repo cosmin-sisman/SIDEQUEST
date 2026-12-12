@@ -440,7 +440,6 @@ export const commands = { setQuestLimit, setZoneLimit, setCampaign, startQuest, 
 
 // ─── Selectors ───────────────────────────────────────────────────────────────
 
-/** Places left under the quest's or its zone's limit, whichever is tighter; `null` = no limit. */
 /**
  * A quest's notification funnel, in distinct fans: notified by a wave, opened it, started the
  * quest, arrived at its stand after starting, and of those, came from another zone.
@@ -476,6 +475,7 @@ export function placesLimit(state: State, questId: string): number | null {
   return state.campaign.questLimit[questId] ?? null;
 }
 
+/** Places left under the quest's or its zone's limit, whichever is tighter; `null` = no limit. */
 export function placesLeft(state: State, ctx: Ctx, questId: string): number | null {
   const c = state.campaign;
   const q = questCount(state, ctx, questId);
