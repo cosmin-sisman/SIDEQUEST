@@ -2,7 +2,7 @@
 
 One laptop, one browser tab, no server and no internet. Walked act by act in a headless Chrome on 2026-12-13.
 
-Start: `pnpm --filter @sidequest/web dev`, then open `http://localhost:5174/demo` and press **Start**. Two fan phones (Mara, Andrei) are on the left and the festival's own screens on the right. **Start again** (tap twice) resets everything between jurors.
+Start: `pnpm --filter @sidequest/web dev`, then open `http://localhost:5174/demo` and press **Start the demo**. Two fan phones (Mara, Andrei) are on the left and the festival's own screens on the right. **Start again** (tap twice) resets everything between jurors.
 
 The 60 fans around them are simulated and every staff screen says so. Mara, Andrei and everything tapped live are real events in the app.
 
