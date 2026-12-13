@@ -3,8 +3,8 @@ import type { Ai } from '../ai';
 import { HttpError } from '../errors';
 import type { z } from 'zod';
 
-/** Who may call a route: anyone, a fan token, or one of these role keys. */
-export type Auth = 'public' | 'fan' | readonly Exclude<ActorKind, 'fan' | 'system'>[];
+/** Who may call a route: anyone, a fan token, or one of these role keys. An account passes every staff route: the domain checks its role. */
+export type Auth = 'public' | 'fan' | readonly Exclude<ActorKind, 'fan' | 'system' | 'account'>[];
 
 /**
  * One HTTP route = one domain function. The input is the path params, the parsed query and the

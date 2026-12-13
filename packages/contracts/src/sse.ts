@@ -64,6 +64,10 @@ export const PlacesMessage = message(
 );
 export type PlacesMessage = z.infer<typeof PlacesMessage>;
 
+/** Something moved on the fans' road (a crew, a meeting, a shared moment): clients refetch. */
+export const JourneyMessage = message('journey', z.object({}));
+export type JourneyMessage = z.infer<typeof JourneyMessage>;
+
 export const SseMessage = z.discriminatedUnion('type', [
   DensityMessage,
   SetChangedMessage,
@@ -72,6 +76,7 @@ export const SseMessage = z.discriminatedUnion('type', [
   RewardMessage,
   ClockMessage,
   PlacesMessage,
+  JourneyMessage,
 ]);
 export type SseMessage = z.infer<typeof SseMessage>;
 export type SseType = SseMessage['type'];

@@ -1,13 +1,23 @@
 import { z } from 'zod';
-import { Genre, Id, IsoDateTime, Quest, TimeWindow, UgcKind } from './content';
+import { Genre, Id, IsoDateTime, PhotoSeen, Quest, TimeWindow, UgcKind } from './content';
+import { IdeaAnswer } from './ideas';
+import { JourneyPhase, MoodWord } from './journey';
+import { AccountStatus, Boost, BrandPage, BrandPolicy, FestivalAdmin, Invitation, PatchFestivalRequest, PatchSettingsRequest, PermissionAction, PermissionModule, RoleId } from './access';
+import { BroadcastDraft, BroadcastSender, NotifyTopic } from './notify';
+import { ReportName } from './reports';
+import { CodePurpose, SocialProvider } from './signin';
 import { CampaignProposal, FraudDecision, FraudFlag, ZoneSource } from './api';
 
 // ─── The stored event (fixed shape) ────────────────────────────────────────
 
-export const ActorKind = z.enum(['fan', 'staff', 'organizer', 'brand', 'artist', 'system']);
+export const ActorKind = z.enum(['fan', 'staff', 'organizer', 'brand', 'artist', 'account', 'system']);
 export type ActorKind = z.infer<typeof ActorKind>;
 
-export const Actor = z.object({ kind: ActorKind, id: Id.optional() });
+/**
+ * A signed-in account arrives as `{ kind: 'account', id }`; the kernel checks its role and hands the
+ * slices the kind it acts as, with `accountId` set, so the log knows which person did it.
+ */
+export const Actor = z.object({ kind: ActorKind, id: Id.optional(), accountId: Id.optional() });
 export type Actor = z.infer<typeof Actor>;
 
 /**
@@ -164,8 +174,10 @@ export const UgcSubmitted = event('ugc_submitted', {
   kind: UgcKind,
   mediaId: Id,
   durationSec: z.number().nonnegative().nullable(),
-  consent: z.object({ artist: z.boolean(), festival: z.boolean() }),
+  consent: z.object({ artist: z.boolean(), festival: z.boolean(), brand: z.boolean().optional() }),
   anchor: z.object({ stationId: z.string().nullable(), checkinSeq: z.number().int().nonnegative().nullable() }),
+  /** What the recogniser on the fan's phone saw (`photo_ai` quests); absent on other quests, `null` when it saw nothing it asked for. */
+  seen: PhotoSeen.nullable().optional(),
 });
 
 /** POST /api/org/ugc/{submissionId}/moderate: the organizer approves (points) or rejects (with a reason) a moment. */
@@ -177,6 +189,97 @@ export const UgcModerated = event('ugc_moderated', {
 
 /** POST /api/me/ugc/{submissionId}/withdraw: the fan takes back their consent; the moment leaves every recap. */
 export const UgcWithdrawn = event('ugc_withdrawn', { submissionId: Id, fanId: Id });
+
+// ─── The journey: before, live and after ────────────────────────────────────
+
+/** A blind listen: the fan liked (or not) an artist before seeing the name. */
+export const BlindRated = event('blind_rated', { fanId: Id, artistId: Id, liked: z.boolean() });
+export const CrewCreated = event('crew_created', { crewId: Id, code: z.string().length(4), name: z.string().min(1), fanId: Id });
+export const CrewJoined = event('crew_joined', { crewId: Id, fanId: Id });
+/** The fan agreed to meet somebody new. */
+export const MateWanted = event('mate_wanted', { fanId: Id });
+/** Two fans paired. A simulated mate (one person demoing) has no fan id, only a nickname. */
+export const MatesPaired = event('mates_paired', {
+  pairId: Id,
+  a: z.object({ fanId: Id, code: z.string().length(3) }),
+  b: z.object({ fanId: Id.nullable(), nickname: z.string(), code: z.string().length(3) }),
+  shared: z.array(Genre),
+  zoneId: Id,
+  icebreaker: z.string(),
+});
+/** One of the two typed the other's code: they stood next to each other. */
+export const MatesMet = event('mates_met', { pairId: Id });
+/** The fan wants to keep this person on the road; it counts when both say so. */
+export const MateKept = event('mate_kept', { pairId: Id, fanId: Id });
+export const MomentLaunched = event('moment_launched', { momentId: Id, title: z.string().min(1), startsAt: IsoDateTime, endsAt: IsoDateTime });
+export const MomentJoined = event('moment_joined', { momentId: Id, fanIds: z.array(Id).min(1) });
+export const MoodShared = event('mood_shared', { fanId: Id, words: z.array(MoodWord).min(1).max(3) });
+/** What the fan said about an idea for after the festival; `null` takes it back. */
+export const IdeaAnswered = event('idea_answered', { fanId: Id, ideaId: Id, answer: IdeaAnswer.nullable() });
+export const ChapterPicked = event('chapter_picked', { fanId: Id, chapterId: Id });
+/**
+ * Demo crowd: these fans are simulated, and they just lived this part of the road. Every screen that counts them says so.
+ * `times`: the festival time each of them started it, so the reports can spread them over the days; the log's own time is one instant.
+ */
+export const CrowdSimulated = event('crowd_simulated', { fanIds: z.array(Id).min(1), part: JourneyPhase, times: z.record(Id, IsoDateTime).optional() });
+
+// ─── Accounts, roles, festivals and brands (F19, F20) ───────────────────────
+
+/** `emailHash`: what the person's email is recognised by later; the address itself is not kept. */
+export const AccountInvited = event('account_invited', { invitation: Invitation, tokenHash: z.string().min(1), emailHash: z.string().optional() });
+export const InvitationRevoked = event('invitation_revoked', { invitationId: Id });
+export const InvitationAccepted = event('invitation_accepted', { invitationId: Id, accountId: Id, sessionHash: z.string().min(1), name: z.string().min(1).optional() });
+export const AccountUpdated = event('account_updated', { accountId: Id, status: AccountStatus.optional(), role: RoleId.optional() });
+export const PermissionSet = event('permission_set', { role: RoleId, module: PermissionModule, action: PermissionAction, allowed: z.boolean() });
+export const FestivalAdded = event('festival_added', { festival: FestivalAdmin });
+export const FestivalUpdated = event('festival_updated', { festivalId: Id, patch: PatchFestivalRequest });
+export const SettingsUpdated = event('settings_updated', { patch: PatchSettingsRequest });
+export const SupportStarted = event('support_started', { accountId: Id, reason: z.string().min(1), until: IsoDateTime });
+export const SupportEnded = event('support_ended', {});
+export const BrandPolicySet = event('brand_policy_set', { brandId: Id, patch: BrandPolicy.partial() });
+export const BoostRequested = event('boost_requested', { boost: Boost });
+export const BoostDecided = event('boost_decided', { boostId: Id, approved: z.boolean(), reason: z.string().nullable(), start: IsoDateTime });
+export const BrandPageSent = event('brand_page_sent', { brandId: Id, page: BrandPage });
+export const BrandPageDecided = event('brand_page_decided', { brandId: Id, approved: z.boolean(), reason: z.string().nullable() });
+export const BrandMessageSent = event('brand_message_sent', { messageId: Id, brandId: Id, from: z.enum(['brand', 'festival']), text: z.string().min(1) });
+
+// ─── Messages to fans (F21). `at` is festival time ──────────────────────────
+
+/** A message the festival sends (`fanIds`: who gets it), or one a partner asks for (`waiting`, nobody yet). */
+export const BroadcastCreated = event('broadcast_created', {
+  broadcastId: Id,
+  draft: BroadcastDraft,
+  from: BroadcastSender,
+  waiting: z.boolean(),
+  fanIds: z.array(Id),
+  at: IsoDateTime,
+});
+export const BroadcastDecided = event('broadcast_decided', { broadcastId: Id, approved: z.boolean(), reason: z.string().nullable(), fanIds: z.array(Id), at: IsoDateTime });
+/** One step of the sending: these fans have it now; `phones`: of them, with notifications on the phone. */
+export const BroadcastDelivered = event('broadcast_delivered', { broadcastId: Id, fanIds: z.array(Id).min(1), phones: z.number().int().nonnegative(), at: IsoDateTime });
+export const BroadcastStopped = event('broadcast_stopped', { broadcastId: Id });
+export const BroadcastOpened = event('broadcast_opened', { broadcastId: Id, fanId: Id });
+export const NotificationsRead = event('notifications_read', { fanId: Id, itemIds: z.array(Id) });
+export const NotificationPrefsSet = event('notification_prefs_set', { fanId: Id, off: z.array(NotifyTopic), push: z.boolean() });
+
+// ─── Reports: who looked at one person, and who took data out ───────────────
+
+export const FanFileOpened = event('fan_file_opened', { fanId: Id });
+export const ReportExported = event('report_exported', { report: ReportName, block: z.string(), rows: z.number().int().nonnegative() });
+
+// ─── Signing in: only hashes are recorded, never an address, a password or a code ───
+
+/** A code was sent (or would have been: an unknown address leaves the same trace). Valid for a few minutes from the event's time. */
+export const LoginCodeSent = event('login_code_sent', { challengeId: Id, purpose: CodePurpose, emailHash: z.string().min(1), emailMasked: z.string(), codeHash: z.string().min(1) });
+export const LoginCodeRefused = event('login_code_refused', { challengeId: Id });
+export const LoginCodeUsed = event('login_code_used', { challengeId: Id });
+export const PasswordRefused = event('password_refused', { emailHash: z.string().min(1) });
+export const FanAccountSaved = event('fan_account_saved', { fanId: Id, emailHash: z.string().min(1), emailMasked: z.string(), passwordHash: z.string().optional() });
+export const FanSocialLinked = event('fan_social_linked', { fanId: Id, provider: SocialProvider, subjectHash: z.string().min(1) });
+export const FanSignedIn = event('fan_signed_in', { fanId: Id, tokenHash: z.string().min(1), how: z.enum(['password', 'code', 'social']) });
+export const StaffSessionStarted = event('staff_signed_in', { accountId: Id, sessionHash: z.string().min(1) });
+export const StaffPasswordSet = event('staff_password_set', { accountId: Id, passwordHash: z.string().min(1) });
+export const SignedOut = event('signed_out', { tokenHash: z.string().min(1) });
 
 export const DomainEvent = z.discriminatedUnion('type', [
   FanJoined,
@@ -209,6 +312,54 @@ export const DomainEvent = z.discriminatedUnion('type', [
   UgcSubmitted,
   UgcModerated,
   UgcWithdrawn,
+  BlindRated,
+  CrewCreated,
+  CrewJoined,
+  MateWanted,
+  MatesPaired,
+  MatesMet,
+  MateKept,
+  MomentLaunched,
+  MomentJoined,
+  MoodShared,
+  ChapterPicked,
+  IdeaAnswered,
+  CrowdSimulated,
+  FanFileOpened,
+  ReportExported,
+  AccountInvited,
+  InvitationRevoked,
+  InvitationAccepted,
+  AccountUpdated,
+  PermissionSet,
+  FestivalAdded,
+  FestivalUpdated,
+  SettingsUpdated,
+  SupportStarted,
+  SupportEnded,
+  BrandPolicySet,
+  BoostRequested,
+  BoostDecided,
+  BrandPageSent,
+  BrandPageDecided,
+  BrandMessageSent,
+  BroadcastCreated,
+  BroadcastDecided,
+  BroadcastDelivered,
+  BroadcastStopped,
+  BroadcastOpened,
+  NotificationsRead,
+  NotificationPrefsSet,
+  LoginCodeSent,
+  LoginCodeRefused,
+  LoginCodeUsed,
+  PasswordRefused,
+  FanAccountSaved,
+  FanSocialLinked,
+  FanSignedIn,
+  StaffSessionStarted,
+  StaffPasswordSet,
+  SignedOut,
 ]);
 export type DomainEvent = z.infer<typeof DomainEvent>;
 export type FanJoined = z.infer<typeof FanJoined>;

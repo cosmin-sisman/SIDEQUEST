@@ -1,8 +1,11 @@
 import type { Festival } from '@sidequest/contracts';
 import { artists } from './artists';
+import { asks } from './asks';
 import { brands } from './brands';
 import { chains } from './chains';
+import { chapters } from './chapters';
 import { concerts } from './concerts';
+import { ideas } from './ideas';
 import { quests } from './quests';
 import { rewards } from './rewards';
 import { stages } from './stages';
@@ -25,11 +28,13 @@ export const aurora: Festival = {
   brands,
   artists,
   concerts,
-  quests,
+  quests: quests.map((q) => (asks[q.id] ? { ...q, asks: asks[q.id] } : q)),
   rewards,
   chains,
   walkMinutes,
   alleys,
+  chapters,
+  ideas,
 };
 
-export { artists, brands, chains, concerts, quests, rewards, stages, stations, walkMinutes, alleys, zones };
+export { artists, brands, chains, chapters, concerts, quests, rewards, stages, stations, walkMinutes, alleys, zones };

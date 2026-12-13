@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useFestival, useModerateUgc, useUgcQueue } from '@/console/api'
 import { Panel, Pending, StaffFrame, WriteError } from '@/console/StaffFrame'
 import { formatTime } from '@/console/time'
+import { phone } from '@/copy/phone'
 import { ugc as ugcCopy } from '@/copy/ugc'
 import { Button, Chip } from '@/ds'
 import { MediaView } from '@/fan/Ugc'
@@ -67,8 +68,11 @@ function MomentRow({ moment: m, timeZone }: { moment: UgcSubmission; timeZone: s
       </div>
       <MediaView mediaId={m.mediaId} kind={m.kind} className="console__media" />
       <p className="Body-S">{copy.anchor(m.anchor.stationName, anchorTime)}</p>
+      {m.seen !== undefined && (
+        <p className="Body-Strong">{m.seen ? phone.moderation.saw(m.seen.label, Math.round(m.seen.score * 100)) : phone.moderation.sawNothing}</p>
+      )}
       <p className="Body-S console__muted">
-        {copy.sent(formatTime(m.submittedTime, timeZone))} · {copy.consent(m.consent.artist, m.consent.festival)}
+        {copy.sent(formatTime(m.submittedTime, timeZone))} · {copy.consent(m.consent)}
       </p>
       {m.status === 'pending' ? (
         <div className="console__row">
@@ -97,6 +101,7 @@ function MomentRow({ moment: m, timeZone }: { moment: UgcSubmission; timeZone: s
       ) : (
         <p className="Body-S">
           {ugcCopy.fan.status[m.status]}
+          {m.decidedBy === 'ai' ? ` · ${phone.moderation.byAi}` : ''}
           {m.reason ? ` · ${m.reason}` : ''}
           {m.pointsAwarded !== null ? ` · ${ugcCopy.fan.points(m.pointsAwarded)}` : ''}
         </p>

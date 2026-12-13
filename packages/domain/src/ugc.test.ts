@@ -153,4 +153,32 @@ describe('UGC missions (F18)', () => {
     });
     expect(sent.anchor).toEqual({ stationId: null, stationName: null, checkinTime: null });
   });
+
+  const cupPhoto = (seen: { label: string; score: number } | null) => ({
+    questId: 'q-photo-smoothie', mediaId: 'media-3', kind: 'photo' as const, durationSec: null, consent: { artist: true, festival: true }, seen,
+  });
+
+  it('a photo quest pays on the spot when the phone is sure it saw the object, and never joins a recap', async () => {
+    const { app, clock } = setup();
+    const mara = await join(app, 'Mara');
+    await expect(app.ugc.submit(mara, cupPhoto({ label: 'cup', score: 0.9 }))).rejects.toMatchObject({ code: 'no_anchor' });
+    await scan(app, mara, 'st-pulse', clock.now);
+    const before = (await app.session.me(mara, undefined)).points;
+    const sent = await app.ugc.submit(mara, cupPhoto({ label: 'cup', score: 0.9 }));
+    expect(sent).toMatchObject({ status: 'approved', decidedBy: 'ai', seen: { label: 'cup' }, consent: { artist: false, festival: false } });
+    expect((await app.session.me(mara, undefined)).points).toBe(before + sent.pointsAwarded!);
+    expect(sent.pointsAwarded).toBeGreaterThan(0);
+  });
+
+  it('an unsure or wrong photo waits for a person, who can still approve it', async () => {
+    for (const seen of [null, { label: 'cup', score: 0.3 }, { label: 'dog', score: 0.95 }]) {
+      const { app, clock } = setup();
+      const mara = await join(app, 'Mara');
+      await scan(app, mara, 'st-pulse', clock.now);
+      const sent = await app.ugc.submit(mara, cupPhoto(seen));
+      expect(sent).toMatchObject({ status: 'pending', decidedBy: null, pointsAwarded: null, seen });
+      await app.ugc.moderate(organizer, { submissionId: sent.submissionId, decision: 'approved' });
+      expect((await app.ugc.mine(mara, undefined))[0]).toMatchObject({ status: 'approved', decidedBy: 'person' });
+    }
+  });
 });

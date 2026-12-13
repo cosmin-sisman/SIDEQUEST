@@ -56,6 +56,7 @@ export const fan = {
     title: 'Quests',
     before: 'Before the festival',
     during: 'At the festival',
+    after: 'After',
     chainReward: (reward: string) => `At the end: ${reward}`,
     done: 'Done',
     markDone: 'I did it',
@@ -74,11 +75,14 @@ export const fan = {
     codeHint: 'Type the 6-character code under the QR on the tablet.',
     codeSubmit: 'Check in',
     earned: (points: number, total: number) => `+${points} points · ${total} in total`,
-    doublePoints: '2× points: quiet zone',
+    fromBrand: (brand: string) => `From ${brand}`,
+    doublePoints: '2× points right now',
     chainStep: (name: string, done: number, total: number) => `${name}: ${done} of ${total}`,
     unlocked: (reward: string) => `Reward unlocked: ${reward}`,
-    where: { app: 'In the app', city: 'In the city' },
     back: 'All quests',
+    /** Where an in-app step of the road is done. */
+    open: { '/blind': 'Start listening', '/people': 'Open People', '/now': 'Open' } as Record<string, string>,
+    moment: 'It starts when the festival calls. Keep the app close.',
   },
 
   schedule: {

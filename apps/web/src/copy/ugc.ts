@@ -1,5 +1,5 @@
 // UI copy for UGC missions (F18): the fan's upload, their moments, and the organizer's moderation.
-import type { UgcStatus } from '@sidequest/contracts'
+import type { UgcConsent, UgcStatus } from '@sidequest/contracts'
 
 export const ugc = {
   fan: {
@@ -10,10 +10,11 @@ export const ugc = {
     anchorRule: (station: string) => `Scan ${station} first: your moment counts within 30 minutes of it.`,
     change: 'Choose another',
     shareTitle: "Let's share the hype together",
-    shareLine: "Let your moment join the artist's fan recap and the festival recap.",
+    shareLine: 'Tick who may show it.',
     shareWhy: "It's optional: without a tick it stays yours. You can take it back at any time.",
     consentArtist: "The artist's fan recap",
     consentFestival: 'The festival recap',
+    consentBrand: (brand: string) => `${brand} may see it and share it on its own pages`,
     send: 'Send my moment',
     sending: 'Sending…',
     sent: 'Sent. The festival team checks it; the points come when it is approved.',
@@ -27,14 +28,10 @@ export const ugc = {
     } satisfies Record<UgcStatus, string>,
     rejectedBecause: (reason: string) => `Why: ${reason}`,
     points: (n: number) => `+${n} points`,
-    sharedWith: (artist: boolean, festival: boolean) =>
-      artist && festival
-        ? 'Shared with the artist and the festival'
-        : artist
-          ? 'Shared with the artist'
-          : festival
-            ? 'Shared with the festival'
-            : 'Only you',
+    sharedWith: ({ artist, festival, brand }: UgcConsent) => {
+      const who = [artist && 'the artist', festival && 'the festival', brand && 'the brand'].filter(Boolean)
+      return who.length > 0 ? `Shared with ${who.join(' and ')}` : 'Only you'
+    },
     withdraw: 'Take it back',
     tryAgain: 'Send another one',
   },
@@ -52,8 +49,8 @@ export const ugc = {
     by: (nickname: string | null) => nickname ?? 'A fan',
     anchor: (station: string | null, time: string | null) => (station && time ? `${station}, check-in ${time}` : 'No anchor needed'),
     sent: (time: string) => `Sent ${time}`,
-    consent: (artist: boolean, festival: boolean) =>
-      `Consent: artist ${artist ? 'yes' : 'no'} · festival ${festival ? 'yes' : 'no'}`,
+    consent: ({ artist, festival, brand }: UgcConsent) =>
+      `Consent: artist ${artist ? 'yes' : 'no'} · festival ${festival ? 'yes' : 'no'} · brand ${brand ? 'yes' : 'no'}`,
     approve: 'Approve',
     reject: 'Reject',
     reason: 'Reason for the fan',

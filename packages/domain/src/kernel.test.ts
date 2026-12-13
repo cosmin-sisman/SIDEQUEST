@@ -1,6 +1,6 @@
 import type { Actor, Festival, StoredEvent } from '@sidequest/contracts';
 import { describe, expect, test } from 'vitest';
-import { createApp, createKernel, DomainError, newEvent, type Ctx, type Decision, type Deps } from './kernel';
+import { createApp, createKernel, DomainError, LogMoved, newEvent, type Ctx, type Decision, type Deps } from './kernel';
 import { createMemoryLog } from './memory-log';
 import * as org from './org';
 import { slices } from './state';
@@ -151,7 +151,7 @@ describe('the domain kernel', () => {
 
     const state = await app.state();
 
-    expect(Object.keys(state).sort()).toEqual(['artist', 'assistant', 'brand', 'campaign', 'checkin', 'fan', 'fanRecap', 'fraud', 'org', 'quests', 'recap', 'session', 'sim', 'ugc']);
+    expect(Object.keys(state).sort()).toEqual(['access', 'artist', 'assistant', 'brand', 'campaign', 'checkin', 'fan', 'fanRecap', 'fraud', 'ideas', 'journey', 'notify', 'org', 'partners', 'quests', 'recap', 'reports', 'session', 'signin', 'sim', 'ugc']);
     expect(seen).toEqual(['clock_set']);
     await app.tick();
   });
@@ -165,5 +165,27 @@ describe('the domain kernel', () => {
     await expect(app.tick()).rejects.toMatchObject({ code: 'internal' });
 
     expect((await deps.log.all()).map((e) => e.type)).toContain('test_ticked');
+  });
+});
+
+describe('a log that several hosts write to', () => {
+  test('a command that another host overtook decides again on the newer state', async () => {
+    const { deps } = makeDeps();
+    const shared = deps.log;
+    let overtaken = false;
+    const log: Deps['log'] = {
+      all: () => shared.all(),
+      async append(events, atMs, afterSeq) {
+        if (events[0]!.type === 'test_counted' && !overtaken) {
+          overtaken = true;
+          await shared.append([{ type: 'test_counted', actor: organizer, payload: { n: 7 } }], atMs);
+        }
+        if (afterSeq !== undefined && ((await shared.all()).at(-1)?.seq ?? 0) > afterSeq) throw new LogMoved();
+        return shared.append(events, atMs);
+      },
+    };
+    const kernel = createKernel({ ...deps, log }, { org, counter });
+    expect(await kernel.counter.bump(organizer, undefined)).toBe(8);
+    expect((await shared.all()).filter((e) => e.type === 'test_counted').map((e) => e.payload.n)).toEqual([7, 8]);
   });
 });

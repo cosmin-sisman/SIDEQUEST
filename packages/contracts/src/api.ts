@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BrandStatPart } from './access';
 import {
   Concert,
   Festival,
@@ -6,6 +7,7 @@ import {
   Id,
   IsoDateTime,
   Minutes,
+  PhotoSeen,
   Quest,
   QuestPhase,
   Reward,
@@ -35,6 +37,8 @@ export const ErrorCode = z.enum([
   'rate_limited', // 429: more than 10 check-in attempts a minute
   'no_anchor', // 409: a UGC quest needs a check-in at its station in the last 30 min
   'bad_media', // 409: a photo where a clip is asked (or the reverse), or a clip outside its length
+  'limit_reached', // 409: the contract's number of quests, boosts or stats is used up
+  'not_connected', // 409: this server has no email or social sign-in connected
   'internal', // 500
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -260,6 +264,8 @@ export const NowResponse = z.object({
   personalized: z.boolean(),
   /** Moved concerts the fan cares about and has not dismissed; absent from older servers. */
   notices: z.array(ConcertNotice).optional(),
+  /** The zones that are full now and the crowd quests that opened elsewhere because of it; absent when no zone is full. */
+  crowd: z.object({ fullZoneIds: z.array(Id), questIds: z.array(Id) }).optional(),
   /** The intent this plan follows, and its "Understood" line ("40 min · food · Nova Kairo 22:00"); absent without one. */
   copilot: z.object({ intent: CopilotIntent, understood: z.string() }).optional(),
 });
@@ -432,6 +438,10 @@ export const BrandStats = z.object({
   ),
   /** A summary written from a template over the numbers above, no model; labelled as such on screen. */
   summary: z.object({ label: z.string(), text: z.string() }),
+  /** Check-ins per hour inside approved boosts against the other hours; `null` until a boost hour has passed. */
+  boostEffect: z.object({ boosted: z.number(), others: z.number(), hours: z.number().int().positive() }).nullable(),
+  /** Parts the festival does not share with this brand: they arrive empty. */
+  hidden: z.array(BrandStatPart),
 });
 export type BrandStats = z.infer<typeof BrandStats>;
 
@@ -681,8 +691,8 @@ export type NightRecap = z.infer<typeof NightRecap>;
 
 // ─── UGC missions (F18, §9.4) ────────────────────────────────────────────────
 
-/** What the fan agreed to at upload: their moment may join the artist's fan recap, the festival recap. Off by default. */
-export const UgcConsent = z.object({ artist: z.boolean(), festival: z.boolean() });
+/** What the fan agreed to at upload: their moment may join the artist's fan recap, the festival recap, or go to the brand whose quest it is (which may then repost it). Off by default. */
+export const UgcConsent = z.object({ artist: z.boolean(), festival: z.boolean(), brand: z.boolean().optional() });
 export type UgcConsent = z.infer<typeof UgcConsent>;
 
 /** POST /api/media answers with the stored file's id (mock mode keeps the file in the browser). */
@@ -696,6 +706,8 @@ export const UgcSubmitRequest = z.object({
   /** A clip's length, read by the browser; `null` for a photo. */
   durationSec: z.number().nonnegative().max(600).nullable(),
   consent: UgcConsent,
+  /** On a `photo_ai` quest: the object the recogniser on the phone found, `null` when it found none. */
+  seen: PhotoSeen.nullable().optional(),
 });
 export type UgcSubmitRequest = z.infer<typeof UgcSubmitRequest>;
 
@@ -720,6 +732,10 @@ export const UgcSubmission = z.object({
   submittedTime: IsoDateTime,
   /** The fan's nickname (moderation only); `null` in the fan's own list. */
   nickname: z.string().nullable(),
+  /** What the recogniser saw; absent on a quest it does not look at. */
+  seen: PhotoSeen.nullable().optional(),
+  /** Who decided: the recogniser on its own, or a person; `null` while pending. */
+  decidedBy: z.enum(['ai', 'person']).nullable(),
 });
 export type UgcSubmission = z.infer<typeof UgcSubmission>;
 
@@ -791,8 +807,8 @@ export const CampaignProposal = z.object({
   id: Id,
   brandId: Id,
   objective: z.string(),
-  /** `ai`: a model's draft that passed the checks; `template`: drafted from the brand's category without a model. */
-  source: z.enum(['ai', 'template']),
+  /** `ai`: a model's draft that passed the checks; `template`: drafted from the brand's category without a model; `brand`: the brand filled in the form. */
+  source: z.enum(['ai', 'template', 'brand']),
   draft: CampaignDraft,
   /** The rules it breaks (zone, station, reward stock, age, window); a proposal with any cannot be approved. */
   problems: z.array(z.string()),

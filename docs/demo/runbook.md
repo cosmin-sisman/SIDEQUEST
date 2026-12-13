@@ -1,5 +1,7 @@
 # Demo runbook (mock mode, one laptop)
 
+> The newer demo, with the road before, live and after the festival, is in [runbook-journey.md](runbook-journey.md).
+
 Written for the team at the table. The values come from a full headless run on 2026-12-12 on `development` @ `ecd37af`, with Pause on: all 16 steps passed, with no errors on any screen. Every screen answered a click in **under 0.6 s**, so the timings below are talking time, not waiting time.
 
 > **Mock mode is one browser.** The festival lives in that browser's `localStorage`. Every window and tab of the same browser shares it; a phone or another laptop has its own empty festival. So the fan is a phone-sized window on the demo laptop. The QR on `/screen` points to `localhost:5174/join`, so it works only on this laptop.

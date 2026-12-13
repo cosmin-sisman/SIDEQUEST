@@ -1,5 +1,20 @@
 # SIDEQUEST
 
+Short quests between two concerts: a fan proves a quest, earns XP and points, and picks up a prize; an organizer, a brand, an artist and the crew at a stand run it from their own screens.
+
+## The demo
+
+The public demo runs in the browser, with made-up data (Aurora, Brisa, Nord, Lumen): <https://sidequest-alpha-ten.vercel.app>
+
+| Address | What opens |
+| --- | --- |
+| [`/`](https://sidequest-alpha-ten.vercel.app/) | the app as designed: the launch screen, then welcome, sign-up and the fan's Today |
+| [`/app/all`](https://sidequest-alpha-ten.vercel.app/app/all) | every screen (112, each for a phone and for a desktop) in 12 zones, and the 10 flows that go end to end |
+| [`/app/console/sign-in`](https://sidequest-alpha-ten.vercel.app/app/console/sign-in), [`/app/crew/sign-in`](https://sidequest-alpha-ten.vercel.app/app/crew/sign-in), [`/app/brand/home`](https://sidequest-alpha-ten.vercel.app/app/brand/home), [`/app/artist`](https://sidequest-alpha-ten.vercel.app/app/artist), [`/app/wall`](https://sidequest-alpha-ten.vercel.app/app/wall) | the organizer console, the crew scanner, the brand portal, the artist panel and the live wall |
+| [`/demo`](https://sidequest-alpha-ten.vercel.app/demo), [`/login`](https://sidequest-alpha-ten.vercel.app/login) | the festival engine with its own screens: quests, check-ins at a stand, rewards and the control room, live in one browser |
+
+The screens under `/app` are made from the design by `node scripts/design-to-views.mjs <design-dir> <photos-dir>` (`apps/web/src/full/`). They show the design's example data and are not wired to the engine yet.
+
 ## Getting started (a second machine)
 
 1. Install Node 24 or newer and pnpm 12.29 (`corepack enable` picks the version in `package.json`).
@@ -7,7 +22,7 @@
 3. `pnpm install`
 4. Run once yourself: `git config core.hooksPath .githooks` (the secret scan and the pre-push check; agents may not run it).
 5. `pnpm dev` starts the API and the web app; `pnpm check` runs the English check, typecheck and tests.
-6. Publish the web (mock mode) to Vercel: `pnpm deploy:web`. It needs `vercel login` and, once, `cd apps/web && vercel link --project sidequest` on the personal account.
+6. Publish the live app (one server, a fan address and a team address): `pnpm deploy:live`, see [docs/live.md](docs/live.md). Publish the web (mock mode) to Vercel: `pnpm deploy:web`. It needs `vercel login` and, once, `cd apps/web && vercel link --project sidequest` on the personal account.
 7. Keep the events in Postgres: `supabase start` (only the db, on port 56322), then set `DATABASE_URL` in `apps/api/.env` (see `.env.example`).
 8. A public link for phones: start the API, then `pnpm tunnel`. It prints a `trycloudflare.com` URL that serves the web in http mode and the API on one origin. Live updates (SSE) do not cross a quick tunnel, so the screens poll every 5 s.
 9. The live demo in one command: `pnpm demo:live` starts the local db (if needed), the API on it, the web and the tunnel, and prints the URLs for fans, the console, the tablet, the big screen and the brand panel. `--reset` starts from an empty event log. Ctrl+C stops it all except the db.

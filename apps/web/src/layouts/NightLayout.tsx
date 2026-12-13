@@ -1,10 +1,14 @@
 import { Link, Outlet } from '@tanstack/react-router'
+import { journey } from '@/copy/journey'
+import { MomentOverlay } from '@/journey/Moment'
+import { NotifyBanner } from '@/notify/Notify'
 import { Icon, type IconName } from '@/ds'
 
 /** The fan menu (specification §14.1). */
-const FAN_TABS: { to: '/now' | '/quests' | '/schedule' | '/rewards'; label: string; icon: IconName }[] = [
+const FAN_TABS: { to: '/now' | '/quests' | '/people' | '/schedule' | '/rewards'; label: string; icon: IconName }[] = [
   { to: '/now', label: 'Now', icon: 'zap' },
   { to: '/quests', label: 'Quests', icon: 'sparkle' },
+  { to: '/people', label: journey.people.tab, icon: 'users' },
   { to: '/schedule', label: 'Schedule', icon: 'calendar' },
   { to: '/rewards', label: 'Rewards', icon: 'gift' },
 ]
@@ -18,6 +22,8 @@ export function NightLayout({ tabs = false }: { tabs?: boolean }) {
           <Outlet />
         </main>
         {tabs && <FanTabBar />}
+        {tabs && <NotifyBanner />}
+        {tabs && <MomentOverlay />}
       </div>
     </div>
   )

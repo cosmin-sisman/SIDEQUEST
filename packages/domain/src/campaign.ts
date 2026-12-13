@@ -16,11 +16,15 @@ import type {
   StoredEvent,
 } from '@sidequest/contracts';
 import { crowdLevel } from '@sidequest/engine';
+import * as access from './access';
 import * as checkin from './checkin';
 import * as fan from './fan';
 import * as fraud from './fraud';
 import { DomainError, newEvent, payloadOf, type Command, type Ctx, type NewEvent, type Query, type ReduceCtx } from './kernel';
+import * as journey from './journey';
+import * as notify from './notify';
 import * as org from './org';
+import * as partners from './partners';
 import type { State } from './state';
 
 /** Specification §7.5 and §10.7, demo scenarios "How the waves go". Durations in festival minutes. */
@@ -33,9 +37,6 @@ export const CAMPAIGN_RULES = {
   minStartRate: 0.1,
   waveGapMin: 3,
   inviteTtlMin: 10,
-  maxInvitesPerDay: 4,
-  quietFromHour: 1,
-  quietToHour: 9,
 } as const;
 
 const MIN = 60_000;
@@ -173,15 +174,18 @@ function liveHolds(state: State, nowMs: number): (Hold & { fanId: string })[] {
  */
 function questCount(state: State, ctx: Ctx, questId: string, exceptFanId?: string) {
   const held = liveHolds(state, ctx.festivalNowMs).filter((h) => h.questId === questId && h.fanId !== exceptFanId).length;
-  const arrived = state.campaign.arrivals.filter((a) => a.questId === questId).length;
+  // The demo crowd never takes a real fan's place.
+  const simulated = journey.simulatedIds(state);
+  const arrived = state.campaign.arrivals.filter((a) => a.questId === questId && !simulated.has(a.fanId)).length;
   return { held, arrived };
 }
 
 /** Zone limit: holds on the zone's quests plus check-ins in the zone in the last 30 festival minutes (§7.5). */
 function zoneCount(state: State, ctx: Ctx, zoneId: string, exceptFanId?: string) {
   const held = liveHolds(state, ctx.festivalNowMs).filter((h) => h.fanId !== exceptFanId && zoneOfQuest(questById(ctx, h.questId)) === zoneId).length;
+  const simulated = journey.simulatedIds(state);
   const since = ctx.festivalNowMs - CAMPAIGN_RULES.zoneWindowMin * MIN;
-  const arrived = state.campaign.arrivals.filter((a) => a.zoneId === zoneId && a.festMs > since && a.festMs <= ctx.festivalNowMs).length;
+  const arrived = state.campaign.arrivals.filter((a) => !simulated.has(a.fanId) && a.zoneId === zoneId && a.festMs > since && a.festMs <= ctx.festivalNowMs).length;
   return { held, arrived };
 }
 
@@ -205,15 +209,6 @@ function requireOrganizer(actor: Actor): void {
 function requireFan(state: State, actor: Actor): string {
   if (actor.kind !== 'fan' || !actor.id || !fan.profile(state, actor.id)) throw new DomainError('unauthorized', 'Join first');
   return actor.id;
-}
-
-/** Festival-local hour, for the quiet hours. */
-function localHour(ctx: Ctx, ms: number): number {
-  const hour = new Intl.DateTimeFormat('en-GB', { timeZone: ctx.content.timezone, hour: '2-digit', hourCycle: 'h23' }).format(ms);
-  return Number(hour);
-}
-function localDay(ctx: Ctx, ms: number): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: ctx.content.timezone }).format(ms);
 }
 
 // ─── Queries ─────────────────────────────────────────────────────────────────
@@ -243,8 +238,8 @@ const flow: Query<void, AdminFlowResponse> = (state, ctx, actor) => {
         funnel: questFunnel(state, ctx, quest.id),
       };
     });
-  // Mock mode: every joined fan has the app open; nobody has phone notifications yet.
-  return { audience: { appOpen: fan.ids(state).length, pushEnabled: 0 }, zones, quests };
+  // Every joined fan counts as having the app open.
+  return { audience: { appOpen: fan.ids(state).length, pushEnabled: notify.phoneCount(state) }, zones, quests };
 };
 
 /** GET /api/admin/overview: the console's headline numbers, from recorded events only (B17). */
@@ -281,8 +276,7 @@ function nextWave(state: State, ctx: Ctx, quest: Quest): NewEvent | null {
   const now = ctx.festivalNowMs;
   const zoneId = zoneOfQuest(quest);
   if (!zoneId) return null;
-  const hour = localHour(ctx, now);
-  if (hour >= rules.quietFromHour && hour < rules.quietToHour) return null;
+  if (notify.quietUntil(state, ctx) !== null) return null;
   if (crowdLevel(org.densityByZone(state, ctx)[zoneId] ?? 0).paused) return null;
   if (quest.window && (now < Date.parse(quest.window.start) || now >= Date.parse(quest.window.end))) return null;
 
@@ -309,9 +303,8 @@ function nextWave(state: State, ctx: Ctx, quest: Quest): NewEvent | null {
   const want = places === null ? Infinity : Math.ceil((places - pending * rate) / rate);
   if (want <= 0) return null;
 
-  const today = localDay(ctx, now);
-  const invitesToday = (fanId: string) => c.waves.filter((w) => w.fanIds.includes(fanId) && localDay(ctx, w.sentMs) === today).length;
   const density = org.densityByZone(state, ctx);
+  const simulated = journey.simulatedIds(state);
   const eligible = fan
     .ids(state)
     .filter(
@@ -319,11 +312,12 @@ function nextWave(state: State, ctx: Ctx, quest: Quest): NewEvent | null {
         !notified.has(fanId) &&
         !checkin.completed(state, fanId).has(quest.id) &&
         activeHold(state, ctx, fanId) === null &&
-        invitesToday(fanId) < rules.maxInvitesPerDay,
+        !notify.turnedOff(state, fanId, 'quests') &&
+        !notify.dayIsFull(state, ctx, fanId),
     )
     // Fans in crowded zones first: moving them helps most.
     .map((fanId, order) => ({ fanId, order, rho: density[fan.profile(state, fanId)?.zoneId ?? ''] ?? 0 }))
-    .sort((a, b) => b.rho - a.rho || a.order - b.order)
+    .sort((a, b) => Number(simulated.has(a.fanId)) - Number(simulated.has(b.fanId)) || b.rho - a.rho || a.order - b.order)
     .map((f) => f.fanId);
   if (places === null && waves.length > 0) return null; // without a limit: one wave to everyone
   const fanIds = eligible.slice(0, want === Infinity ? eligible.length : want);
@@ -341,6 +335,7 @@ function nextWave(state: State, ctx: Ctx, quest: Quest): NewEvent | null {
 
 /** Waves for every active campaign. The host calls it every 5 s through the kernel's tick. */
 export const tick: Command<void, void> = (state, ctx) => {
+  if (!access.modulesOf(state.access).push) return { events: [] };
   const events = ctx.content.quests
     .filter((q) => state.campaign.active[q.id])
     .flatMap((q) => nextWave(state, ctx, q) ?? []);
@@ -399,7 +394,7 @@ const startQuest: Command<{ questId: string }, StartQuestResponse> = (state, ctx
   const events: NewEvent[] = [];
   if (current && current.questId !== quest.id) events.push(newEvent('quest_cancelled', actor, { fanId, questId: current.questId, reason: 'replaced' }));
   const holdUntil = iso(now + CAMPAIGN_RULES.holdMin * MIN);
-  const pointsShown = quest.points * crowd.multiplier;
+  const pointsShown = quest.points * Math.max(crowd.multiplier, partners.boostAt(state, quest.brandId, now));
   const invite = openInvites(state, ctx, fanId).find((w) => w.questId === quest.id);
   events.push(
     newEvent('quest_started', actor, {

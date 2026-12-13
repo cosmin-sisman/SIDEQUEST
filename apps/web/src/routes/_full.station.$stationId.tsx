@@ -6,6 +6,7 @@ import { encode } from 'uqr'
 import { api, ApiError, apiMode } from '@/api/client'
 import { station as copy } from '@/copy/station'
 import { Button, Chip } from '@/ds'
+import { fanUrl } from '@/surface'
 
 export const Route = createFileRoute('/_full/station/$stationId')({
   component: StationScreen,
@@ -20,7 +21,7 @@ function StationScreen() {
     queryKey: ['station', stationId],
     queryFn: () => api.get(`/api/stations/${encodeURIComponent(stationId)}/qr`, StationQrResponse, { as: 'station' }),
     refetchInterval: REFRESH_MS,
-    retry: (count, error) => !(error instanceof ApiError && error.code === 'not_found') && count < 2,
+    retry: (count, error) => !(error instanceof ApiError && (error.code === 'not_found' || error.code === 'forbidden')) && count < 2,
   })
   const festival = useQuery({ queryKey: ['festival'], queryFn: () => api.get('/api/festival', GetFestivalResponse) })
 
@@ -31,10 +32,12 @@ function StationScreen() {
   if (qr.error instanceof ApiError && qr.error.code === 'not_found') {
     return <Centered>{copy.notFound}</Centered>
   }
+  // A stand's own account opens its own screen, not the one next door.
+  if (qr.error instanceof ApiError && qr.error.code === 'forbidden') return <Centered>{qr.error.message}</Centered>
   if (!qr.data) return <Centered>{qr.isError ? copy.offline : copy.loading}</Centered>
 
   const data = qr.data
-  const absoluteUrl = new URL(data.url, window.location.origin).href
+  const absoluteUrl = new URL(data.url, fanUrl('/')).href
 
   return (
     <div style={styles.page}>
@@ -61,7 +64,8 @@ function StationScreen() {
             {data.code}
           </p>
         </div>
-        {apiMode === 'mock' && (
+        {/* On the demo stage the phones are next to this screen: the code is enough. */}
+        {apiMode === 'mock' && window.self === window.top && (
           <a href={absoluteUrl} target="_blank" rel="noreferrer" className="Body-S" style={styles.mockLink}>
             {copy.mockLink}
           </a>

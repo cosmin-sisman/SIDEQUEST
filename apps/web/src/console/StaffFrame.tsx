@@ -1,93 +1,51 @@
-import { Link } from '@tanstack/react-router'
-import { useState, type FormEvent, type ReactNode } from 'react'
-import { Button } from '@/ds'
+import { Link, useLocation, type LinkProps } from '@tanstack/react-router'
+import { Fragment, type ReactNode } from 'react'
 import { consoleCopy as copy } from '@/copy/console'
-import { simulator as simulatorCopy } from '@/copy/simulator'
-import { fraud as fraudCopy } from '@/copy/fraud'
-import { ugc as ugcCopy } from '@/copy/ugc'
-import { map as mapCopy } from '@/copy/map'
-import { artistCopy } from '@/copy/artist'
-import { questsAdmin as questsAdminCopy } from '@/copy/quests-admin'
-import { fanRecapCopy } from '@/copy/fan-recap'
-import { Clock } from '@sidequest/contracts'
-import { api } from '@/api/client'
-import { clearStaffKey, getStaffKey, setStaffKey } from '@/session'
+import { controlCopy } from '@/copy/control'
+import { getStaffKey } from '@/session'
+import { useAccess, useCan } from './access'
+import { Denied, SignIn } from './Account'
+import { GROUPS, needsAt } from './screens'
 import './console.css'
+import './control.css'
 
-/** The organizer screens' frame: asks for the organizer key once, then shows the nav and the screen. */
+/** The organizer screens' frame: signs the person in, then shows the menu and the screen their role opens. */
 export function StaffFrame({ title, children }: { title: string; children: ReactNode }) {
-  const [hasKey, setHasKey] = useState(() => getStaffKey('organizer') !== null)
-  if (!hasKey) return <KeyGate onDone={() => setHasKey(true)} />
+  const { pathname } = useLocation()
+  const me = useAccess()
+  const can = useCan()
+  const signIn = <SignIn roleKey={{ role: 'organizer', probe: '/api/org/clock' }} />
+  if (getStaffKey('organizer') === null) return signIn
+  if (me.isPending) return <Pending error={null} />
+  // A suspended or unknown account is signed out by the server.
+  if (me.error) return signIn
+  const needs = needsAt(pathname)
+  if (needs.length > 0 && !needs.some(can)) return <Denied />
+  const level = me.data?.level ?? 'festival'
 
   return (
-    <div className="console">
-      <nav className="console__nav" aria-label={copy.nav.console}>
-        <Link to="/console" className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
-          {copy.nav.console}
-        </Link>
-        <Link to="/campaigns" className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
-          {copy.nav.places}
-        </Link>
-        <Link to="/overview" className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
-          {copy.nav.overview}
-        </Link>
-        <Link to="/simulator" className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
-          {simulatorCopy.nav}
-        </Link>
-        <Link to="/fraud" className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
-          {fraudCopy.nav}
-        </Link>
-        <Link to="/moderation" className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
-          {ugcCopy.moderation.title}
-        </Link>
-        <Link to="/zones" className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
-          {mapCopy.console.nav}
-        </Link>
-        <Link to="/quest-editor" className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
-          {questsAdminCopy.nav}
-        </Link>
-        <Link to="/fan-recap" className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
-          {fanRecapCopy.nav}
-        </Link>
-        <Link to="/artist/$artistId" params={{ artistId: artistCopy.navArtistId }} className="console__navlink" activeProps={{ 'aria-current': 'page' }}>
-          {artistCopy.nav}
-        </Link>
+    <div className="staff">
+      <nav className="staff__nav" aria-label={controlCopy.nav}>
+        {GROUPS.filter((g) => !g.level || g.level === level).map(({ title: group, screens }) => {
+          const open = screens.filter((s) => s.needs === null || can(s.needs))
+          if (open.length === 0) return null
+          return (
+            <Fragment key={group ?? 'home'}>
+              {group && <p className="Label staff__group">{group}</p>}
+              {open.map(({ name, to }) => (
+                <Link key={to} to={to as LinkProps['to']} className="staff__link" activeProps={{ 'aria-current': 'page' }}>
+                  {name}
+                </Link>
+              ))}
+            </Fragment>
+          )
+        })}
       </nav>
-      <h1 className="Display-L">{title}</h1>
-      {children}
+      <div className="console">
+        <h1 className="Display-L">{title}</h1>
+        {children}
+      </div>
     </div>
-  )
-}
-
-function KeyGate({ onDone }: { onDone: () => void }) {
-  const [key, setKey] = useState('')
-  const [error, setError] = useState<Error | null>(null)
-  // The key is tried once on an organizer read, so a wrong key never gets past the gate.
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
-    if (!key.trim()) return
-    setStaffKey('organizer', key.trim())
-    try {
-      await api.get('/api/org/clock', Clock, { as: 'organizer' })
-      onDone()
-    } catch (failure) {
-      clearStaffKey('organizer')
-      setError(failure as Error)
-    }
-  }
-  return (
-    <form className="console console__gate" onSubmit={submit}>
-      <h1 className="Display-L">{copy.gate.title}</h1>
-      <p className="Body-M console__muted">{copy.gate.body}</p>
-      <label className="console__field">
-        <span className="Label">{copy.gate.label}</span>
-        <input className="console__input" type="password" value={key} onChange={(e) => setKey(e.target.value)} autoFocus />
-      </label>
-      <Button kind="ink" type="submit">
-        {copy.gate.submit}
-      </Button>
-      <WriteError error={error} />
-    </form>
   )
 }
 

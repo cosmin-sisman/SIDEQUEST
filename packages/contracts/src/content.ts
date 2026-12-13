@@ -89,7 +89,7 @@ export const Concert = z.object({
 });
 export type Concert = z.infer<typeof Concert>;
 
-export const QuestPhase = z.enum(['pre', 'festival']);
+export const QuestPhase = z.enum(['pre', 'festival', 'after']);
 export type QuestPhase = z.infer<typeof QuestPhase>;
 
 export const QuestType = z.enum([
@@ -126,6 +126,8 @@ export const VerificationMethod = z.enum([
   'photo_ai',
   'crew_qr',
   'ugc_review',
+  /** Completes by itself when the fan does the step in the app (the journey slice). */
+  'app',
 ]);
 export type VerificationMethod = z.infer<typeof VerificationMethod>;
 
@@ -143,6 +145,17 @@ export const UgcSpec = z.object({
   maxSec: z.number().int().positive().nullable(),
 });
 export type UgcSpec = z.infer<typeof UgcSpec>;
+
+/** An object the recogniser found in a photo: its kind and how sure it is. A kind ("cup"), never a brand or a person. */
+export const PhotoSeen = z.object({ label: z.string().min(1).max(40), score: z.number().min(0).max(1) });
+export type PhotoSeen = z.infer<typeof PhotoSeen>;
+
+/**
+ * What a quest opens on the fan's phone. `map` and `ride` only open another app: the quest is still
+ * proven at its station or by the fan. The others are the quest: doing them completes it.
+ */
+export const QuestAction = z.enum(['map', 'ride', 'calendar', 'wallet', 'music', 'cashless', 'share']);
+export type QuestAction = z.infer<typeof QuestAction>;
 
 /**
  * §13.3. The planner (§6) reads `location` (zone), `durationMin`, `points`,
@@ -174,8 +187,15 @@ export const Quest = z.object({
   rewardId: Id.nullable(),
   /** Set by the organizer's quest editor (B5): a paused quest stays listed but cannot be started or done. */
   paused: z.boolean().optional(),
-  /** Only on a `ugc_review` quest: what the fan uploads. */
+  /** On a `ugc_review` or `photo_ai` quest: what the fan uploads. */
   ugc: UgcSpec.optional(),
+  /** Only on a `photo_ai` quest: the kinds of object that prove it, as the recogniser names them (COCO labels). */
+  photoOf: z.array(z.string().min(1)).min(1).optional(),
+  action: QuestAction.optional(),
+  /** A crowd quest: it opens only while another zone is full, and only if its own zone has room. */
+  whenCrowded: z.boolean().optional(),
+  /** What a fan might say when this quest is the answer ("my phone is dying"), for the quest search. */
+  asks: z.array(z.string().min(1)).optional(),
 });
 export type Quest = z.infer<typeof Quest>;
 
@@ -208,6 +228,31 @@ export type WalkMinutes = z.infer<typeof WalkMinutes>;
 export const Alley = z.object({ from: Id, to: Id });
 export type Alley = z.infer<typeof Alley>;
 
+/** Another festival of the season (invented): where a fan's road can go next. */
+export const Chapter = z.object({
+  id: Id,
+  name: z.string().min(1),
+  when: z.string().min(1),
+  where: z.string().min(1),
+  tagline: z.string(),
+  genres: z.array(Genre),
+});
+export type Chapter = z.infer<typeof Chapter>;
+
+/** Something to do after the festival. `title` may hold one {genre}, {artist}, {friend}, {crew} or {chapter}, filled from the fan's road. */
+export const IdeaText = z.object({
+  id: Id,
+  title: z.string().min(1),
+  text: z.string(),
+  /** What it is about, for the model that matches it to the fan. */
+  about: z.array(z.string().min(1)).min(1),
+  /** The kinds of facts it was written for: the order without the model. */
+  fits: z.array(z.string()),
+  time: z.string(),
+});
+export const Idea = IdeaText;
+export type Idea = z.infer<typeof Idea>;
+
 /** The whole festival as content (§15) and as `GET /api/festival` returns it (§13.2). */
 export const Festival = z.object({
   id: Id,
@@ -229,5 +274,9 @@ export const Festival = z.object({
   walkMinutes: WalkMinutes,
   /** The alleys the map draws (demo scenarios §1.3). Optional: without it the map shows the zones only. */
   alleys: z.array(Alley).optional(),
+  /** The next festivals of the season. Optional: without them the road ends here. */
+  chapters: z.array(Chapter).optional(),
+  /** What a fan can do after it. Optional. */
+  ideas: z.array(Idea).optional(),
 });
 export type Festival = z.infer<typeof Festival>;

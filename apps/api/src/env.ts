@@ -1,7 +1,7 @@
 import type { ActorKind } from '@sidequest/contracts';
 import { z } from 'zod';
 
-/** A role key: `role=key` or `role:id=key`, for example `staff:st-pulse=…` (the id is the station, brand or artist). */
+/** A role key: `role=key` or `role:id=key`, for example `staff:st-pulse=…` (the id is the station, brand, artist or account). */
 export type AccessKey = { kind: Exclude<ActorKind, 'fan' | 'system'>; id?: string; key: string };
 
 const AccessKeys = z
@@ -10,7 +10,7 @@ const AccessKeys = z
   .transform((raw, ctx): AccessKey[] => {
     const keys: AccessKey[] = [];
     for (const entry of raw.split(',').map((s) => s.trim()).filter(Boolean)) {
-      const match = /^(organizer|staff|brand|artist)(?::([^=]+))?=(.{8,})$/.exec(entry);
+      const match = /^(organizer|staff|brand|artist|account)(?::([^=]+))?=(.{8,})$/.exec(entry);
       if (!match) {
         ctx.addIssue({ code: 'custom', message: `ACCESS_KEYS entry "${entry.split('=')[0]}" is not role[:id]=key (a key of 8+ characters)` });
         return z.NEVER;
@@ -36,13 +36,12 @@ const Env = z.object({
   /** Signs station tokens. */
   APP_SECRET: z.string().min(16),
   ACCESS_KEYS: AccessKeys,
-  /** Keeps the event log in Postgres when set (#13). */
+  /** Keeps the event log in Postgres when set (#13); fans' photos and clips too, unless MEDIA_DIR is set. */
   DATABASE_URL: z.string().optional(),
-  /** Where fans' UGC photos and clips are kept (F18), relative to the working directory. */
-  MEDIA_DIR: z
-    .string()
-    .optional()
-    .transform((v) => v?.trim() || '.data/media'),
+  /** Where fans' UGC photos and clips are kept (F18), relative to the working directory. Unset = the database, else .data/media. */
+  MEDIA_DIR: OptionalKey,
+  /** For development: messages to people (codes, invitations) are written here as files. Unset = no email, and signing in with a code is off. */
+  MAIL_DIR: OptionalKey,
   /** Model provider keys (#20). A provider without a key is skipped; with none, the AI functions use their stub. */
   GOOGLE_GENERATIVE_AI_API_KEY: OptionalKey,
   OPENAI_API_KEY: OptionalKey,

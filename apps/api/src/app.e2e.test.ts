@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { aurora } from '@sidequest/content';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join as joinPath } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
@@ -14,7 +14,9 @@ import { configureHttp } from './http';
 const ORGANIZER_KEY = 'organizer-key-example';
 const STAFF_KEY = 'staff-pulse-key-example';
 const OSTRA_KEY = 'artist-ostra-key-example';
+const MAIL_DIR = mkdtempSync(joinPath(tmpdir(), 'sq-mail-'));
 const env = parseEnv({
+  MAIL_DIR,
   MEDIA_DIR: mkdtempSync(joinPath(tmpdir(), 'sq-media-')),
   APP_SECRET: 'test-secret-0123456789',
   ACCESS_KEYS: `organizer=${ORGANIZER_KEY},staff:st-pulse=${STAFF_KEY},artist:ostra=${OSTRA_KEY}`,
@@ -69,6 +71,34 @@ describe('the API host', () => {
 
     expect(res.statusCode).toBe(400);
     expect(res.json().error.code).toBe('bad_request');
+  });
+
+  test('a login code goes to the mailbox, never back to whoever asked for it', async () => {
+    const post = (url: string, payload: object) => nest.inject({ method: 'POST', url, payload });
+    const asked = await post('/api/auth/code', { email: 'Mira@example.test', purpose: 'fan_sign_up' });
+    const [file] = readdirSync(MAIL_DIR);
+    const code = /^Subject: (\d{6})/m.exec(readFileSync(joinPath(MAIL_DIR, file!), 'utf8'))![1]!;
+    expect(asked.json()).toEqual({ challengeId: expect.any(String), minutes: 10 });
+    expect(asked.body).not.toContain(code);
+
+    const made = await post('/api/auth/fan/register', { challengeId: asked.json().challengeId, code, password: 'a long enough secret', join: { nickname: 'Mira' } });
+    expect(made.statusCode).toBe(200);
+    const back = await post('/api/auth/fan/password', { email: 'mira@example.test', password: 'a long enough secret' });
+    expect(back.json().fan).toEqual(made.json().fan);
+    expect((await post('/api/auth/fan/password', { email: 'mira@example.test', password: 'not the right one' })).statusCode).toBe(401);
+    const { token } = back.json();
+    await post('/api/auth/sign-out', { token });
+    expect((await nest.inject({ method: 'GET', url: '/api/me', headers: bearer(token) })).statusCode).toBe(401);
+  });
+
+  test('the detailed reports refuse a fan, a shared key and a report that does not exist', async () => {
+    const { token } = await join();
+    const codes = await Promise.all(
+      [token, ORGANIZER_KEY].flatMap((key) => ['fans?who=real', 'people'].map((r) => nest.inject({ method: 'GET', url: `/api/reports/${r}`, headers: bearer(key) }))),
+    );
+    expect(codes.map((r) => r.statusCode)).toEqual([403, 403, 403, 403]);
+    const wrong = await nest.inject({ method: 'POST', url: '/api/reports/salaries/export', headers: bearer(ORGANIZER_KEY), payload: { block: 'x' } });
+    expect(wrong.statusCode).toBe(404);
   });
 
   test('without a credential a fan route is 401, with the wrong role 403', async () => {
@@ -296,5 +326,34 @@ describe('the API host', () => {
     const mine = await nest.inject({ method: 'GET', url: '/api/me/ugc', headers: bearer(token) });
     expect(mine.json()).toMatchObject([{ submissionId, status: 'approved', nickname: null }]);
     expect(mine.json()[0].pointsAwarded).toBeGreaterThan(0);
+  });
+
+  test('an invitation becomes an account whose role decides every call, until it is suspended', async () => {
+    const call = (method: 'GET' | 'POST' | 'PATCH', url: string, credential: string, payload?: object) => nest.inject({ method, url, headers: bearer(credential), ...(payload ? { payload } : {}) });
+    const invited = await call('POST', '/api/team/invitations', ORGANIZER_KEY, { name: 'Bogdan', email: 'bogdan@example.test', role: 'brand_owner', scopeIds: ['pulse'] });
+    expect(invited.statusCode).toBe(200);
+    const { token: link } = invited.json() as { token: string };
+
+    const accepted = await nest.inject({ method: 'POST', url: '/api/auth/accept', payload: { token: link } });
+    expect(accepted.statusCode).toBe(200);
+    const { token, account } = accepted.json() as { token: string; account: { id: string } };
+    expect((await nest.inject({ method: 'POST', url: '/api/auth/accept', payload: { token: link } })).statusCode).not.toBe(200);
+
+    expect((await call('GET', '/api/auth/me', token)).json()).toMatchObject({ level: 'brand', account: { membership: { role: 'brand_owner', scopeIds: ['pulse'] } } });
+    expect((await call('GET', '/api/brands/pulse/admin', token)).statusCode).toBe(200);
+    expect((await call('GET', '/api/brands/volta/admin', token)).statusCode).toBe(403);
+    expect((await call('GET', '/api/org/clock', token)).statusCode).toBe(200);
+    for (const url of ['/api/org/brands', '/api/audit', '/api/platform/roles', '/api/org/ugc']) expect((await call('GET', url, token)).statusCode).toBe(403);
+    expect((await call('POST', '/api/org/clock', token, { speed: 0 })).statusCode).toBe(403);
+    expect((await call('GET', '/api/me', token)).statusCode).toBe(403);
+
+    const asked = await call('POST', '/api/brands/pulse/quest-requests', token, {
+      type: 'visit', title: 'Second smoothie', description: 'Come back with a friend.', zoneId: 'D', stationId: 'st-pulse',
+      points: 30, durationMin: 10, window: null, maxPeople: null, rewardId: null,
+    });
+    expect(asked.json()).toMatchObject([{ source: 'brand', status: 'proposed' }]);
+
+    expect((await call('PATCH', `/api/team/accounts/${account.id}`, ORGANIZER_KEY, { status: 'suspended' })).statusCode).toBe(200);
+    expect((await call('GET', '/api/brands/pulse/admin', token)).statusCode).toBe(401);
   });
 });

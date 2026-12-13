@@ -58,10 +58,10 @@ function SentMoment({ submission, onAgain }: { submission: UgcSubmission; onAgai
       {status === 'pending' && <p className="Body-S fan-muted">{copy.fan.sent}</p>}
       {status === 'rejected' && submission.reason && <p className="Body-S fan-note fan-note--error">{copy.fan.rejectedBecause(submission.reason)}</p>}
       {status !== 'withdrawn' && (
-        <p className="Caption fan-muted">{copy.fan.sharedWith(submission.consent.artist, submission.consent.festival)}</p>
+        <p className="Caption fan-muted">{copy.fan.sharedWith(submission.consent)}</p>
       )}
       {withdraw.error && <p className="Body-S fan-note fan-note--error">{errorOf(withdraw.error)}</p>}
-      {(status === 'pending' || status === 'approved') && (submission.consent.artist || submission.consent.festival) && (
+      {(status === 'pending' || status === 'approved') && (submission.consent.artist || submission.consent.festival || submission.consent.brand) && (
         <Button kind="secondary" disabled={withdraw.isPending} onClick={() => withdraw.mutate(submission.submissionId)}>
           {copy.fan.withdraw}
         </Button>
@@ -84,6 +84,7 @@ function UploadForm({ quest }: { quest: QuestView }) {
   const [picked, setPicked] = useState<Picked | null>(null)
   const [artist, setArtist] = useState(false)
   const [festival, setFestival] = useState(false)
+  const [brand, setBrand] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<unknown>(null)
 
@@ -115,7 +116,7 @@ function UploadForm({ quest }: { quest: QuestView }) {
     setUploadError(null)
     try {
       const mediaId = await uploadMedia(picked.file)
-      submit.mutate({ questId: quest.id, mediaId, kind: spec.kind, durationSec: picked.durationSec, consent: { artist, festival } })
+      submit.mutate({ questId: quest.id, mediaId, kind: spec.kind, durationSec: picked.durationSec, consent: { artist, festival, brand } })
     } catch (error) {
       setUploadError(error)
     } finally {
@@ -144,21 +145,29 @@ function UploadForm({ quest }: { quest: QuestView }) {
       {unreadable && <p className="Body-S fan-note fan-note--error">{copy.fan.unreadable}</p>}
 
       <label className="fan-ugc__pick">
-        <input type="file" accept={accept} capture="environment" onChange={pick} className="fan-ugc__file" />
+        <input type="file" accept={accept} onChange={pick} className="fan-ugc__file" />
         <span className="Body-Strong">{picked ? copy.fan.change : spec.kind === 'clip' ? copy.fan.pickClip : copy.fan.pickPhoto}</span>
       </label>
 
       <fieldset className="fan-ugc__share">
         <legend className="Body-Strong">{copy.fan.shareTitle}</legend>
         <p className="Body-S">{copy.fan.shareLine}</p>
-        <label className="fan-ugc__consent Body-S">
-          <input type="checkbox" checked={artist} onChange={(e) => setArtist(e.target.checked)} />
-          {copy.fan.consentArtist}
-        </label>
+        {quest.artistId && (
+          <label className="fan-ugc__consent Body-S">
+            <input type="checkbox" checked={artist} onChange={(e) => setArtist(e.target.checked)} />
+            {copy.fan.consentArtist}
+          </label>
+        )}
         <label className="fan-ugc__consent Body-S">
           <input type="checkbox" checked={festival} onChange={(e) => setFestival(e.target.checked)} />
           {copy.fan.consentFestival}
         </label>
+        {quest.brandId && (
+          <label className="fan-ugc__consent Body-S">
+            <input type="checkbox" checked={brand} onChange={(e) => setBrand(e.target.checked)} />
+            {copy.fan.consentBrand(look.brandName(quest.brandId) ?? quest.brandId)}
+          </label>
+        )}
         <p className="Caption fan-muted">{copy.fan.shareWhy}</p>
       </fieldset>
 

@@ -50,7 +50,7 @@ describe('recap', () => {
       titles: {
         opening: `Your Saturday at ${aurora.name}`,
         quests: `2 quests, ${pulse.pointsAwarded + ostra.pointsAwarded} points`,
-        closing: 'You found Ostra. See you next year',
+        closing: 'You found Ostra. The road goes on',
       },
       aiAssisted: false,
     });
@@ -65,7 +65,7 @@ describe('recap', () => {
     const recap = await app.recap.mine(ilie, undefined);
     expect(recap.artists.map((a) => a.artistId)).toEqual(['ostra']);
     expect(recap.discovered).toBeNull();
-    expect(recap.titles.closing).toBe('See you next year');
+    expect(recap.titles.closing).toBe('The road goes on');
   });
 
   test('a fan with no check-ins gets an empty night, and only a fan can ask', async () => {

@@ -1,17 +1,23 @@
 // The domain kernel: an append-only event log, a cached fold over it, and a queue that runs one
 // command at a time. Both hosts (the web mock and the API) run it. No Node or DOM API, no clock
 // and no randomness here: everything comes in through Deps.
-import type { Actor, DomainEvent, ErrorCode, EventType, Festival, StoredEvent } from '@sidequest/contracts';
+import type { Actor, DomainEvent, ErrorCode, EventType, Festival, Mail, SocialProvider, StoredEvent } from '@sidequest/contracts';
+import * as accessSlice from './access';
 import * as orgSlice from './org';
 import * as questsSlice from './quests';
 import { slices, type State } from './state';
 
 export interface EventLog {
-  /** Assigns `seq` (increasing) and `at` (the ISO time of `atMs`). */
-  append(events: NewEvent[], atMs: number): Promise<StoredEvent[]>;
+  /**
+   * Assigns `seq` (increasing) and `at` (the ISO time of `atMs`). `afterSeq` is the last event the
+   * writer had read: a log that several hosts write to throws `LogMoved` when there is a newer one.
+   */
+  append(events: NewEvent[], atMs: number, afterSeq?: number): Promise<StoredEvent[]>;
   /** Every stored event, in `seq` order. */
   all(): Promise<StoredEvent[]>;
 }
+/** Somebody else wrote first; the kernel reads again and decides again. */
+export class LogMoved extends Error {}
 export type NewEvent = Omit<StoredEvent, 'seq' | 'at'>;
 
 export type Deps = {
@@ -24,8 +30,16 @@ export type Deps = {
   now: () => number;
   /** Ids and reward codes. */
   newId: () => string;
+  /** Delivers one message. A host without it has no email: what needs it answers `not_connected`. */
+  mail?: (mail: Mail) => Promise<void>;
+  social?: SocialGate;
 };
-export type Ctx = Omit<Deps, 'log' | 'now'> & { nowMs: number; festivalNowMs: number };
+/** The host's link to Google and Apple: it alone can tell whether a credential is real. */
+export type SocialGate = {
+  providers: SocialProvider[];
+  identify: (provider: SocialProvider, credential: string) => Promise<{ subject: string; email: string; name: string } | null>;
+};
+export type Ctx = Omit<Deps, 'log' | 'now' | 'mail'> & { canMail: boolean; nowMs: number; festivalNowMs: number };
 /**
  * What a reducer sees. No time: a reducer must give the same state when the log is replayed
  * later, so it reads time from the event (`at`, or a payload field), never from "now".
@@ -42,8 +56,8 @@ export class DomainError extends Error {
   }
 }
 
-/** A command returns the events to record and what the caller gets back. `error` with `events` records a refusal. */
-export type Decision<R> = { events: NewEvent[]; result?: R; error?: DomainError };
+/** A command returns the events to record and what the caller gets back. `error` with `events` records a refusal. `mail` goes out once they are recorded, and only to the person it is for. */
+export type Decision<R> = { events: NewEvent[]; result?: R; error?: DomainError; mail?: Mail[] };
 
 export type Query<I, R> = (state: State, ctx: Ctx, actor: Actor, input: I) => R | Promise<R>;
 export type Command<I, R> = (state: State, ctx: Ctx, actor: Actor, input: I) => Decision<R> | Promise<Decision<R>>;
@@ -95,6 +109,9 @@ export type Kernel<D extends Defs> = { [K in keyof D]: Bound<D[K]> } & {
   state(): Promise<StateOf<D>>;
 };
 
+/** Another host wrote between reading and writing this many times in a row: give up. */
+const MAX_RETRIES = 5;
+
 export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
   const names = Object.keys(defs) as (keyof D & string)[];
   const initial = () => Object.fromEntries(names.map((n) => [n, defs[n]!.initial])) as StateOf<D>;
@@ -120,8 +137,13 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
     let events = await deps.log.all();
     if (events.length === 0) {
       const seed = newEvent('clock_set', { kind: 'system' }, { festivalTime: deps.content.demoOpensAt, speed: 1 });
-      events = await deps.log.append([seed], deps.now());
-      notify(events);
+      try {
+        events = await deps.log.append([seed], deps.now(), 0);
+        notify(events);
+      } catch (error) {
+        if (!(error instanceof LogMoved)) throw error;
+        events = await deps.log.all();
+      }
     }
     if (events.length < foldedCount) {
       state = initial();
@@ -134,12 +156,24 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
 
   // Quests are the content's plus the organizer's (quests.ts). Every reader reads them as
   // ctx.content.quests, so this is the one place they are merged; kept until the slice changes.
-  let merged: { quests: questsSlice.QuestsState; content: Festival } | null = null;
+  // What the festival turned off (access.ts) is paused in the same place.
+  type Merge = { quests: questsSlice.QuestsState; festivals: accessSlice.AccessState['festivals'] | undefined; content: Festival };
+  let merged: Merge | null = null;
   const contentOf = (current: StateOf<D>): Festival => {
-    const quests = (current as { quests?: questsSlice.QuestsState }).quests;
+    const { quests, access } = current as { quests?: questsSlice.QuestsState; access?: accessSlice.AccessState };
     if (!quests) return deps.content; // a kernel built without the quests slice (kernel tests)
-    if (merged?.quests !== quests) merged = { quests, content: { ...deps.content, quests: questsSlice.list({ quests }, deps.content) } };
+    if (merged?.quests !== quests || merged.festivals !== access?.festivals) {
+      const all = questsSlice.list({ quests }, deps.content);
+      merged = { quests, festivals: access?.festivals, content: { ...deps.content, quests: access ? accessSlice.applyModules(access, all) : all } };
+    }
     return merged.content;
+  };
+
+  // The one place that decides who may call what, for both hosts: a signed-in account becomes the
+  // kind its role acts as, or the call is refused before the slice sees it.
+  const enter = (current: StateOf<D>, actor: Actor, call: string, input: unknown): Actor => {
+    const { access } = current as { access?: accessSlice.AccessState };
+    return access ? accessSlice.enter(access, deps.now(), actor, call, input) : actor;
   };
 
   const ctxOf = (current: StateOf<D>): Ctx => {
@@ -148,6 +182,8 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
       content: contentOf(current),
       secret: deps.secret,
       newId: deps.newId,
+      canMail: deps.mail !== undefined,
+      ...(deps.social ? { social: deps.social } : {}),
       nowMs,
       festivalNowMs: orgSlice.festivalNowMs(current as unknown as Pick<State, 'org'>, nowMs),
     };
@@ -166,23 +202,32 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
     return run;
   };
 
-  const runCommand = (fn: AnyFn, actor: Actor, input: unknown) =>
+  const runCommand = (call: string, fn: AnyFn, actor: Actor, input: unknown) =>
     serial(async () => {
-      const current = await fold();
-      const decision = (await fn(current, ctxOf(current), actor, input)) as Decision<unknown>;
-      if (decision.events.length > 0) {
-        const stored = await deps.log.append(decision.events, deps.now());
-        apply(stored);
-        notify(stored);
-      }
+      const decide = async (triesLeft: number): Promise<Decision<unknown>> => {
+        const current = await fold();
+        const decision = (await fn(current, ctxOf(current), enter(current, actor, call, input), input)) as Decision<unknown>;
+        if (decision.events.length === 0) return decision;
+        try {
+          const stored = await deps.log.append(decision.events, deps.now(), foldedSeq);
+          apply(stored);
+          notify(stored);
+          return decision;
+        } catch (error) {
+          if (error instanceof LogMoved && triesLeft > 0) return decide(triesLeft - 1);
+          throw error;
+        }
+      };
+      const decision = await decide(MAX_RETRIES);
+      for (const mail of decision.mail ?? []) await deps.mail?.(mail);
       if (decision.error) throw decision.error;
       return decision.result;
     });
 
-  const runQuery = (fn: AnyFn, actor: Actor, input: unknown) =>
+  const runQuery = (call: string, fn: AnyFn, actor: Actor, input: unknown) =>
     serial(async () => {
       const current = await fold();
-      return fn(current, ctxOf(current), actor, input);
+      return fn(current, ctxOf(current), enter(current, actor, call, input), input);
     });
 
   const app: Record<string, unknown> = {
@@ -195,7 +240,7 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
       const failures: unknown[] = [];
       for (const n of names) {
         const tick = defs[n]!.tick;
-        if (tick) await runCommand(tick, { kind: 'system' }, undefined).catch((error: unknown) => failures.push(error));
+        if (tick) await runCommand(`${n}.tick`, tick, { kind: 'system' }, undefined).catch((error: unknown) => failures.push(error));
       }
       if (failures.length > 0) throw failures[0];
     },
@@ -203,8 +248,8 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
   };
   for (const n of names) {
     const bound: Record<string, unknown> = {};
-    for (const [k, fn] of Object.entries(defs[n]!.queries)) bound[k] = (actor: Actor, input: unknown) => runQuery(fn, actor, input);
-    for (const [k, fn] of Object.entries(defs[n]!.commands)) bound[k] = (actor: Actor, input: unknown) => runCommand(fn, actor, input);
+    for (const [k, fn] of Object.entries(defs[n]!.queries)) bound[k] = (actor: Actor, input: unknown) => runQuery(`${n}.${k}`, fn, actor, input);
+    for (const [k, fn] of Object.entries(defs[n]!.commands)) bound[k] = (actor: Actor, input: unknown) => runCommand(`${n}.${k}`, fn, actor, input);
     app[n] = bound;
   }
   return app as Kernel<D>;

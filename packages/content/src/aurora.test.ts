@@ -1,6 +1,7 @@
 import { Festival } from '@sidequest/contracts';
 import { planNow, simulatedDensity, type PlannerQuest } from '@sidequest/engine';
 import { describe, expect, it } from 'vitest';
+import { asks } from './asks';
 import { aurora } from './index';
 
 const ms = (iso: string) => Date.parse(iso);
@@ -27,7 +28,7 @@ const densityAt = (nowMs: number) =>
 
 // Festival quests at a zone, as the planner takes them.
 const plannerQuests: PlannerQuest[] = aurora.quests.flatMap((q) =>
-  q.phase === 'festival' && q.location.kind === 'zone'
+  q.phase === 'festival' && q.location.kind === 'zone' && !q.whenCrowded
     ? [
         {
           questId: q.id,
@@ -68,13 +69,16 @@ describe('aurora content', () => {
   it('has the sizes of demo scenarios §1', () => {
     expect(aurora.zones).toHaveLength(7);
     expect(aurora.stages).toHaveLength(3);
-    expect(aurora.stations).toHaveLength(6);
+    expect(aurora.stations).toHaveLength(7);
     expect(aurora.brands).toHaveLength(4);
     expect(aurora.concerts).toHaveLength(16);
     expect(aurora.concerts.filter((c) => c.start.startsWith('2027-07-10'))).toHaveLength(10);
-    expect(aurora.quests).toHaveLength(11);
-    expect(aurora.rewards).toHaveLength(4);
-    expect(aurora.chains).toHaveLength(2);
+    // 12 at the stands and stages, 11 in the app (the journey), 16 that use the phone, the city and
+    // the camera, 6 that open when a zone is full.
+    expect(aurora.quests).toHaveLength(46);
+    expect(aurora.quests.filter((q) => q.whenCrowded)).toHaveLength(6);
+    expect(aurora.rewards).toHaveLength(6);
+    expect(aurora.chains).toHaveLength(4);
   });
 
   it('links only to ids that exist, with unique ids per kind', () => {
@@ -186,4 +190,10 @@ describe('the schematic map (demo scenarios §1.3)', () => {
   it('still parses as a Festival', () => {
     expect(Festival.safeParse(aurora).success).toBe(true);
   });
+});
+
+it('every phrase a fan might say belongs to a quest that exists', () => {
+  const ids = new Set(aurora.quests.map((q) => q.id));
+  expect(Object.keys(asks).filter((id) => !ids.has(id))).toEqual([]);
+  expect(aurora.quests.filter((q) => !q.asks).map((q) => q.id)).toEqual([]);
 });

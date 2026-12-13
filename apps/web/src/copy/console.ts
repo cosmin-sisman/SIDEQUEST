@@ -3,14 +3,8 @@
 export const consoleCopy = {
   nav: {
     console: 'Console',
-    places: 'Places and notifications',
+    places: 'Places and quest waves',
     overview: 'Overview',
-  },
-  gate: {
-    title: 'Organizer access',
-    body: 'Enter the organizer key to open the console.',
-    label: 'Organizer key',
-    submit: 'Open the console',
   },
   clock: {
     eyebrow: 'Festival clock',
@@ -40,7 +34,7 @@ export const consoleCopy = {
     none: 'No more sets today.',
   },
   places: {
-    title: 'Places and notifications',
+    title: 'Places and quest waves',
     audience: 'Reachable now',
     appOpen: (n: number) => `${n} with the app open`,
     pushEnabled: (n: number) => `${n} with notifications on`,

@@ -4,6 +4,7 @@ import type { Actor, Festival } from '@sidequest/contracts';
 import { createApp, createMemoryLog, type App, type EventLog } from '@sidequest/domain';
 import { Ai, higgsfieldTitleCards, modelsFromEnv } from './ai';
 import type { Env } from './env';
+import { mailToFiles } from './mail';
 
 export const ENV = Symbol('ENV');
 export const CONTENT = Symbol('CONTENT');
@@ -24,7 +25,7 @@ export class DomainHost implements OnApplicationBootstrap, OnModuleDestroy {
     @Inject(CONTENT) readonly content: Festival,
     @Inject(EVENT_LOG) readonly log: EventLog,
   ) {
-    this.app = createApp({ log, content, secret: env.APP_SECRET, now: Date.now, newId: randomUUID });
+    this.app = createApp({ log, content, secret: env.APP_SECRET, now: Date.now, newId: randomUUID, ...(env.MAIL_DIR ? { mail: mailToFiles(env.MAIL_DIR, env.WEB_ORIGINS[0] ?? '') } : {}) });
     const warn = (message: string) => this.logger.warn(message);
     this.ai = new Ai(modelsFromEnv(env), warn, higgsfieldTitleCards({ key: env.HIGGSFIELD_API_KEY, log: warn }));
   }
@@ -43,14 +44,16 @@ export class DomainHost implements OnApplicationBootstrap, OnModuleDestroy {
     clearInterval(this.ticker);
   }
 
-  /** The caller behind `Authorization: Bearer <credential>`: a role key, else a fan token, else null. */
+  /** The caller behind `Authorization: Bearer <credential>`: a role key, a fan token, the session of an accepted invitation, else null. */
   async actorFor(authorization: string | undefined): Promise<Actor | null> {
     const credential = /^Bearer\s+(.+)$/i.exec(authorization ?? '')?.[1]?.trim();
     if (!credential) return null;
     const role = this.env.ACCESS_KEYS.find((k) => k.key === credential);
     if (role) return role.id ? { kind: role.kind, id: role.id } : { kind: role.kind };
     const fanId = await this.app.session.fanIdForToken({ kind: 'system' }, { token: credential });
-    return fanId ? { kind: 'fan', id: fanId } : null;
+    if (fanId) return { kind: 'fan', id: fanId };
+    const accountId = await this.app.access.accountIdForToken({ kind: 'system' }, { token: credential });
+    return accountId ? { kind: 'account', id: accountId } : null;
   }
 }
 

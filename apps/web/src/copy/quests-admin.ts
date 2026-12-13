@@ -20,6 +20,7 @@ export const questsAdmin = {
     close: 'Close',
     save: 'Save',
     creating: 'Create quest',
+    asking: 'Ask the festival',
     saving: 'Saving…',
     type: 'Type',
     typeVisit: 'Visit a place',

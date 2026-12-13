@@ -27,7 +27,7 @@ export function useLiveUpdates(): void {
     if (apiMode !== 'http') return undefined
     // A stream that stays silent (a proxy that buffers it, such as a Cloudflare quick tunnel,
     // or one that never opened) must not freeze the screens: poll until a message arrives.
-    const poll = quietPoll({ quietMs: QUIET_MS, everyMs: POLL_MS, onPoll: () => void queryClient.invalidateQueries() })
+    const poll = quietPoll({ quietMs: QUIET_MS, everyMs: POLL_MS, onPoll: () => void (document.hidden || queryClient.invalidateQueries()) })
     const unsubscribe = subscribe(poll.heard)
     const close = openStream()
     return () => {

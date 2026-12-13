@@ -16,6 +16,7 @@ import type {
 import { simulateEvening } from '@sidequest/engine';
 import * as checkin from './checkin';
 import { DomainError, newEvent, payloadOf, type Command, type Ctx, type Query, type ReduceCtx } from './kernel';
+import * as partners from './partners';
 import * as quests from './quests';
 import { SIM_SCENARIO, simInput } from './sim';
 import type { State } from './state';
@@ -272,6 +273,7 @@ export const commands = {
     input: { brandId: string; objective: string; drafts?: CampaignDraft[]; source?: CampaignProposal['source'] },
   ) => {
     requireBrand(actor, input.brandId);
+    partners.requireQuestRoom(state, ctx, input.brandId);
     const context = contextOf(state, ctx, input.brandId, input.objective);
     const drafts = input.drafts ?? context.templates;
     const source = input.drafts ? (input.source ?? 'ai') : 'template';
@@ -296,6 +298,7 @@ export const commands = {
   approve: (state, ctx, actor, input: { proposalId: string }) => {
     requireOrganizer(actor);
     const proposal = pendingProposal(state, input.proposalId);
+    partners.requireQuestRoom(state, ctx, proposal.brandId);
     // The rules again, on today's stock: claims redeemed since the proposal count.
     const problems = problemsOf(proposal.draft, contextOf(state, ctx, proposal.brandId, proposal.objective));
     if (problems.length > 0) throw new DomainError('bad_request', `This proposal breaks a rule: ${problems[0]}`);

@@ -1,0 +1,459 @@
+/* The stage of the Full app screens: the ground, the phone column, and what stays on the edge of
+   the screen. The screens' own classes are in full.css, made from the design. */
+
+html:has(.sq-stage),
+html:has(.sq-stage) body {
+  background: var(--color-night-bg);
+  overscroll-behavior-y: none;
+}
+
+.sq-stage {
+  --sq-top: 0px;
+  min-height: 100dvh;
+  background: var(--color-night-bg);
+}
+.sq-stage--flow {
+  --sq-top: 44px;
+}
+
+/* A view is at least as tall as the design drew it (--h, set on its frame) and as the window.
+   Inside a view shown smaller, a length is smaller too, so the window's height is divided back. */
+.sq-stage__view {
+  --sq-room: calc((100dvh - var(--sq-top)) / var(--sq-zoom, 1));
+  zoom: var(--sq-zoom, 1);
+}
+.sq-stage .sqa,
+.sq-stage--desk .dsh,
+.sq-stage--desk .csh {
+  min-height: max(var(--h, 0px), var(--sq-room, 0px));
+}
+/* A desktop page is as tall as its window, not as the artboard: its panels fill the window and
+   the stage shows a page that is a little taller smaller, so it fits. */
+.sq-stage--desk .sq-stage__view > .sqa,
+.sq-stage--desk .dsh,
+.sq-stage--desk .csh,
+.sq-stage--desk .fsh {
+  min-height: var(--sq-room, 0px);
+}
+/* The photo of a two-panel page fills its panel; it does not set the page's height. */
+.sq-stage--desk .fsh > .ph > img {
+  position: absolute;
+  inset: 0;
+}
+/* The frame around a shared tab bar gives the bar its classes and takes no room. */
+.sq-stage .sqa.sq-chrome {
+  position: static;
+  min-height: 0;
+  background: none;
+}
+
+/* Phone: one column, as wide as the phone, centred on a wider window. */
+.sq-stage--phone {
+  max-width: 430px;
+  margin: 0 auto;
+}
+.sq-stage--phone .sqa.sqm {
+  width: 100%;
+}
+/* The design pins the tab bar, the action bar and the sheet to the bottom of the artboard. On a
+   phone they stay on the bottom edge of the screen while the page scrolls under them. */
+.sq-stage--phone .sqm > .tabbar,
+.sq-stage--phone .sq-chrome > .tabbar,
+.sq-stage--phone .sqm > .mfoot,
+.sq-stage--phone .sqm > .sheet {
+  position: fixed;
+  left: 50%;
+  right: auto;
+  z-index: 20;
+  transform: translateX(-50%);
+}
+.sq-stage--phone .sqm > .tabbar,
+.sq-stage--phone .sq-chrome > .tabbar {
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  width: min(calc(100vw - 32px), 398px);
+}
+.sq-stage--phone .sqm > .mfoot,
+.sq-stage--phone .sqm > .sheet {
+  width: min(100vw, 430px);
+  padding-bottom: calc(34px + env(safe-area-inset-bottom));
+}
+
+/* Controls: what can be pressed shows it, and a field one types in looks like the box the design drew. */
+.sq-stage .tg,
+.sq-stage .ck,
+.sq-stage .rad,
+.sq-stage .otp,
+.sq-stage .sg > span,
+.sq-stage .sqa .bt,
+.sq-stage .sqa .ib,
+.sq-stage .sqa .u,
+.sq-stage .sqa .ctab,
+.sq-stage .sqa .door,
+.sq-stage .sqa span.av.ring ~ span.av,
+.sq-stage .sqa .gr > div.ph,
+.sq-stage .sqa .card:has(path[d='M9 5l7 7-7 7']),
+.sq-stage .sqa .lr:has(path[d='M9 5l7 7-7 7']),
+.sq-stage .lr:has(> .tg, > .rad),
+.sq-stage .rw:has(> .tg, > .ck, > .rad) {
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sq-stage .tg,
+.sq-stage .tg > i {
+  transition: background-color 0.15s, left 0.15s;
+}
+.sq-stage .sqa .sq-field {
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  resize: none;
+}
+.sq-stage .sqa .sq-field::placeholder {
+  color: #7d77a3;
+  opacity: 1;
+}
+.sq-stage .sqa .inp:focus-within {
+  border-color: var(--color-accent-lime);
+}
+/* The field behind the boxes of a code takes the keys and shows nothing. */
+.sq-stage .sq-code {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* What a pressed button says: the design's toast, over the top of the screen. */
+.sq-toast {
+  position: fixed;
+  top: calc(var(--sq-top) + 16px + env(safe-area-inset-top));
+  left: 50%;
+  z-index: 40;
+  width: max-content;
+  max-width: min(calc(100vw - 32px), 398px);
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--color-night-raised);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  color: var(--color-night-text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  transform: translateX(-50%);
+}
+
+/* The bar over a step of a flow. */
+.sq-flowbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  height: var(--sq-top);
+  padding: 0 var(--space-12);
+  background: var(--color-night-surface);
+  border-bottom: 1px solid var(--color-night-line);
+  color: var(--color-night-text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.sq-flowbar a {
+  color: inherit;
+  text-decoration: none;
+}
+.sq-flowbar__flow {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-lime);
+  color: var(--color-on-accent) !important;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+.sq-flowbar__at {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-night-muted);
+}
+.sq-flowbar__at b {
+  color: var(--color-night-text);
+}
+.sq-flowbar__go {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-night-raised);
+  font-weight: 600;
+}
+.sq-flowbar__go--next {
+  background: var(--color-night-text);
+  color: var(--color-on-accent) !important;
+}
+
+/* The page that lists every screen. */
+.sq-all {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-48);
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-48) var(--space-24);
+}
+.sq-all__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-16);
+  align-items: start;
+}
+.sq-all__grid--tight {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-12);
+  align-items: stretch;
+}
+.sq-all__flow {
+  padding: var(--space-20);
+}
+.sq-all__steps {
+  margin: 0;
+  padding-left: var(--space-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-size: 14px;
+}
+.sq-all__steps a:hover,
+.sq-all__screen:hover .b {
+  color: var(--color-accent-lime);
+}
+.sq-all__screen {
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-md);
+}
+
+/* ---------------------------------------------------------------------------------------------
+   The frame of an app: on a desktop the side menu and the top bar stay while the page scrolls
+   under them; on a phone a row that is wider than the screen is swiped sideways.
+   --------------------------------------------------------------------------------------------- */
+.sq-stage--desk .dside,
+.sq-stage--desk .cside {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: var(--sq-room);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.sq-stage--desk .dtop,
+.sq-stage--desk .ctop {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--color-night-bg) 94%, transparent);
+  backdrop-filter: blur(14px);
+}
+.sq-stage--desk .dtop {
+  padding-bottom: 16px;
+}
+.sq-stage .hs,
+.sq-stage--phone .rw[style*='overflow: hidden'],
+.sq-stage--phone .ctabs {
+  overflow-x: auto !important;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: 24px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.sq-stage .hs::-webkit-scrollbar,
+.sq-stage--phone .rw[style*='overflow: hidden']::-webkit-scrollbar,
+.sq-stage--phone .ctabs::-webkit-scrollbar,
+.sq-stage--desk .dside::-webkit-scrollbar,
+.sq-stage--desk .cside::-webkit-scrollbar {
+  display: none;
+}
+.sq-stage .hs > * {
+  scroll-snap-align: start;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Motion. A screen comes in from a little below, part by part; what can be pressed answers the
+   pointer and the finger; a bar fills, a sheet rises, a live dot beats. None of it for a person
+   who asked their device for less motion.
+   --------------------------------------------------------------------------------------------- */
+@keyframes sq-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes sq-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sq-sheet {
+  from {
+    transform: translate(-50%, 100%);
+  }
+}
+@keyframes sq-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes sq-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+}
+@keyframes sq-beat {
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes sq-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes sq-toast {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The parts of a phone screen, one after another; the bars on its edge only fade in. */
+  .sq-stage--phone .sqm > :not(.tabbar, .mfoot, .sheet, [aria-hidden='true']) {
+    animation: sq-rise 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .sq-stage--phone .sqm > :nth-child(2) {
+    animation-delay: 0.04s;
+  }
+  .sq-stage--phone .sqm > :nth-child(3) {
+    animation-delay: 0.08s;
+  }
+  .sq-stage--phone .sqm > :nth-child(4) {
+    animation-delay: 0.12s;
+  }
+  .sq-stage--phone .sqm > :nth-child(n + 5) {
+    animation-delay: 0.16s;
+  }
+  .sq-stage--phone .sqm > .mfoot {
+    animation: sq-fade 0.3s 0.12s both;
+  }
+  .sq-stage--phone .sqm > .sheet {
+    animation: sq-sheet 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  /* On a desktop the menu stays and the page next to it comes in. */
+  .sq-stage--desk .dsh > :not(.dside),
+  .sq-stage--desk .csh > :not(.cside),
+  .sq-stage--desk .fsh > *,
+  .sq-stage--desk .sqd > :not(.dsh, .csh, .fsh) {
+    animation: sq-rise 0.34s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .sq-stage .sqa .modal {
+    animation: sq-pop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  /* What can be pressed. */
+  .sq-stage .sqa a,
+  .sq-stage .sqa button,
+  .sq-stage .sqa .card,
+  .sq-stage .sqa .cp,
+  .sq-stage .sqa .sg > span {
+    transition:
+      transform 0.14s ease,
+      filter 0.14s ease,
+      background-color 0.16s ease,
+      border-color 0.16s ease,
+      color 0.16s ease,
+      box-shadow 0.2s ease;
+  }
+  .sq-stage .sqa .bt:active,
+  .sq-stage .sqa .ib:active,
+  .sq-stage .sqa .tab:active,
+  .sq-stage .sqa a.card:active,
+  .sq-stage .sqa a.ph:active,
+  .sq-stage .sqa .cp:active {
+    transform: scale(0.96);
+  }
+  .sq-stage .sqa a.ph > img {
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* What moves by itself. */
+  .sq-stage .sqa .pb > i {
+    transform-origin: left;
+    animation: sq-fill 0.9s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .sq-stage .sqa .live {
+    animation: sq-beat 1.6s ease-in-out infinite;
+  }
+  .sq-stage .sqa .sk.sh {
+    background-size: 200% 100%;
+    animation: sq-shimmer 1.3s linear infinite;
+  }
+  .sq-stage .sqa .ring,
+  .sq-stage .sqa .glow {
+    animation: sq-pop 0.5s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .sq-toast {
+    animation: sq-toast 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+/* A pointer that hovers (a mouse, not a finger). */
+@media (hover: hover) {
+  .sq-stage .sqa .bt:hover,
+  .sq-stage .sqa .ib:hover {
+    filter: brightness(1.08);
+  }
+  .sq-stage .sqa .bt.sec:hover,
+  .sq-stage .sqa .bt.line:hover,
+  .sq-stage .sqa .ib:hover {
+    filter: brightness(1.25);
+  }
+  .sq-stage .sqa a.card:hover,
+  .sq-stage .sqa a.lr:hover {
+    border-color: #5a51a0;
+    background-color: #211b45;
+  }
+  .sq-stage .sqa a.ph:hover > img {
+    transform: scale(1.04);
+  }
+  .sq-stage .sqa .dnav:hover,
+  .sq-stage .sqa .cnav:hover {
+    color: var(--color-night-text);
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+  .sq-stage .sqa .tab:hover,
+  .sq-stage .sqa .ctab:hover {
+    color: var(--color-night-text);
+  }
+  .sq-stage .sqa a.u:hover,
+  .sq-stage .sqa a.lime:hover {
+    filter: brightness(1.15);
+  }
+}
+.sq-stage .sqa a:focus-visible,
+.sq-stage .sqa button:focus-visible,
+.sq-flowbar a:focus-visible {
+  outline: 2px solid var(--color-accent-lime);
+  outline-offset: 3px;
+}
