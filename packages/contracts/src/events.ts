@@ -278,6 +278,7 @@ export const FanAccountSaved = event('fan_account_saved', { fanId: Id, emailHash
 export const FanSocialLinked = event('fan_social_linked', { fanId: Id, provider: SocialProvider, subjectHash: z.string().min(1) });
 export const FanSignedIn = event('fan_signed_in', { fanId: Id, tokenHash: z.string().min(1), how: z.enum(['password', 'code', 'social']) });
 export const StaffSessionStarted = event('staff_signed_in', { accountId: Id, sessionHash: z.string().min(1) });
+export const StaffPasswordSet = event('staff_password_set', { accountId: Id, passwordHash: z.string().min(1) });
 export const SignedOut = event('signed_out', { tokenHash: z.string().min(1) });
 
 export const DomainEvent = z.discriminatedUnion('type', [
@@ -357,6 +358,7 @@ export const DomainEvent = z.discriminatedUnion('type', [
   FanSocialLinked,
   FanSignedIn,
   StaffSessionStarted,
+  StaffPasswordSet,
   SignedOut,
 ]);
 export type DomainEvent = z.infer<typeof DomainEvent>;

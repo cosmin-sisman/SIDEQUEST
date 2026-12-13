@@ -11,7 +11,7 @@ import { Button, Chip, Logo } from '@/ds'
 import { useFestival } from '@/fan/data'
 import '@/fan/fan.css'
 import { getFan } from '@/session'
-import { nextOf, useEnterFan, useFanSocial, useRegister, useSendCode } from '@/signin/data'
+import { nextOf, useEnterFan, useFanSocial, useOpenRegister, useRegister, useSendCode, useSignInOptions } from '@/signin/data'
 import { CodeStep, Field } from '@/signin/parts'
 
 /** What the social step of the sign-in page handed over. */
@@ -58,16 +58,18 @@ function JoinScreen() {
   const social = useFanSocial()
   const send = useSendCode()
   const register = useRegister()
+  const open = useOpenRegister()
+  const options = useSignInOptions().data
   const sendCode = () => send.mutate({ email, purpose: 'fan_sign_up' }, { onSuccess: () => register.reset() })
 
   const named = nickname.trim().length >= 2 && nickname.trim().length <= 20
   const valid = named && consent && (way !== 'email' || (email.includes('@') && password.length >= 10))
-  const pending = asGuest.isPending || social.isPending || send.isPending
-  const error = asGuest.error ?? social.error ?? send.error
+  const pending = asGuest.isPending || social.isPending || send.isPending || open.isPending || (way === 'email' && !options)
+  const error = asGuest.error ?? social.error ?? send.error ?? open.error
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (!valid) return
-    if (way === 'email') return sendCode()
+    if (way === 'email') return options?.mail ? sendCode() : open.mutate({ email, password, join: profile }, { onSuccess: enter })
     if (!provider) return asGuest.mutate()
     social.mutate({ provider, credential: handed.credential ?? '', join: profile }, { onSuccess: (answer) => answer.status === 'in' && enter(answer) })
   }

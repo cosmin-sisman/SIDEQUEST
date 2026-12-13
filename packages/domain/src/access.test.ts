@@ -94,7 +94,7 @@ describe('invitations', () => {
   it('works once, for the right scope, and stores no email or token', async () => {
     const { token, invitation } = await invite(bea, 'brand_editor', ['pulse']);
     expect(invitation).toMatchObject({ emailMasked: 'm•••@•••.test', invitedBy: 'Bea', status: 'open' });
-    const accepted = await app.access.accept({ kind: 'system' }, { token });
+    const accepted = await app.access.accept({ kind: 'system' }, { token, password: 'a long enough secret' });
     const id = await app.access.accountIdForToken({ kind: 'system' }, { token: accepted.token });
     await expect(app.brand.stats(as(id!), { brandId: 'pulse' })).resolves.toBeDefined();
     await expect(app.access.accept({ kind: 'system' }, { token })).rejects.toMatchObject(refused('already_done'));

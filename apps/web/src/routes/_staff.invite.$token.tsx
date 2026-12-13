@@ -7,6 +7,7 @@ import { WriteError } from '@/console/StaffFrame'
 import { access, levelNames, roleNames } from '@/copy/access'
 import { signin } from '@/copy/signin'
 import { Button } from '@/ds'
+import { useSignInOptions } from '@/signin/data'
 import { Field } from '@/signin/parts'
 import '@/console/access.css'
 import '@/console/console.css'
@@ -23,14 +24,16 @@ function InviteScreen() {
   const enter = useEnter()
   const [name, setName] = useState<string>()
   const [agreed, setAgreed] = useState(false)
-  if (preview.isPending) return <p className="Body-M console__muted">{access.loading}</p>
+  const [password, setPassword] = useState('')
+  const options = useSignInOptions().data
+  if (preview.isPending || !options) return <p className="Body-M console__muted">{access.loading}</p>
   if (!preview.data) return <h1 className="Title-M">{copy.unknown}</h1>
   const { invitation, festivalName, scopeName } = preview.data
   const { role } = invitation.membership
   const where = scopeName && festivalName ? `${scopeName} at ${festivalName}` : (festivalName ?? levelNames[LEVEL[role]])
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    accept.mutate({ token, name: name ?? invitation.name }, { onSuccess: (done) => void enter(done.token) })
+    accept.mutate({ token, name: name ?? invitation.name, ...(options.mail ? {} : { password }) }, { onSuccess: (done) => void enter(done.token) })
   }
   return (
     <div className="console">
@@ -47,6 +50,11 @@ function InviteScreen() {
           <Field label={signin.staff.email}>
             <input className="console__input access__text" value={invitation.emailMasked} readOnly />
           </Field>
+          {!options.mail && (
+            <Field label={signin.fan.password} hint={signin.register.passwordHint}>
+              <input className="console__input access__text" type="password" required minLength={10} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </Field>
+          )}
           <label className="signin__rule Body-M">
             <input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
             {signin.invite.rules}
@@ -54,7 +62,7 @@ function InviteScreen() {
           <Button kind="ink" type="submit" block disabled={accept.isPending || !agreed}>
             {signin.invite.submit}
           </Button>
-          <p className="Body-S console__muted">{signin.invite.next}</p>
+          <p className="Body-S console__muted">{options.mail ? signin.invite.next : signin.invite.nextPassword}</p>
         </form>
       ) : (
         <>

@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { ResetDemo } from '@/components/ResetDemo'
 import { BigMoment } from '@/screen/BigMoment'
 import { JoinQr } from '@/screen/JoinQr'
+import { surface } from '@/surface'
 
 export const Route = createFileRoute('/_full/screen')({
   component: BigscreenScreen,
@@ -12,7 +13,7 @@ function BigscreenScreen() {
   return (
     <BigMoment>
       <JoinQr />
-      <ResetDemo />
+      {!surface && <ResetDemo />}
     </BigMoment>
   )
 }

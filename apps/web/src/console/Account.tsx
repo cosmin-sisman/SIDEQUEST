@@ -13,7 +13,8 @@ import { homeOf, useAccess, useDemoAccounts, useEndSupport, useSession } from '.
 import { useFestival } from './api'
 import { formatTime } from './time'
 import { clearStaffKey, setStaffKey, type StaffRole } from '@/session'
-import { useSendCode, useSignInOptions, useStaffCode } from '@/signin/data'
+import { surface } from '@/surface'
+import { useSendCode, useSignInOptions, useStaffCode, useStaffPassword } from '@/signin/data'
 import { CodeStep, Field, Refusal } from '@/signin/parts'
 import './access.css'
 
@@ -43,7 +44,7 @@ export function useEnter() {
 /** The role key a screen also accepts (spec §5), and a read that proves it. */
 export type RoleKey = { role: StaffRole; probe: string }
 
-/** Staff sign in with a code sent to their email; a screen that takes a role key still offers it. */
+/** Staff sign in with a code sent to their email, or a password where the server has no email; a screen that takes a role key still offers it. */
 export function SignIn({ roleKey }: { roleKey?: RoleKey }) {
   const options = useSignInOptions().data
   const me = useAccess().data
@@ -51,8 +52,8 @@ export function SignIn({ roleKey }: { roleKey?: RoleKey }) {
   return (
     <div className="console">
       {me && <SignedIn me={me} />}
-      {options.mail && <ByCode />}
-      {apiMode === 'http' && <EnterKey roleKey={roleKey} secondary={options.mail} />}
+      {options.mail ? <ByCode /> : <ByPassword canCreate={options.teamCode} />}
+      {apiMode === 'http' && !surface && <EnterKey roleKey={roleKey} secondary />}
     </div>
   )
 }
@@ -119,6 +120,39 @@ function ByCode() {
       </form>
       {apiMode === 'mock' && <DemoTeam onPick={sendTo} />}
     </>
+  )
+}
+
+function ByPassword({ canCreate }: { canCreate: boolean }) {
+  const enter = useEnter()
+  const signIn = useStaffPassword()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    signIn.mutate({ email, password }, { onSuccess: ({ token }) => void enter(token) })
+  }
+  return (
+    <form className="signin" onSubmit={submit}>
+      <h1 className="Display-L">{signin.staff.title}</h1>
+      <p className="Body-M console__muted">{signin.staff.passwordLead}</p>
+      <Field label={signin.staff.email}>
+        <input className="console__input access__text" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      </Field>
+      <Field label={signin.fan.password}>
+        <input className="console__input access__text" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+      </Field>
+      <Refusal error={signIn.error} />
+      <Button kind="ink" type="submit" block disabled={signIn.isPending}>
+        {signin.staff.submit}
+      </Button>
+      {canCreate && (
+        <Link to="/signup" className="signin__link">
+          {signin.staff.create}
+        </Link>
+      )}
+      <p className="Body-S console__muted">{signin.staff.firstTime}</p>
+    </form>
   )
 }
 

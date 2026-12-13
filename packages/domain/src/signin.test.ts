@@ -150,7 +150,7 @@ describe('staff', () => {
     expect(back.account).toMatchObject({ id: made.account.id, name: 'Maria P' });
     expect(await app.access.accountIdForToken(system, { token: back.token })).toBe(made.account.id);
     await expect(invite()).rejects.toMatchObject({ code: 'already_done' });
-    expect((await app.access.audit(irina, undefined)).map((l) => l.text)).toContain('Signed in with a code');
+    expect((await app.access.audit(irina, undefined)).map((l) => l.text)).toContain('Signed in');
   });
 
   it('stay signed in for 12 hours, or until they sign out', async () => {
@@ -192,4 +192,57 @@ it('records no address, password or code', async () => {
   const { token } = await app.access.invite(irina, { name: 'Maria', email: 'maria@example.test', role: 'moderator' });
   const written = JSON.stringify((await log.all()) as StoredEvent[]);
   for (const secret of ['mira@example.test', 'maria@example.test', PASSWORD, token, `"${code()}"`]) expect(written).not.toContain(secret);
+});
+
+describe('a server without email', () => {
+  const TEAM = 'the-team-code-for-tests';
+  const open = (teamCode?: string) =>
+    createApp({ log: createMemoryLog(), content: aurora, secret: 'test-secret-test-secret', now: () => now, newId: () => crypto.randomUUID(), ...(teamCode ? { teamCode } : {}) });
+  const bea = { teamCode: TEAM, name: 'Bea N', email: 'bea.n@example.test', password: PASSWORD, role: 'brand_owner' as const, scopeIds: ['pulse'] };
+
+  it('opens a fan account with a password, once per address', async () => {
+    app = open();
+    const made = await app.signin.registerOpen(nobody, { email: 'mira@example.test', password: PASSWORD, join });
+    expect((await app.signin.fanPassword(nobody, { email: 'mira@example.test', password: PASSWORD })).fan).toEqual(made.fan);
+    await expect(app.signin.registerOpen(nobody, { email: 'mira@example.test', password: PASSWORD, join })).rejects.toMatchObject({ code: 'already_done' });
+  });
+
+  it('keeps a guest under an email, and never another fan\'s', async () => {
+    app = open();
+    const guest = await app.session.join(nobody, join);
+    await app.signin.saveOpen({ kind: 'fan', id: guest.fan.id }, { email: 'guest@example.test', password: PASSWORD });
+    expect((await app.signin.fanPassword(nobody, { email: 'guest@example.test', password: PASSWORD })).fan.id).toBe(guest.fan.id);
+    const second = await app.session.join(nobody, join);
+    await expect(app.signin.saveOpen({ kind: 'fan', id: second.fan.id }, { email: 'guest@example.test', password: PASSWORD })).rejects.toMatchObject({ code: 'already_done' });
+  });
+
+  it('gives a staff account in any role to whoever holds the team code, and to nobody else', async () => {
+    app = open(TEAM);
+    await expect(app.signin.staffRegister(nobody, { ...bea, teamCode: 'a-wrong-team-code' })).rejects.toMatchObject({ code: 'forbidden' });
+    const made = await app.signin.staffRegister(nobody, bea);
+    expect(made.account.membership).toEqual({ role: 'brand_owner', festivalId: 'aurora', scopeIds: ['pulse'] });
+    expect(await app.access.accountIdForToken(system, { token: made.token })).toBe(made.account.id);
+    const back = await app.signin.staffPassword(nobody, { email: bea.email, password: PASSWORD });
+    expect(back.account.id).toBe(made.account.id);
+    await expect(app.signin.staffPassword(nobody, { email: bea.email, password: 'not the right one' })).rejects.toMatchObject({ code: 'unauthorized' });
+    // The invented people have no password, so nobody signs in as them.
+    await expect(app.signin.staffPassword(nobody, { email: 'irina@sidequest.test', password: PASSWORD })).rejects.toMatchObject({ code: 'unauthorized' });
+  });
+
+  it('asks an invited person for a password, and they come back with it', async () => {
+    app = open(TEAM);
+    const owner = await app.signin.staffRegister(nobody, { ...bea, email: 'own@example.test', role: 'super_admin', scopeIds: [] });
+    const { token } = await app.access.invite({ kind: 'account', id: owner.account.id }, { name: 'Luca P', email: 'luca.p@example.test', role: 'festival_editor' });
+    await expect(app.access.accept(nobody, { token })).rejects.toMatchObject({ code: 'bad_request' });
+    const { account } = await app.access.accept(nobody, { token, password: PASSWORD });
+    expect((await app.signin.staffPassword(nobody, { email: 'luca.p@example.test', password: PASSWORD })).account.id).toBe(account.id);
+  });
+
+  it('has no team code unless the host gives one, and closes these doors once there is email', async () => {
+    app = open();
+    expect(await app.signin.options(system, undefined)).toEqual({ mail: false, social: [], teamCode: false });
+    await expect(app.signin.staffRegister(nobody, bea)).rejects.toMatchObject({ code: 'not_connected' });
+    app = make();
+    await expect(app.signin.registerOpen(nobody, { email: 'mira@example.test', password: PASSWORD, join })).rejects.toMatchObject({ code: 'not_connected' });
+  });
 });

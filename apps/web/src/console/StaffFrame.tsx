@@ -5,7 +5,7 @@ import { controlCopy } from '@/copy/control'
 import { getStaffKey } from '@/session'
 import { useAccess, useCan } from './access'
 import { Denied, SignIn } from './Account'
-import { GROUPS, screenAt } from './screens'
+import { GROUPS, needsAt } from './screens'
 import './console.css'
 import './control.css'
 
@@ -19,8 +19,8 @@ export function StaffFrame({ title, children }: { title: string; children: React
   if (me.isPending) return <Pending error={null} />
   // A suspended or unknown account is signed out by the server.
   if (me.error) return signIn
-  const needs = screenAt(pathname)?.needs
-  if (needs && !can(needs)) return <Denied />
+  const needs = needsAt(pathname)
+  if (needs.length > 0 && !needs.some(can)) return <Denied />
   const level = me.data?.level ?? 'festival'
 
   return (

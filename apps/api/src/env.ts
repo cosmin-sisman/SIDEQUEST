@@ -36,13 +36,12 @@ const Env = z.object({
   /** Signs station tokens. */
   APP_SECRET: z.string().min(16),
   ACCESS_KEYS: AccessKeys,
-  /** Keeps the event log in Postgres when set (#13). */
+  /** Whoever holds it opens a staff account without an invitation, on a server that has no email. */
+  TEAM_CODE: z.string().optional().transform((v) => v?.trim() || undefined).pipe(z.string().min(12).optional()),
+  /** Keeps the event log in Postgres when set (#13); fans' photos and clips too, unless MEDIA_DIR is set. */
   DATABASE_URL: z.string().optional(),
-  /** Where fans' UGC photos and clips are kept (F18), relative to the working directory. */
-  MEDIA_DIR: z
-    .string()
-    .optional()
-    .transform((v) => v?.trim() || '.data/media'),
+  /** Where fans' UGC photos and clips are kept (F18), relative to the working directory. Unset = the database, else .data/media. */
+  MEDIA_DIR: OptionalKey,
   /** For development: messages to people (codes, invitations) are written here as files. Unset = no email, and signing in with a code is off. */
   MAIL_DIR: OptionalKey,
   /** Model provider keys (#20). A provider without a key is skipped; with none, the AI functions use their stub. */

@@ -1,6 +1,7 @@
 import { createFileRoute, Link, linkOptions } from '@tanstack/react-router'
 import { adminCopy as copy } from '@/copy/admin'
 import { Panel } from '@/console/StaffFrame'
+import { surface } from '@/surface'
 
 export const Route = createFileRoute('/_staff/admin')({ component: AdminScreen })
 
@@ -47,7 +48,7 @@ const GROUPS = [
     role: 'artist',
     screens: [{ id: 'artist', link: linkOptions({ to: '/artist/$artistId', params: { artistId: 'ostra' } }) }],
   },
-  { role: 'bigScreen', screens: [{ id: 'screen', link: linkOptions({ to: '/screen' }) }, { id: 'demo', link: linkOptions({ to: '/demo' }) }] },
+  { role: 'bigScreen', screens: [{ id: 'screen', link: linkOptions({ to: '/screen' }) }, ...(surface ? [] : [{ id: 'demo' as const, link: linkOptions({ to: '/demo' }) }])] },
 ] satisfies { role: Role; screens: { id: ScreenId; link: object }[] }[]
 
 function AdminScreen() {

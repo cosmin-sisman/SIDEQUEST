@@ -8,11 +8,12 @@ import { formatDayTime } from '@/console/time'
 import { screenCopy as copy } from '@/copy/screen'
 import { Button } from '@/ds'
 import { getStaffKey, setStaffKey } from '@/session'
+import { fanUrl } from '@/surface'
 import '@/console/console.css'
 import './screen.css'
 
 export function JoinQr() {
-  const joinUrl = `${window.location.origin}/join`
+  const joinUrl = fanUrl('/join')
   const festival = useFestival()
   const [organizer, setOrganizer] = useState(() => getStaffKey('organizer') !== null)
 

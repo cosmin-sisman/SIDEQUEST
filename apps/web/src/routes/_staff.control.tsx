@@ -12,6 +12,7 @@ import { Button, Density } from '@/ds'
 import { ACTS, actTime } from '@/journey/acts'
 import { WordCloud } from '@/journey/AfterHome'
 import { useMomentStage } from '@/journey/Moment'
+import { surface } from '@/surface'
 
 const isAct = (value: unknown): value is JourneyPhase => ACTS.includes(value as JourneyPhase)
 
@@ -53,7 +54,7 @@ function ControlRoom() {
               </button>
             ))}
           </div>
-          {apiMode === 'mock' && (open !== data.phase || data.fans.simulated === 0) && (
+          {(apiMode === 'mock' || surface) && (open !== data.phase || data.fans.simulated === 0) && (
             <div className="console__row">
               {open !== data.phase && (
                 <Button

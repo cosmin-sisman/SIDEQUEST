@@ -10,9 +10,11 @@ import { apiMode } from '@/api/client'
 import { apiBaseUrl } from '@/api/http'
 import { ApiError, toApiError } from '@/api/transport'
 import { getFan } from '@/session'
+import { surface } from '@/surface'
 
-/** The API's cap (apps/api/src/media.ts). */
-export const MEDIA_MAX_BYTES = 25 * 1024 * 1024
+/** The API's cap (apps/api/src/media.ts); the live app's host refuses a body over 4.5 MB before it. */
+const MAX_MB = surface ? 4 : 25
+export const MEDIA_MAX_BYTES = MAX_MB * 1024 * 1024
 
 const DB_NAME = 'sq-media'
 const STORE = 'files'
@@ -39,10 +41,25 @@ async function withStore<T>(mode: IDBTransactionMode, run: (store: IDBObjectStor
   }
 }
 
+const LONG_SIDE = 1_920
+/** The same photo, small enough to send; as it was when the browser cannot read it. */
+async function shrink(photo: Blob): Promise<Blob> {
+  const bitmap = await createImageBitmap(photo).catch(() => null)
+  if (!bitmap) return photo
+  const scale = Math.min(1, LONG_SIDE / Math.max(bitmap.width, bitmap.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bitmap.width * scale)
+  canvas.height = Math.round(bitmap.height * scale)
+  canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  bitmap.close()
+  return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob ?? photo), 'image/jpeg', 0.85))
+}
+
 /** Stores the file and answers its id. Refuses what is neither an image nor a video, or too big. */
-export async function uploadMedia(file: Blob): Promise<string> {
-  if (!/^(image|video)\//.test(file.type)) throw new ApiError('bad_media', 'Choose a photo or a video.', 400)
-  if (file.size > MEDIA_MAX_BYTES) throw new ApiError('bad_media', 'The file is over 25 MB.', 413)
+export async function uploadMedia(original: Blob): Promise<string> {
+  if (!/^(image|video)\//.test(original.type)) throw new ApiError('bad_media', 'Choose a photo or a video.', 400)
+  const file = original.size > MEDIA_MAX_BYTES && original.type.startsWith('image/') ? await shrink(original) : original
+  if (file.size > MEDIA_MAX_BYTES) throw new ApiError('bad_media', `The file is over ${MAX_MB} MB. Try a shorter clip.`, 413)
 
   if (apiMode === 'mock') {
     const mediaId = crypto.randomUUID()

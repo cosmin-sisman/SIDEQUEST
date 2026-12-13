@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Account } from './access';
+import { Account, InviteRequest } from './access';
 import { Id } from './content';
 import { JoinRequest, JoinResponse } from './session';
 
@@ -38,6 +38,18 @@ export type SaveFanRequest = z.infer<typeof SaveFanRequest>;
 export const PasswordSignInRequest = z.object({ email: Email, password: z.string().min(1).max(200) });
 export type PasswordSignInRequest = z.infer<typeof PasswordSignInRequest>;
 
+// A server that cannot send email has no codes. There an account opens with its password alone, and
+// the address stays unconfirmed. These calls answer `not_connected` as soon as email works.
+/** POST /api/auth/fan/register-open */
+export const OpenRegisterRequest = z.object({ email: Email, password: Password, join: JoinRequest });
+export type OpenRegisterRequest = z.infer<typeof OpenRegisterRequest>;
+/** POST /api/me/account/open */
+export const OpenSaveRequest = z.object({ email: Email, password: Password });
+export type OpenSaveRequest = z.infer<typeof OpenSaveRequest>;
+/** POST /api/auth/staff/register: whoever holds the team code picks a role and opens an account, without an invitation. */
+export const StaffRegisterRequest = InviteRequest.extend({ email: Email, password: Password, teamCode: z.string().trim().min(1).max(200) });
+export type StaffRegisterRequest = z.infer<typeof StaffRegisterRequest>;
+
 export const SocialProvider = z.enum(['google', 'apple']);
 export type SocialProvider = z.infer<typeof SocialProvider>;
 /** POST /api/auth/fan/social: without `join`, an account nobody linked yet answers `new` with the name to start from. */
@@ -54,7 +66,7 @@ export const SignOutRequest = z.object({ token: z.string().min(1) });
 export type SignOutRequest = z.infer<typeof SignOutRequest>;
 
 /** GET /api/auth/options: what this server can do; the screens show only that. */
-export const SignInOptions = z.object({ mail: z.boolean(), social: z.array(SocialProvider) });
+export const SignInOptions = z.object({ mail: z.boolean(), social: z.array(SocialProvider), teamCode: z.boolean() });
 export type SignInOptions = z.infer<typeof SignInOptions>;
 
 /** GET /api/me/account: how the fan gets back in. `email` null: they joined with a nickname only. */

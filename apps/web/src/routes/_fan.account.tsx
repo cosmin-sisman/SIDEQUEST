@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useState, type FormEvent } from 'react'
 import { signin } from '@/copy/signin'
 import { Button, Chip } from '@/ds'
-import { useFanAccount, useFanSignOut, useSaveAccount, useSendCode } from '@/signin/data'
+import { useFanAccount, useFanSignOut, useSaveAccount, useSendCode, useSignInOptions } from '@/signin/data'
 import { CodeStep, Field, Refusal } from '@/signin/parts'
 
 const copy = signin.account
@@ -12,6 +12,7 @@ export const Route = createFileRoute('/_fan/account')({ component: AccountScreen
 
 function AccountScreen() {
   const account = useFanAccount().data
+  const mail = useSignInOptions().data?.mail ?? false
   const signOut = useFanSignOut()
   const [changing, setChanging] = useState(false)
   const [leaving, setLeaving] = useState(false)
@@ -28,8 +29,8 @@ function AccountScreen() {
       {guest || changing ? (
         <section className="fan-card">
           <h2 className="Title-M">{guest ? copy.guestTitle : copy.newPassword}</h2>
-          <p className="Body-M fan-muted">{guest ? copy.guestLead : copy.newPasswordLead}</p>
-          <SaveForm onSaved={() => setChanging(false)} />
+          <p className="Body-M fan-muted">{guest ? copy.guestLead : mail ? copy.newPasswordLead : copy.newPasswordOpen}</p>
+          <SaveForm mail={mail} onSaved={() => setChanging(false)} />
         </section>
       ) : (
         <section className="fan-card">
@@ -38,7 +39,7 @@ function AccountScreen() {
           <p className="Label fan-eyebrow">{copy.ways}</p>
           <div className="fan-row">
             {account.password && <Chip>{copy.way.password}</Chip>}
-            <Chip>{copy.way.code}</Chip>
+            {mail && <Chip>{copy.way.code}</Chip>}
             {account.social.map((p) => (
               <Chip key={p}>{signin.providers[p]}</Chip>
             ))}
@@ -68,8 +69,8 @@ function AccountScreen() {
   )
 }
 
-/** The same two steps for a first password and for a new one: the code proves the address. */
-function SaveForm({ onSaved }: { onSaved: () => void }) {
+/** The same two steps for a first password and for a new one: the code proves the address. Without email there is one step. */
+function SaveForm({ mail, onSaved }: { mail: boolean; onSaved: () => void }) {
   const send = useSendCode()
   const save = useSaveAccount()
   const [email, setEmail] = useState('')
@@ -77,7 +78,8 @@ function SaveForm({ onSaved }: { onSaved: () => void }) {
   const sendCode = () => send.mutate({ email, purpose: 'fan_sign_up' }, { onSuccess: () => save.reset() })
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    sendCode()
+    if (mail) sendCode()
+    else save.mutate({ email, password }, { onSuccess: onSaved })
   }
   if (send.data) {
     const { challengeId } = send.data
@@ -102,8 +104,8 @@ function SaveForm({ onSaved }: { onSaved: () => void }) {
       <Field label={signin.fan.password} hint={signin.register.passwordHint}>
         <input className="fan-input" type="password" required minLength={10} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>
-      <Refusal error={send.error} />
-      <Button type="submit" block disabled={send.isPending}>
+      <Refusal error={send.error ?? save.error} />
+      <Button type="submit" block disabled={send.isPending || save.isPending}>
         {copy.save}
       </Button>
     </form>

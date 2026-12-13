@@ -2,11 +2,14 @@
 // The log holds only hashes: an address is recognised by its keyed hash, a password by its PBKDF2 hash,
 // and a code lives for minutes. What to write to a person goes out through `Decision.mail`.
 import type {
+  Account,
   CodePurpose,
   EnterCodeRequest,
   FanAccount,
   JoinResponse,
   Mail,
+  OpenRegisterRequest,
+  OpenSaveRequest,
   PasswordSignInRequest,
   RegisterFanRequest,
   SaveFanRequest,
@@ -17,13 +20,14 @@ import type {
   SocialProvider,
   SocialSignInRequest,
   SocialSignInResponse,
+  StaffRegisterRequest,
   StaffSignedIn,
   StoredEvent,
 } from '@sidequest/contracts';
 import * as access from './access';
 import * as fan from './fan';
 import { DomainError, newEvent, payloadOf, type Command, type Ctx, type Decision, type NewEvent, type Query, type ReduceCtx } from './kernel';
-import { emailHash, hashToken, maskEmail, newToken } from './secrets';
+import { emailHash, hashPassword, hashToken, maskEmail, newToken, passwordFits, same } from './secrets';
 import { joinEvents } from './session';
 import type { State } from './state';
 
@@ -47,8 +51,10 @@ export interface SigninState {
   /** `provider:subjectHash` → fan id. */
   fanBySocial: Record<string, string>;
   ways: Record<string, Ways>;
+  /** Account id → password hash; only where the server cannot send codes. */
+  staffPasswords: Record<string, string>;
 }
-export const initial: SigninState = { challenges: {}, wrongPasswords: [], fanByEmail: {}, fanBySocial: {}, ways: {} };
+export const initial: SigninState = { challenges: {}, wrongPasswords: [], fanByEmail: {}, fanBySocial: {}, ways: {}, staffPasswords: {} };
 
 const GUEST: Ways = { email: null, passwordHash: null, social: [] };
 
@@ -84,32 +90,13 @@ export function reduce(state: SigninState, event: StoredEvent, _ctx: ReduceCtx):
       ways: { ...state.ways, [linked.fanId]: { ...before, social: [...new Set([...before.social, linked.provider])] } },
     };
   }
+  const staff = payloadOf(event, 'staff_password_set');
+  if (staff) return { ...state, staffPasswords: { ...state.staffPasswords, [staff.accountId]: staff.passwordHash } };
   return state;
 }
 
 /** How a fan gets back in; everybody who only gave a nickname is a guest. */
 export const waysOf = (state: State, fanId: string): Ways => state.signin.ways[fanId] ?? GUEST;
-
-// ─── Passwords ───────────────────────────────────────────────────────────────
-
-const ROUNDS = 600_000;
-async function stretch(password: string, salt: string, rounds: number): Promise<string> {
-  const { subtle } = globalThis.crypto;
-  const key = await subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
-  const bits = await subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: rounds }, key, 256);
-  return Array.from(new Uint8Array(bits), (b) => b.toString(16).padStart(2, '0')).join('');
-}
-const hashPassword = async (ctx: Ctx, password: string) => {
-  const salt = newToken(ctx);
-  return `pbkdf2$${ROUNDS}$${salt}$${await stretch(password, salt, ROUNDS)}`;
-};
-/** Compares every character, so the time says nothing about how close a guess was. */
-const same = (a: string, b: string) => a.length === b.length && [...a].reduce((diff, c, i) => diff | (c.charCodeAt(0) ^ b.charCodeAt(i)), 0) === 0;
-/** Without a stored hash the same work is done, so an unknown address answers as slowly as a known one. */
-async function passwordFits(password: string, stored: string | null): Promise<boolean> {
-  const [, rounds = String(ROUNDS), salt = 'nobody', hash = ''] = stored?.split('$') ?? [];
-  return same(await stretch(password, salt, Number(rounds)), hash);
-}
 
 // ─── Codes ───────────────────────────────────────────────────────────────────
 
@@ -177,12 +164,31 @@ const fanCode: Command<EnterCodeRequest, JoinResponse> = async (state, ctx, _act
   return signFanIn(state, ctx, state.signin.fanByEmail[proof.challenge.emailHash]!, 'code', [proof.used]);
 };
 
+/** A server that sends email confirms the address with a code instead. */
+function requireNoMail(ctx: Ctx) {
+  if (ctx.canMail) throw new DomainError('not_connected', 'This server confirms the address with a code.');
+}
+
+/** POST /api/auth/fan/register-open */
+const registerOpen: Command<OpenRegisterRequest, JoinResponse> = async (state, ctx, _actor, { email, password, join }) => {
+  requireNoMail(ctx);
+  const hash = await emailHash(ctx.secret, email);
+  if (state.signin.fanByEmail[hash]) throw new DomainError('already_done', 'This email already has an account. Sign in with it.');
+  const { events, result } = await joinEvents(ctx, join);
+  const fanId = result.fan.id;
+  return { events: [...events, newEvent('fan_account_saved', { kind: 'fan', id: fanId }, { fanId, emailHash: hash, emailMasked: maskEmail(email), passwordHash: await hashPassword(ctx, password) })], result };
+};
+
+function requireTriesLeft(state: State, ctx: Ctx, hash: string) {
+  if (state.signin.wrongPasswords.filter((w) => w.emailHash === hash && w.atMs > ctx.nowMs - WINDOW).length >= MAX_WRONG_PASSWORDS) {
+    throw new DomainError('rate_limited', ctx.canMail ? 'Too many wrong passwords. Wait 15 minutes, or sign in with a code.' : 'Too many wrong passwords. Wait 15 minutes.');
+  }
+}
+
 /** POST /api/auth/fan/password */
 const fanPassword: Command<PasswordSignInRequest, JoinResponse> = async (state, ctx, _actor, { email, password }) => {
   const hash = await emailHash(ctx.secret, email);
-  if (state.signin.wrongPasswords.filter((w) => w.emailHash === hash && w.atMs > ctx.nowMs - WINDOW).length >= MAX_WRONG_PASSWORDS) {
-    throw new DomainError('rate_limited', 'Too many wrong passwords. Wait 15 minutes, or sign in with a code.');
-  }
+  requireTriesLeft(state, ctx, hash);
   const fanId = state.signin.fanByEmail[hash];
   if (!(await passwordFits(password, fanId ? waysOf(state, fanId).passwordHash : null)) || !fanId) {
     return { events: [newEvent('password_refused', { kind: 'system' }, { emailHash: hash })], error: new DomainError('unauthorized', 'The email or the password is not right.') };
@@ -227,14 +233,24 @@ const save: Command<SaveFanRequest, FanAccount> = async (state, ctx, actor, { pa
   const fanId = requireFan(state, actor);
   const proof = await prove(state, ctx, ['fan_sign_up'], entered);
   if ('refused' in proof) return proof.refused;
-  const { emailHash: hash, emailMasked } = proof.challenge;
+  const { events, result } = await saved(state, ctx, fanId, proof.challenge, password);
+  return { events: [proof.used, ...events], ...(result ? { result } : {}) };
+};
+
+/** POST /api/me/account/open */
+const saveOpen: Command<OpenSaveRequest, FanAccount> = async (state, ctx, actor, { email, password }) => {
+  requireNoMail(ctx);
+  return saved(state, ctx, requireFan(state, actor), { emailHash: await emailHash(ctx.secret, email), emailMasked: maskEmail(email) }, password);
+};
+
+async function saved(state: State, ctx: Ctx, fanId: string, { emailHash: hash, emailMasked }: Pick<Challenge, 'emailHash' | 'emailMasked'>, password: string): Promise<Decision<FanAccount>> {
   const owner = state.signin.fanByEmail[hash];
   if (owner && owner !== fanId) throw new DomainError('already_done', 'This email already has an account. Sign out and sign in with it.');
   const before = waysOf(state, fanId);
   if (before.email && !owner) throw new DomainError('bad_request', 'Use the email this account already has.');
   const passwordHash = await hashPassword(ctx, password);
-  return { events: [proof.used, newEvent('fan_account_saved', { kind: 'fan', id: fanId }, { fanId, emailHash: hash, emailMasked, passwordHash })], result: publicWays({ ...before, email: emailMasked, passwordHash }) };
-};
+  return { events: [newEvent('fan_account_saved', { kind: 'fan', id: fanId }, { fanId, emailHash: hash, emailMasked, passwordHash })], result: publicWays({ ...before, email: emailMasked, passwordHash }) };
+}
 
 // ─── Staff ───────────────────────────────────────────────────────────────────
 
@@ -244,9 +260,37 @@ const staffCode: Command<EnterCodeRequest, StaffSignedIn> = async (state, ctx, _
   if ('refused' in proof) return proof.refused;
   const account = await access.accountByEmail(state.access, ctx.secret, proof.challenge.emailHash);
   if (!account || account.status === 'suspended') throw new DomainError('unauthorized', 'This account is suspended.');
+  const { events, result } = await signStaffIn(ctx, account);
+  return { events: [proof.used, ...events], result };
+};
+
+async function signStaffIn(ctx: Ctx, account: Account): Promise<{ events: NewEvent[]; result: StaffSignedIn }> {
   const token = newToken(ctx);
   const signedIn = newEvent('staff_signed_in', { kind: 'account', id: account.id, accountId: account.id }, { accountId: account.id, sessionHash: await hashToken(token) });
-  return { events: [proof.used, signedIn], result: { account, token } };
+  return { events: [signedIn], result: { account, token } };
+}
+
+/** POST /api/auth/staff/password */
+const staffPassword: Command<PasswordSignInRequest, StaffSignedIn> = async (state, ctx, _actor, { email, password }) => {
+  requireNoMail(ctx);
+  const hash = await emailHash(ctx.secret, email);
+  requireTriesLeft(state, ctx, hash);
+  const account = await access.accountByEmail(state.access, ctx.secret, hash);
+  const stored = account ? (state.signin.staffPasswords[account.id] ?? null) : null;
+  if (!(await passwordFits(password, stored)) || !account || !stored) {
+    return { events: [newEvent('password_refused', { kind: 'system' }, { emailHash: hash })], error: new DomainError('unauthorized', 'The email or the password is not right.') };
+  }
+  if (account.status === 'suspended') throw new DomainError('unauthorized', 'This account is suspended.');
+  return signStaffIn(ctx, account);
+};
+
+/** POST /api/auth/staff/register: an invitation the team code gives, accepted in the same step. */
+const staffRegister: Command<StaffRegisterRequest, StaffSignedIn> = async (state, ctx, _actor, { teamCode, password, ...asked }) => {
+  requireNoMail(ctx);
+  if (!ctx.teamCode) throw new DomainError('not_connected', 'Accounts here open with an invitation.');
+  if (!same(await hashToken(teamCode), await hashToken(ctx.teamCode))) throw new DomainError('forbidden', 'This is not the team code.');
+  const { events, result } = await access.openAccount(state, ctx, asked);
+  return { events: [...events, newEvent('staff_password_set', { kind: 'system' }, { accountId: result.account.id, passwordHash: await hashPassword(ctx, password) })], result };
 };
 
 /** POST /api/auth/sign-out: whoever holds the token ends it. */
@@ -256,7 +300,7 @@ const signOut: Command<SignOutRequest, null> = async (_state, _ctx, _actor, { to
 });
 
 /** GET /api/auth/options */
-const options: Query<void, SignInOptions> = (_state, ctx) => ({ mail: ctx.canMail, social: ctx.social?.providers ?? [] });
+const options: Query<void, SignInOptions> = (_state, ctx) => ({ mail: ctx.canMail, social: ctx.social?.providers ?? [], teamCode: !ctx.canMail && Boolean(ctx.teamCode) });
 
 export const queries = { options, mine } satisfies Record<string, Query<any, any>>;
-export const commands = { sendCode, register, fanCode, fanPassword, fanSocial, save, staffCode, signOut } satisfies Record<string, Command<any, any>>;
+export const commands = { sendCode, register, registerOpen, fanCode, fanPassword, fanSocial, save, saveOpen, staffCode, staffPassword, staffRegister, signOut } satisfies Record<string, Command<any, any>>;

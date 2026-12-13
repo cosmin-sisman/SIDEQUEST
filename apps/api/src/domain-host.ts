@@ -25,7 +25,7 @@ export class DomainHost implements OnApplicationBootstrap, OnModuleDestroy {
     @Inject(CONTENT) readonly content: Festival,
     @Inject(EVENT_LOG) readonly log: EventLog,
   ) {
-    this.app = createApp({ log, content, secret: env.APP_SECRET, now: Date.now, newId: randomUUID, ...(env.MAIL_DIR ? { mail: mailToFiles(env.MAIL_DIR, env.WEB_ORIGINS[0] ?? '') } : {}) });
+    this.app = createApp({ log, content, secret: env.APP_SECRET, now: Date.now, newId: randomUUID, ...(env.TEAM_CODE ? { teamCode: env.TEAM_CODE } : {}), ...(env.MAIL_DIR ? { mail: mailToFiles(env.MAIL_DIR, env.WEB_ORIGINS[0] ?? '') } : {}) });
     const warn = (message: string) => this.logger.warn(message);
     this.ai = new Ai(modelsFromEnv(env), warn, higgsfieldTitleCards({ key: env.HIGGSFIELD_API_KEY, log: warn }));
   }

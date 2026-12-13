@@ -8,11 +8,16 @@ import * as questsSlice from './quests';
 import { slices, type State } from './state';
 
 export interface EventLog {
-  /** Assigns `seq` (increasing) and `at` (the ISO time of `atMs`). */
-  append(events: NewEvent[], atMs: number): Promise<StoredEvent[]>;
+  /**
+   * Assigns `seq` (increasing) and `at` (the ISO time of `atMs`). `afterSeq` is the last event the
+   * writer had read: a log that several hosts write to throws `LogMoved` when there is a newer one.
+   */
+  append(events: NewEvent[], atMs: number, afterSeq?: number): Promise<StoredEvent[]>;
   /** Every stored event, in `seq` order. */
   all(): Promise<StoredEvent[]>;
 }
+/** Somebody else wrote first; the kernel reads again and decides again. */
+export class LogMoved extends Error {}
 export type NewEvent = Omit<StoredEvent, 'seq' | 'at'>;
 
 export type Deps = {
@@ -28,6 +33,8 @@ export type Deps = {
   /** Delivers one message. A host without it has no email: what needs it answers `not_connected`. */
   mail?: (mail: Mail) => Promise<void>;
   social?: SocialGate;
+  /** Opens staff accounts without an invitation, where there is no email. */
+  teamCode?: string;
 };
 /** The host's link to Google and Apple: it alone can tell whether a credential is real. */
 export type SocialGate = {
@@ -104,6 +111,9 @@ export type Kernel<D extends Defs> = { [K in keyof D]: Bound<D[K]> } & {
   state(): Promise<StateOf<D>>;
 };
 
+/** Another host wrote between reading and writing this many times in a row: give up. */
+const MAX_RETRIES = 5;
+
 export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
   const names = Object.keys(defs) as (keyof D & string)[];
   const initial = () => Object.fromEntries(names.map((n) => [n, defs[n]!.initial])) as StateOf<D>;
@@ -129,8 +139,13 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
     let events = await deps.log.all();
     if (events.length === 0) {
       const seed = newEvent('clock_set', { kind: 'system' }, { festivalTime: deps.content.demoOpensAt, speed: 1 });
-      events = await deps.log.append([seed], deps.now());
-      notify(events);
+      try {
+        events = await deps.log.append([seed], deps.now(), 0);
+        notify(events);
+      } catch (error) {
+        if (!(error instanceof LogMoved)) throw error;
+        events = await deps.log.all();
+      }
     }
     if (events.length < foldedCount) {
       state = initial();
@@ -171,6 +186,7 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
       newId: deps.newId,
       canMail: deps.mail !== undefined,
       ...(deps.social ? { social: deps.social } : {}),
+      ...(deps.teamCode ? { teamCode: deps.teamCode } : {}),
       nowMs,
       festivalNowMs: orgSlice.festivalNowMs(current as unknown as Pick<State, 'org'>, nowMs),
     };
@@ -191,13 +207,21 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
 
   const runCommand = (call: string, fn: AnyFn, actor: Actor, input: unknown) =>
     serial(async () => {
-      const current = await fold();
-      const decision = (await fn(current, ctxOf(current), enter(current, actor, call, input), input)) as Decision<unknown>;
-      if (decision.events.length > 0) {
-        const stored = await deps.log.append(decision.events, deps.now());
-        apply(stored);
-        notify(stored);
-      }
+      const decide = async (triesLeft: number): Promise<Decision<unknown>> => {
+        const current = await fold();
+        const decision = (await fn(current, ctxOf(current), enter(current, actor, call, input), input)) as Decision<unknown>;
+        if (decision.events.length === 0) return decision;
+        try {
+          const stored = await deps.log.append(decision.events, deps.now(), foldedSeq);
+          apply(stored);
+          notify(stored);
+          return decision;
+        } catch (error) {
+          if (error instanceof LogMoved && triesLeft > 0) return decide(triesLeft - 1);
+          throw error;
+        }
+      };
+      const decision = await decide(MAX_RETRIES);
       for (const mail of decision.mail ?? []) await deps.mail?.(mail);
       if (decision.error) throw decision.error;
       return decision.result;

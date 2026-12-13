@@ -78,5 +78,5 @@ export const GROUPS: { title: string | null; level?: 'platform' | 'festival'; sc
   },
 ]
 
-/** What opens the screen at `pathname`; undefined for a page without a door of its own. */
-export const screenAt = (pathname: string) => GROUPS.flatMap((g) => g.screens).find((s) => s.to === pathname)
+/** The permissions that open the screen at `pathname`: any one is enough (the platform and a festival share /team). Empty for a page without a door of its own. */
+export const needsAt = (pathname: string): Permission[] => GROUPS.flatMap((g) => g.screens).flatMap((s) => (s.to === pathname && s.needs ? [s.needs] : []))

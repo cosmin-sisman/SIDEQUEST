@@ -118,7 +118,8 @@ export type InvitationPreview = z.infer<typeof InvitationPreview>;
 export const AcceptInvitationRequest = z.object({ token: z.string().min(32) });
 export type AcceptInvitationRequest = z.infer<typeof AcceptInvitationRequest>;
 /** POST /api/auth/accept: the name is the person's to correct. */
-export const SetUpAccountRequest = AcceptInvitationRequest.extend({ name: z.string().trim().min(2).max(40).optional() });
+/** `password`: needed where the server cannot send codes. */
+export const SetUpAccountRequest = AcceptInvitationRequest.extend({ name: z.string().trim().min(2).max(40).optional(), password: z.string().min(10, 'A password needs at least 10 characters.').max(200).optional() });
 export type SetUpAccountRequest = z.infer<typeof SetUpAccountRequest>;
 export const AcceptInvitationResponse = z.object({ account: Account, token: z.string().min(32) });
 export type AcceptInvitationResponse = z.infer<typeof AcceptInvitationResponse>;

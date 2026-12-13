@@ -97,11 +97,9 @@ function LoginScreen() {
       </form>
       <div className="signin__foot">
         <p className="Title-S">{copy.newHere}</p>
-        {options?.mail && (
-          <Button kind="secondary" block icon={false} onClick={() => void router.navigate({ to: '/join', search: { ...(next ? { next } : {}), with: 'email' } })}>
-            {copy.create}
-          </Button>
-        )}
+        <Button kind="secondary" block icon={false} onClick={() => void router.navigate({ to: '/join', search: { ...(next ? { next } : {}), with: 'email' } })}>
+          {copy.create}
+        </Button>
         <Link to="/join" search={next ? { next } : {}} className="signin__link">
           {copy.guest}
         </Link>

@@ -6,6 +6,7 @@ import { encode } from 'uqr'
 import { api, ApiError, apiMode } from '@/api/client'
 import { station as copy } from '@/copy/station'
 import { Button, Chip } from '@/ds'
+import { fanUrl } from '@/surface'
 
 export const Route = createFileRoute('/_full/station/$stationId')({
   component: StationScreen,
@@ -36,7 +37,7 @@ function StationScreen() {
   if (!qr.data) return <Centered>{qr.isError ? copy.offline : copy.loading}</Centered>
 
   const data = qr.data
-  const absoluteUrl = new URL(data.url, window.location.origin).href
+  const absoluteUrl = new URL(data.url, fanUrl('/')).href
 
   return (
     <div style={styles.page}>

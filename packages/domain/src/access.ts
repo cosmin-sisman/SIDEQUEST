@@ -36,15 +36,15 @@ import type {
   SupportVisit,
 } from '@sidequest/contracts';
 import { BASE, CALL_MODULE, CALLS, fixedByRule, LEVEL, MODULE_ACTIONS, MODULES, ROLES } from './access-rules';
-import { auditEntry } from './audit';
+import { auditEntry, TEAM_CODE } from './audit';
 import * as checkin from './checkin';
-import { DomainError, newEvent, payloadOf, type Command, type Ctx, type Query, type ReduceCtx } from './kernel';
+import { DomainError, newEvent, payloadOf, type Command, type Ctx, type NewEvent, type Query, type ReduceCtx } from './kernel';
 import * as fan from './fan';
 import * as fraud from './fraud';
 import * as notify from './notify';
 import * as partners from './partners';
 import { FESTIVALS, LIVE_FESTIVAL, PEOPLE, PEOPLE_EMAILS, SETTINGS } from './platform-seed';
-import { emailHash, hashToken, maskEmail, newToken } from './secrets';
+import { emailHash, hashPassword, hashToken, maskEmail, newToken } from './secrets';
 import type { State } from './state';
 
 type StoredInvitation = { invitation: Invitation; tokenHash: string; emailHash?: string | undefined };
@@ -516,8 +516,28 @@ const accept: Command<SetUpAccountRequest, AcceptInvitationResponse> = async (st
   const accountId = `a-${ctx.newId()}`;
   const event = newEvent('invitation_accepted', { kind: 'account', id: accountId, accountId }, { invitationId: found.id, accountId, sessionHash: await hashToken(token), ...(input.name ? { name: input.name } : {}) });
   const account: Account = { id: accountId, name: input.name ?? found.name, emailMasked: found.emailMasked, membership: found.membership, status: 'active', lastActionAt: null };
-  return { events: [event], result: { account, token } };
+  if (!ctx.canMail && !input.password) throw new DomainError('bad_request', 'Choose a password: this server cannot send codes.');
+  const password = input.password && !ctx.canMail ? [newEvent('staff_password_set', { kind: 'system' }, { accountId, passwordHash: await hashPassword(ctx, input.password) })] : [];
+  return { events: [event, ...password], result: { account, token } };
 };
+
+/** An account made in one step, for somebody who proved they belong here (signin: the team code). The log keeps it as an invitation and its acceptance. */
+export async function openAccount(state: State, ctx: Ctx, input: InviteRequest): Promise<{ events: NewEvent[]; result: AcceptInvitationResponse }> {
+  const membership = checkedMembership(ctx.content, state.access, input);
+  const hash = await emailHash(ctx.secret, input.email);
+  if (await accountByEmail(state.access, ctx.secret, hash)) throw new DomainError('already_done', 'This email already has an account. Sign in with it.');
+  const token = newToken(ctx);
+  const accountId = `a-${ctx.newId()}`;
+  const emailMasked = maskEmail(input.email);
+  const opened: Invitation = { id: `inv-${ctx.newId()}`, name: input.name, emailMasked, membership, status: 'open', expiresAt: iso(ctx.nowMs + HOUR), invitedBy: TEAM_CODE };
+  return {
+    events: [
+      newEvent('account_invited', { kind: 'system' }, { invitation: opened, tokenHash: await hashToken(newToken(ctx)), emailHash: hash }),
+      newEvent('invitation_accepted', { kind: 'account', id: accountId, accountId }, { invitationId: opened.id, accountId, sessionHash: await hashToken(token) }),
+    ],
+    result: { account: { id: accountId, name: input.name, emailMasked, membership, status: 'active', lastActionAt: null }, token },
+  };
+}
 
 /** PATCH /api/team/accounts/{id}: suspend, restore, or change the role within the same level. */
 const patchAccount: Command<PatchAccountRequest & { accountId: string }, Account> = (state, _ctx, actor, { accountId, status, role }) => {
