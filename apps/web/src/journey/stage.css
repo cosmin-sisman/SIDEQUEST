@@ -172,6 +172,15 @@ html:has(.stage, .stage__start) body {
   border-color: var(--color-accent-lime);
   color: var(--color-night-text);
 }
+.stage__empty-weekend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-16);
+  background: var(--color-night-raised);
+}
 .stage__hints {
   padding: var(--space-8) var(--space-16);
   border-bottom: 1px solid var(--color-night-raised);

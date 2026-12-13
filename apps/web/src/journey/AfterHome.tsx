@@ -8,6 +8,7 @@ import { useChains, useCompleteQuest, useQuests } from '@/fan/data'
 import { playArtist, type Loop } from './sound'
 import { usePickChapter, useShareMood } from './data'
 import { FanHeader } from './FanHeader'
+import { Ideas } from './AfterIdeas'
 import './journey.css'
 
 const copy = journey.after
@@ -31,6 +32,7 @@ export function AfterHome({ road }: { road: JourneyView }) {
       <TasteMoved road={road} />
       <PeopleStayed road={road} />
       <Mood road={road} />
+      <Ideas />
       {found && <ListenAgain artistId={found.artistId} name={found.name} genres={found.genres} />}
       <Chapters road={road} />
 

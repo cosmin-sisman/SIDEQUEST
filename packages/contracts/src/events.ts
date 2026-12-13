@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { Genre, Id, IsoDateTime, PhotoSeen, Quest, TimeWindow, UgcKind } from './content';
+import { IdeaAnswer } from './ideas';
 import { JourneyPhase, MoodWord } from './journey';
 import { AccountStatus, Boost, BrandPage, BrandPolicy, FestivalAdmin, Invitation, PatchFestivalRequest, PatchSettingsRequest, PermissionAction, PermissionModule, RoleId } from './access';
 import { BroadcastDraft, BroadcastSender, NotifyTopic } from './notify';
@@ -213,6 +214,8 @@ export const MateKept = event('mate_kept', { pairId: Id, fanId: Id });
 export const MomentLaunched = event('moment_launched', { momentId: Id, title: z.string().min(1), startsAt: IsoDateTime, endsAt: IsoDateTime });
 export const MomentJoined = event('moment_joined', { momentId: Id, fanIds: z.array(Id).min(1) });
 export const MoodShared = event('mood_shared', { fanId: Id, words: z.array(MoodWord).min(1).max(3) });
+/** What the fan said about an idea for after the festival; `null` takes it back. */
+export const IdeaAnswered = event('idea_answered', { fanId: Id, ideaId: Id, answer: IdeaAnswer.nullable() });
 export const ChapterPicked = event('chapter_picked', { fanId: Id, chapterId: Id });
 /**
  * Demo crowd: these fans are simulated, and they just lived this part of the road. Every screen that counts them says so.
@@ -319,6 +322,7 @@ export const DomainEvent = z.discriminatedUnion('type', [
   MomentJoined,
   MoodShared,
   ChapterPicked,
+  IdeaAnswered,
   CrowdSimulated,
   FanFileOpened,
   ReportExported,

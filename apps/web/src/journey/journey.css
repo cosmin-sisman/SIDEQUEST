@@ -328,6 +328,49 @@
   flex: none;
   color: var(--color-accent-lime);
 }
+.ideas__known summary {
+  cursor: pointer;
+}
+.ideas__known[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.ideas__signal {
+  min-height: 44px;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--color-accent-lime);
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ideas__signal[aria-pressed='false'] {
+  border-style: dashed;
+  border-color: currentColor;
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+.ideas__answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+}
+.ideas__answers .sq-btn {
+  padding-inline: var(--space-12);
+}
+.ideas__mine > p {
+  min-width: 0;
+}
+.ideas__mine > :last-child {
+  flex: none;
+}
+.ideas__undo {
+  align-self: flex-start;
+  min-height: 44px;
+  text-align: left;
+}
 .road__cloud {
   display: flex;
   flex-wrap: wrap;

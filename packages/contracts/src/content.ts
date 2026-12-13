@@ -239,6 +239,20 @@ export const Chapter = z.object({
 });
 export type Chapter = z.infer<typeof Chapter>;
 
+/** Something to do after the festival. `title` may hold one {genre}, {artist}, {friend}, {crew} or {chapter}, filled from the fan's road. */
+export const IdeaText = z.object({
+  id: Id,
+  title: z.string().min(1),
+  text: z.string(),
+  /** What it is about, for the model that matches it to the fan. */
+  about: z.array(z.string().min(1)).min(1),
+  /** The kinds of facts it was written for: the order without the model. */
+  fits: z.array(z.string()),
+  time: z.string(),
+});
+export const Idea = IdeaText;
+export type Idea = z.infer<typeof Idea>;
+
 /** The whole festival as content (§15) and as `GET /api/festival` returns it (§13.2). */
 export const Festival = z.object({
   id: Id,
@@ -262,5 +276,7 @@ export const Festival = z.object({
   alleys: z.array(Alley).optional(),
   /** The next festivals of the season. Optional: without them the road ends here. */
   chapters: z.array(Chapter).optional(),
+  /** What a fan can do after it. Optional. */
+  ideas: z.array(Idea).optional(),
 });
 export type Festival = z.infer<typeof Festival>;

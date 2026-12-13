@@ -5,6 +5,7 @@ import { brands } from './brands';
 import { chains } from './chains';
 import { chapters } from './chapters';
 import { concerts } from './concerts';
+import { ideas } from './ideas';
 import { quests } from './quests';
 import { rewards } from './rewards';
 import { stages } from './stages';
@@ -33,6 +34,7 @@ export const aurora: Festival = {
   walkMinutes,
   alleys,
   chapters,
+  ideas,
 };
 
 export { artists, brands, chains, chapters, concerts, quests, rewards, stages, stations, walkMinutes, alleys, zones };

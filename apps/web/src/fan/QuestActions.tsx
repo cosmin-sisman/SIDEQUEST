@@ -64,7 +64,7 @@ function PhoneQuest({ quest, action }: { quest: QuestView; action: QuestAction }
 }
 
 /** The road's steps complete by themselves, on the screen where they happen. */
-const STEP_SCREEN: Record<string, '/blind' | '/people' | '/now'> = { 'q-blind': '/blind', 'q-crew': '/people', 'q-mate': '/people', 'q-after-mood': '/now', 'q-after-next': '/now' }
+const STEP_SCREEN: Record<string, '/blind' | '/people' | '/now'> = { 'q-blind': '/blind', 'q-crew': '/people', 'q-mate': '/people', 'q-after-mood': '/now', 'q-after-next': '/now', 'q-after-idea': '/now' }
 
 function RoadStep({ questId }: { questId: string }) {
   const to = STEP_SCREEN[questId]

@@ -48,5 +48,6 @@ export const asks: Record<string, string[]> = {
   'q-after-listen': ['listen to them again', 'play the artist I found'],
   'q-after-next': ['what is next', 'another festival', 'plan the next trip'],
   'q-after-view': ['a calm walk in the park', 'go out with someone I met', 'see nature in the city'],
+  'q-after-idea': ['something to do at home', 'an idea for this week', 'I miss the festival'],
   'q-after-share': ['post my weekend', 'share my recap', 'show my friends'],
 };

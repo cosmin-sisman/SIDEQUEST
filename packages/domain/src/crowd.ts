@@ -176,6 +176,12 @@ export function crowdEvents(content: Festival, when: When): { parts: Record<Jour
     // After: how it felt and where they go next.
     const words = [...new Set<MoodWord>([next() < 0.45 ? 'together' : pick(MOOD_WORDS), pick(MOOD_WORDS)])];
     if (next() < 0.75) after.push(newEvent('mood_shared', actor, { fanId, words }));
+    const open = content.ideas?.filter((idea) => !idea.title.includes('{')) ?? [];
+    for (let n = 0; n < 2 && open.length; n++) {
+      const roll = also();
+      const { id: ideaId } = open[Math.floor(also() * open.length)]!;
+      if (roll < 0.65) after.push(newEvent('idea_answered', actor, { fanId, ideaId, answer: roll < 0.4 ? 'yes' : roll < 0.48 ? 'done' : 'no' }));
+    }
     if (next() < 0.6 && content.chapters?.length) after.push(newEvent('chapter_picked', actor, { fanId, chapterId: pick(content.chapters).id }));
   });
 

@@ -557,6 +557,9 @@ export const tick: Command<void, void> = (state, ctx) => {
 /** The demo crowd's fan ids: they never take a real fan's place or invitation. */
 export const simulatedIds = (state: State): ReadonlySet<string> => new Set(state.journey.simulated);
 
+/** A genre as a person would write it. */
+export const genreWords = (genre: string): string => ({ hiphop: 'hip-hop', 'drum-and-bass': 'drum & bass' })[genre] ?? genre.replaceAll('-', ' ');
+
 /** The nickname of the person this fan met, or null. */
 export function pairedWith(state: State, fanId: string): string | null {
   const view = mateView(state, fanId);

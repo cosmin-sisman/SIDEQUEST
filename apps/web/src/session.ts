@@ -19,8 +19,9 @@ const slotOf = (frame: string) => (frame.startsWith(FRAME_PREFIX) ? `:${frame.sl
 const fanKey = (slot = slotOf(window.name)) => `sq-fan${slot}`
 const staffKey = (role: StaffRole) => `sq-staff:${role}`
 
-export function getFan(): FanSession | null {
-  const raw = sessionStorage.getItem(fanKey())
+/** `frame`: the demo stage asks who is on one of its phones. */
+export function getFan(frame?: string): FanSession | null {
+  const raw = sessionStorage.getItem(fanKey(frame === undefined ? undefined : slotOf(frame)))
   if (!raw) return null
   try {
     const fan = JSON.parse(raw) as Partial<FanSession>

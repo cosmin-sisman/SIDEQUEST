@@ -3,7 +3,7 @@
 import { aurora } from '@sidequest/content'
 import type { Actor, JourneyPhase } from '@sidequest/contracts'
 import { mockApp } from '@/api/mock/host'
-import { FRAME_PREFIX, setFan, setStaffKey } from '@/session'
+import { FRAME_PREFIX, getFan, setFan, setStaffKey } from '@/session'
 import { actTime } from './acts'
 
 const BOOT_KEY = 'sq-demo-boot'
@@ -48,6 +48,39 @@ export function bootStage(): Promise<void> {
     sessionStorage.removeItem(BOOT_KEY)
   })()
   return booting
+}
+
+/** Whether Mara reached Monday without doing anything on the way. */
+export const weekendIsEmpty = async (): Promise<boolean> => (await mockApp().ideas.mine(maraAndAndrei()[0], undefined)).signals.length === 0
+
+function maraAndAndrei(): [Actor, Actor] {
+  const [mara, andrei] = PHONES.map(({ frame }): Actor => ({ kind: 'fan', id: getFan(frame)!.id }))
+  return [mara!, andrei!]
+}
+
+/** Mara's weekend in one tap, for who opens After first: the same steps a person would tap, at the festival time they belong to. */
+export async function liveTheWeekend(): Promise<void> {
+  const app = mockApp()
+  const [mara, andrei] = maraAndAndrei()
+  const at = (festivalTime: string) => app.org.setClock(organizer, { festivalTime, speed: 0 })
+  const checkIn = async (stationId: string) => app.checkin.code(mara, { code: (await app.checkin.station({ kind: 'system' }, { stationId })).code })
+
+  await at(actTime(aurora, 'before'))
+  for (const liked of [true, false, true]) {
+    const { nextArtistId } = (await app.journey.mine(mara, undefined)).blind
+    if (nextArtistId) await app.journey.rateBlind(mara, { artistId: nextArtistId, liked })
+  }
+  await app.journey.createCrew(mara, { name: 'Night Owls' })
+  await at(aurora.demoOpensAt)
+  await checkIn('st-padure')
+  await app.journey.wantMate(mara, undefined)
+  await app.journey.wantMate(andrei, undefined)
+  const theirs = (await app.journey.mine(andrei, undefined)).mate.myCode
+  if (theirs) await app.journey.meetMate(mara, { code: theirs })
+  await at('2027-07-10T22:40:00+03:00')
+  await checkIn('st-pulse')
+  await app.fan.completeQuest(mara, { questId: 'q-cups' })
+  await moveToAct('after')
 }
 
 export async function moveToAct(act: JourneyPhase): Promise<void> {

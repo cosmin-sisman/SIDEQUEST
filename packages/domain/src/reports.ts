@@ -49,6 +49,9 @@ const WHAT = {
   moment: { text: 'Lit up with everyone', own: true },
   mood: { text: 'Said how it felt', own: true },
   chapter: { text: 'Picked $ as the next festival', own: true },
+  idea_yes: { text: 'Wants to do “$”', own: true },
+  idea_no: { text: 'Said no to “$”', own: true },
+  idea_done: { text: 'Did “$”', own: true },
   got_message: { text: 'Got the message “$”', own: false },
   read_message: { text: 'Opened the message “$”', own: true },
   got_invite: { text: 'Was invited to “$”', own: false },
@@ -127,6 +130,8 @@ function happened(state: ReportsState, event: StoredEvent): Happened[] {
       return one('mood');
     case 'chapter_picked':
       return one('chapter', p.chapterId);
+    case 'idea_answered':
+      return p.answer ? one(`idea_${p.answer}` as What, p.ideaId) : [];
     case 'broadcast_delivered':
       return each(p.fanIds, 'got_message', p.broadcastId);
     case 'broadcast_opened':
@@ -232,6 +237,8 @@ function factsOf(state: State, ctx: Ctx, only?: string): FanFacts[] {
     return [{ id, profile, simulated: simulated.has(id), account: ways.email !== null || ways.social.length > 0, lines, quests, points: checkin.points(state, id), foundGenres, parts, segments }];
   });
 }
+/** Something the fan did, not something that only reached them. */
+export const isOwn = (line: Pick<Line, 'what'>): boolean => WHAT[line.what].own;
 export const factsAbout = (state: State, ctx: Ctx, fanId: string): FanFacts | null => factsOf(state, ctx, fanId)[0] ?? null;
 
 /** The kernel already checked an account's role; this also covers the festival's shared key, which holds no report. */
@@ -280,7 +287,7 @@ function groups(id: string, title: string, help: string, rows: Counted[], of: nu
 const mostFirst = (rows: Counted[]) => [...rows].sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const genreName = (g: string) => capital(g.replaceAll('-', ' ')).replace('Hiphop', 'Hip-hop');
+const genreName = (g: string) => capital(journey.genreWords(g));
 
 const REFUSED: Partial<Record<ErrorCode, string>> = {
   invalid_token: 'Wrong or old code',
@@ -294,6 +301,9 @@ const REFUSED: Partial<Record<ErrorCode, string>> = {
   zone_full: 'The zone is full',
   rate_limited: 'Too many tries',
 };
+
+/** An idea's title as a kind of thing: the name it holds belongs to one fan. */
+const ideaName = (ctx: Ctx, id: string): string => ctx.content.ideas?.find((i) => i.id === id)?.title.replace(/\{(\w+)\}/g, 'their $1') ?? id;
 
 /** The name of what a line is about. */
 function nameOf(state: State, ctx: Ctx, { what, about }: Pick<Line, 'what' | 'about'>): string {
@@ -310,6 +320,10 @@ function nameOf(state: State, ctx: Ctx, { what, about }: Pick<Line, 'what' | 'ab
       return rewards.find((r) => r.id === about)?.name ?? about;
     case 'chapter':
       return chapters?.find((c) => c.id === about)?.name ?? about;
+    case 'idea_yes':
+    case 'idea_no':
+    case 'idea_done':
+      return ideaName(ctx, about);
     case 'got_message':
     case 'read_message':
       return state.notify.sent.find((s) => s.id === about)?.draft.title ?? about;
@@ -434,6 +448,7 @@ const behaviour: Query<ReportFilter, Report> = (state, ctx, actor, filter) => {
   ];
   const perQuest = (what: What) => fansPer(of(what), (l) => l.about);
   const [shown, started, finished, left] = [perQuest('shown'), perQuest('started'), perQuest('finished'), fansPer(of('left', 'expired'), (l) => l.about)];
+  const [wanted, did, refused] = [perQuest('idea_yes'), perQuest('idea_done'), perQuest('idea_no')];
   const pointsOf = countPoints(of('finished'));
   const questIds = [...new Set([...shown.keys(), ...started.keys(), ...finished.keys()])];
   const size = (map: Map<string, Set<string>>, id: string) => map.get(id)?.size ?? 0;
@@ -448,6 +463,7 @@ const behaviour: Query<ReportFilter, Report> = (state, ctx, actor, filter) => {
     ['Opened a message', ['read_message', 'took_invite']],
     ['Lit up with everyone', ['moment']],
     ['Said how it felt, or what is next', ['mood', 'chapter']],
+    ['Answered an idea for after', ['idea_yes', 'idea_no', 'idea_done']],
   ];
   const hours = hoursIn(own.map((l) => clock.hour(l.atMs)));
   const perHour = countBy(own, (l) => clock.hour(l.atMs));
@@ -493,6 +509,14 @@ const behaviour: Query<ReportFilter, Report> = (state, ctx, actor, filter) => {
           return [nameOf(state, ctx, { what: 'liked', about: id }), all.size, yes.size, percent(yes.size, all.size), outside];
         })
         .sort((a, b) => (b[2] as number) - (a[2] as number)),
+    },
+    {
+      kind: 'table', id: 'ideas', title: 'Ideas for after', help: 'What fans answer to the things to do that are picked for each of them. An answer can change, so each fan counts once per column.',
+      columns: ['Idea', 'Said yes', 'Did it', 'Said no'],
+      rows: (ctx.content.ideas ?? [])
+        .map((i) => [ideaName(ctx, i.id), size(wanted, i.id), size(did, i.id), size(refused, i.id)])
+        .filter((r) => r.slice(1).some((v) => (v as number) > 0))
+        .sort((a, b) => (b[1] as number) + (b[2] as number) - (a[1] as number) - (a[2] as number)),
     },
     {
       kind: 'table', id: 'messages', title: 'Messages and notifications', help: 'How many fans got each message and opened it. Simulated fans get messages and never open them, so filter by real fans to read the open rate.',

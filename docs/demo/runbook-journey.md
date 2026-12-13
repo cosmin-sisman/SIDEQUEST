@@ -17,7 +17,7 @@ The 60 fans around them are simulated and every staff screen says so. Mara, Andr
 | 1:50 | | Both phones: **People → Introduce me to someone** | They are matched on hip-hop, get a meeting place and a first question. Type Andrei's code on Mara's phone, then **Keep** on both |
 | 2:15 | | Control room, **Where the crowd is**: **Fill** next to Main Stage, then **Simulate them walking** | Both phones say Main Stage is full and show quests where there is room. The panel says how many people have to move for it to reopen; after the walk the quests close by themselves |
 | 2:30 | | Control room: **Launch the moment**, then **I'm in** on both phones (8 seconds), then **Big screen** | Every phone and the big screen turn the same slow colours, with a live count. On a real phone the flash turns on at the same second, if the fan left the box ticked |
-| 3:05 | **After** | Mara's phone, scrolling | What Mara came for and what Mara leaves with. Pick how it felt, then **This one** on the next chapter |
+| 3:05 | **After** | Mara's phone, scrolling | What Mara came for and what Mara leaves with. Pick how it felt: **Picked for you, from your road** changes under it, with the reason on each idea. Then **This one** on the next chapter |
 | 3:30 | | Andrei: **People → Join** with Mara's crew code | The stranger from Saturday is in the crew for the next festival |
 | 3:45 | | **Ostra** tab | New fans, and how many came from a song with no name |
 
@@ -25,6 +25,8 @@ The 60 fans around them are simulated and every staff screen says so. Mara, Andr
 
 | Do | What appears |
 |---|---|
+| **After**, nobody played before: **Give Mara a full weekend** | Songs, a crew, two check-ins and a new friend, made with the same steps a person taps. The ideas for after then stand on them |
+| **After → What they are based on**: tap a fact, or **Not for me** on an idea | The ideas are ordered again at once, by a model that runs in the browser |
 | **Quests → Ask for a quest**: tap an example or type ("my battery is almost empty") | The closest open quests by meaning, read by a model that runs in the browser |
 | **Quests → Refill, do not rebuy**: take a photo of a cup or a bottle | A box around the object, how sure the AI is, and the points at once. Not sure? The photo goes to **Photos**, where a person decides |
 | **Quests → With your phone** (Before): calendar, wallet pass, music | A real calendar file; the pass and the music account are shown, not connected |

@@ -75,7 +75,7 @@ describe('aurora content', () => {
     expect(aurora.concerts.filter((c) => c.start.startsWith('2027-07-10'))).toHaveLength(10);
     // 12 at the stands and stages, 11 in the app (the journey), 16 that use the phone, the city and
     // the camera, 6 that open when a zone is full.
-    expect(aurora.quests).toHaveLength(45);
+    expect(aurora.quests).toHaveLength(46);
     expect(aurora.quests.filter((q) => q.whenCrowded)).toHaveLength(6);
     expect(aurora.rewards).toHaveLength(6);
     expect(aurora.chains).toHaveLength(4);

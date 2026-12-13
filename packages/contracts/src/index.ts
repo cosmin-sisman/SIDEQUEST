@@ -7,4 +7,5 @@ export * from "./journey";
 export * from "./access";
 export * from "./notify";
 export * from "./signin";
-export * from './reports';
+export * from "./reports";
+export * from "./ideas";

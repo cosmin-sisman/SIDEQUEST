@@ -1,4 +1,5 @@
 import type { JourneyPhase } from '@sidequest/contracts'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { apiMode } from '@/api/client'
@@ -7,7 +8,7 @@ import { journey } from '@/copy/journey'
 import { Button, Logo } from '@/ds'
 import { ACTS } from '@/journey/acts'
 import { usePublicMoment } from '@/journey/data'
-import { bootStage, moveToAct, PHONES, restartStage, stageBooting, stageReady } from '@/journey/stage'
+import { bootStage, liveTheWeekend, moveToAct, PHONES, restartStage, stageBooting, stageReady, weekendIsEmpty } from '@/journey/stage'
 import { clearAccount, setAccount, STAFF_FRAME } from '@/session'
 import '@/journey/stage.css'
 
@@ -91,6 +92,7 @@ function Stage() {
   const act = usePublicMoment().data?.phase
   const [pane, setPane] = useState<Pane>(() => signPaneIn('control'))
   const [armed, setArmed] = useState(false)
+  const [round, setRound] = useState(0)
   const go = (next: JourneyPhase) => {
     setPane(signPaneIn('control'))
     setView(PHONES[0].frame)
@@ -113,6 +115,7 @@ function Stage() {
           {armed ? copy.againConfirm : copy.again}
         </button>
       </header>
+      {act === 'after' && <EmptyWeekend onLived={() => setRound((n) => n + 1)} />}
       {act && narrow && (
         <nav className="stage__views" role="tablist">
           {[...PHONES.map((p) => ({ id: p.frame as string, name: p.nickname as string })), { id: 'staff', name: copy.staff }].map(({ id, name }) => (
@@ -139,8 +142,8 @@ function Stage() {
           {PHONES.map((p) => (
             <figure key={p.frame} className="stage__phone" data-off={narrow && view !== p.frame}>
               <figcaption className="Title-S">{p.nickname}</figcaption>
-              {/* Each act opens the phones on their home. */}
-              <Scaled key={act} name={p.frame} src="/now" title={p.nickname} width={narrow ? null : 375} maxHeight={812} />
+              {/* Each act opens the phones on their home, and so does a weekend lived in one tap. */}
+              <Scaled key={`${act}-${round}`} name={p.frame} src="/now" title={p.nickname} width={narrow ? null : 375} maxHeight={812} />
             </figure>
           ))}
           <section className="stage__staff" data-off={narrow && view !== 'staff'}>
@@ -164,6 +167,22 @@ function Stage() {
           </section>
         </div>
       )}
+    </div>
+  )
+}
+
+/** After has little to say about a fan who did nothing: one tap takes Mara through the weekend first. */
+function EmptyWeekend({ onLived }: { onLived: () => void }) {
+  const empty = useQuery({ queryKey: ['demo', 'empty-weekend'], queryFn: weekendIsEmpty })
+  const live = useMutation({ mutationFn: liveTheWeekend, onSuccess: onLived, onSettled: () => empty.refetch() })
+  if (!empty.data) return null
+  return (
+    <div className="stage__empty-weekend">
+      <p className="Body-M">{copy.emptyWeekend}</p>
+      <Button disabled={live.isPending} onClick={() => live.mutate()}>
+        {copy.liveWeekend}
+      </Button>
+      {live.error && <p className="Body-S">{live.error.message}</p>}
     </div>
   )
 }

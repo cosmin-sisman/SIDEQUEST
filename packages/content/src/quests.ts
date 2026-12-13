@@ -338,6 +338,7 @@ export const quests: Quest[] = [
   cityWalk({ id: 'q-city-coffee', phase: 'pre', title: 'Coffee in a street you never walked', description: 'Get off one stop early, walk into the first place you do not know, stay for one album side.', points: 40, lat: 44.4396, lng: 26.0963, address: 'Calea Victoriei, Bucharest' }),
   cityWalk({ id: 'q-city-dish', phase: 'pre', title: 'One local dish, recommended by a local', description: 'Ask someone at the market what they eat there. Order that.', points: 40, lat: 44.4467, lng: 26.1250, address: 'Piața Obor, Bucharest' }), // english-check: allow — a proper name keeps its Romanian spelling
   cityWalk({ id: 'q-after-view', phase: 'after', title: 'The quiet side of the city', description: 'Take the person you met to the lake in Herăstrău. No stage this time.', points: 40, window: AFTER, lat: 44.4707, lng: 26.0826, address: 'Parcul Herăstrău, Bucharest' }), // english-check: allow — a proper name keeps its Romanian spelling
+  step({ id: 'q-after-idea', phase: 'after', type: 'digital', title: 'Take the festival home', description: 'Do one of the ideas picked for you, and tell us.', points: 30, window: AFTER }),
   step({ id: 'q-after-share', phase: 'after', type: 'ugc', title: 'Post your weekend', description: 'Your recap, your words. Send it to the group that could not come.', points: 30, window: AFTER, verification: 'self', action: 'share' }),
 
   // At the festival, good for everyone. No zone: Now's top 3 plans by zone and time, these fit any gap.

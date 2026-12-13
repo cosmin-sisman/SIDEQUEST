@@ -1,4 +1,4 @@
-import { BlindRequest, ChapterRequest, CreateCrewRequest, JoinCrewRequest, MeetMateRequest, MomentRequest, MoodRequest } from '@sidequest/contracts';
+import { AnswerIdeaRequest, BlindRequest, ChapterRequest, CreateCrewRequest, JoinCrewRequest, MeetMateRequest, MomentRequest, MoodRequest } from '@sidequest/contracts';
 import { get, post } from './route';
 
 const ORGANIZER = ['organizer'] as const;
@@ -15,6 +15,8 @@ export const journeyRoutes = [
   post('/api/me/moment', 'fan', 'journey', 'joinMoment'),
   post('/api/me/mood', 'fan', 'journey', 'shareMood', { body: MoodRequest }),
   post('/api/me/chapter', 'fan', 'journey', 'pickChapter', { body: ChapterRequest }),
+  get('/api/me/ideas', 'fan', 'ideas', 'mine'),
+  post('/api/me/ideas/:ideaId', 'fan', 'ideas', 'answer', { body: AnswerIdeaRequest }),
   get('/api/moment', 'public', 'journey', 'big'),
   get('/api/org/journey', ORGANIZER, 'journey', 'overview'),
   post('/api/org/moment', ORGANIZER, 'journey', 'launchMoment', { body: MomentRequest }),
