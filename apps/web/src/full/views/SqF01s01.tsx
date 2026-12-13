@@ -6,7 +6,7 @@ export default function SqF01s01() {
   return (
     <div className="sqa sqm" style={{ overflow: "hidden", background: "#d4ff3a", color: "#100c24", paddingBottom: "0px", "--h": "844px" } as CSSProperties}>
       <div className="col ac jc g20" style={{ minHeight: "844px", position: "relative" }}>
-        <div aria-hidden="true" style={{ position: "absolute", left: "0", top: "0", width: "390px", height: "844px", pointerEvents: "none" }}>
+        <div aria-hidden="true" style={{ position: "absolute", left: "calc(50% - 195px)", top: "0", width: "390px", height: "844px", pointerEvents: "none" }}>
           <span style={{ position: "absolute", left: "326px", top: "267px", width: "6px", height: "6px", borderRadius: "99px", background: "#100c24" }} />
           <span style={{ position: "absolute", left: "191px", top: "820px", width: "12px", height: "4px", borderRadius: "2px", background: "#ff5b3a", transform: "rotate(9deg)" }} />
           <span style={{ position: "absolute", left: "135px", top: "670px", width: "7px", height: "5px", borderRadius: "2px", background: "#8c6bff", transform: "rotate(-36deg)" }} />
@@ -41,7 +41,7 @@ export default function SqF01s01() {
           <span className="sb f14 ink">{"Finding quests near you"}</span>
         </div>
       </div>
-      <A to="SqF01s02" aria-label="Continue to the next step" style={{ position: "absolute", left: "0px", top: "0px", width: "390px", height: "844px", zIndex: "9", borderRadius: "24px" }} />
+      <A to="SqF01s02" aria-label="Continue to the next step" style={{ position: "absolute", left: "calc(50% - 195px)", top: "0px", width: "390px", height: "844px", zIndex: "9", borderRadius: "24px" }} />
     </div>
   )
 }

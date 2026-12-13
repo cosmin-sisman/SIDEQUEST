@@ -28,7 +28,7 @@ export default function SqF02s10() {
           </div>
         </div>
       </div>
-      <div aria-hidden="true" style={{ position: "absolute", left: "66px", top: "230px", width: "258px", height: "258px" }}>
+      <div aria-hidden="true" style={{ position: "absolute", left: "calc(50% - 129px)", top: "230px", width: "258px", height: "258px" }}>
         <span className="vf" style={{ left: "0", top: "0", borderRight: "none", borderBottom: "none", borderRadius: "16px 0 0 0", borderColor: "#d4ff3a" }} />
         <span className="vf" style={{ right: "0", top: "0", borderLeft: "none", borderBottom: "none", borderRadius: "0 16px 0 0", borderColor: "#d4ff3a" }} />
         <span className="vf" style={{ left: "0", bottom: "0", borderRight: "none", borderTop: "none", borderRadius: "0 0 0 16px", borderColor: "#d4ff3a" }} />

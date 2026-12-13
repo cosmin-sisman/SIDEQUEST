@@ -20,7 +20,7 @@ export default function SqPVideoM() {
           <h1 className="dsp f30">{"Film ten seconds of the light"}</h1>
         </div>
       </div>
-      <div aria-hidden="true" style={{ position: "absolute", left: "30px", top: "190px", width: "330px", height: "400px" }}>
+      <div aria-hidden="true" style={{ position: "absolute", left: "calc(50% - 165px)", top: "190px", width: "330px", height: "400px" }}>
         <span className="vf" style={{ left: "0", top: "0", borderRight: "none", borderBottom: "none", borderRadius: "16px 0 0 0", borderColor: "#d4ff3a" }} />
         <span className="vf" style={{ right: "0", top: "0", borderLeft: "none", borderBottom: "none", borderRadius: "0 16px 0 0", borderColor: "#d4ff3a" }} />
         <span className="vf" style={{ left: "0", bottom: "0", borderRight: "none", borderTop: "none", borderRadius: "0 0 0 16px", borderColor: "#d4ff3a" }} />
@@ -30,7 +30,7 @@ export default function SqPVideoM() {
         <i style={{ width: "8px", height: "8px", borderRadius: "9px", background: "#100c24", display: "block" }} />
         {"0:07 / 0:10"}
       </span>
-      <div className="col g8" style={{ position: "absolute", left: "44px", top: "500px" }}>
+      <div className="col g8" style={{ position: "absolute", left: "calc(50% - 151px)", top: "500px" }}>
         <span className="cp glass" style={{ color: "#d4ff3a" }}>
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M5 12.5l4.5 4.5L19 7.5" />

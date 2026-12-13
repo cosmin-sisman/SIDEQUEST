@@ -383,6 +383,33 @@ function fillWindow(node, top = true) {
   for (const child of node.children) fillWindow(child, false)
 }
 
+/** The window of the phone the design is drawn for. */
+const PHONE_HEIGHT = 844
+/** The classes of the design that place their own children (full.css gives them a position). */
+const PLACES_CHILDREN = ['sqa', 'rel', 'ph', 'scr', 'abs', 'tg', 'tabbar', 'mfoot', 'stp', 'stn', 'sheet', 'tk', 'vf']
+/**
+ * A phone screen drawn for one window (a frame of a fixed height) places some things by their
+ * distance from the left edge of a 390 px frame. On a screen the frame is as wide as the phone, or
+ * wider when the stage shows the screen smaller to fit a short window, so those distances are
+ * kept from the middle of the frame instead: at 390 px nothing moves.
+ */
+function aroundTheMiddle(node, frame = true, top = node) {
+  for (const child of node.children) {
+    if (isText(child)) continue
+    const style = new Map(child.attrs).get('style') ?? ''
+    const declared = styleDeclarations(style)
+    const left = /^(\d+(?:\.\d+)?)(px)?$/.exec(declared.get('left') ?? '')
+    if (frame && declared.get('position') === 'absolute' && left && !declared.has('right')) {
+      child.attrs = child.attrs.map(([key, value]) => (key === 'style' ? [key, value.replace(/(^|;)\s*left\s*:\s*[\d.]+(px)?/, `$1left:calc(50% - ${195 - Number(left[1])}px)`)] : [key, value]))
+    }
+    // A block of the frame itself that is as wide as the frame (in the flow, no width of its own)
+    // places its children from the same left edge, so they are kept from the middle too.
+    const asWide = node === top && declared.get('position') === 'relative' && !declared.has('width')
+    const placesChildren = (declared.has('position') && !asWide) || classesOf(child).some((c) => PLACES_CHILDREN.includes(c))
+    aroundTheMiddle(child, frame && !placesChildren, top)
+  }
+}
+
 function read(file) {
   currentFile = file
   const html = readFileSync(join(designDir, file), 'utf8')
@@ -398,9 +425,13 @@ function read(file) {
   if (frames.length !== 1 || isText(frames[0]) || !classesOf(frames[0]).includes('sqa')) stop('the artboard is not one .sqa frame')
   markFields(frames[0], '', false)
   if (classesOf(frames[0]).includes('sqd')) fillWindow(frames[0])
+  // A phone frame as tall as the phone of the design (844 px), and no taller, is a screen drawn for one window.
+  const drawn = styleDeclarations(new Map(frames[0].attrs).get('style') ?? '')
+  const oneWindow = classesOf(frames[0]).includes('sqm') && parseInt(drawn.get('min-height') ?? drawn.get('minHeight') ?? '0', 10) === PHONE_HEIGHT ? PHONE_HEIGHT : 0
+  if (oneWindow) aroundTheMiddle(frames[0])
   // What the artboard is made of, whatever its links lead to: a step of a flow is a copy of a view.
   const pieces = new Set(html.slice(open, close).replace(/<helmet>[\s\S]*?<\/helmet>/, '').replace(/ href="[^"]*"/g, '').split(/[<>]/).filter((piece) => piece.length > 12))
-  return { frame: frames[0], rules, pieces, title: decode(/<title>([\s\S]*?)<\/title>/.exec(html)?.[1] ?? file) }
+  return { frame: frames[0], rules, pieces, oneWindow, title: decode(/<title>([\s\S]*?)<\/title>/.exec(html)?.[1] ?? file) }
 }
 
 /**
@@ -675,6 +706,9 @@ export interface Chrome {
   height: string
 }
 export const CHROME: Record<string, Chrome> = ${json(chromeOfView)}
+
+/** The phone views drawn for one window, with the height of that window in the design. */
+export const ONE_WINDOW: Record<string, number> = ${json(Object.fromEntries(sheets.filter((sheet) => sheet.oneWindow).map((sheet) => [sheet.board.name, sheet.oneWindow])))}
 
 export const SCREENS: Screen[] = ${json([...screens.values()])}
 

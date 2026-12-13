@@ -21,7 +21,7 @@ export default function SqF02s04() {
           <p className="f15">{"The post at Lumen"}</p>
         </div>
       </div>
-      <span className="glow" style={{ position: "absolute", left: "125px", top: "330px", width: "140px", height: "140px", borderRadius: "999px", background: "#d4ff3a", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <span className="glow" style={{ position: "absolute", left: "calc(50% - 70px)", top: "330px", width: "140px", height: "140px", borderRadius: "999px", background: "#d4ff3a", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <svg aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#100c24" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
           <path d="M6 8.500a6 6 0 0 1 0 7M10 6a10 10 0 0 1 0 12M14 4a14 14 0 0 1 0 16" />
         </svg>
@@ -30,7 +30,7 @@ export default function SqF02s04() {
       <div className="mfoot clear">
         <A to="SqPQrM" className="bt grow sec">{"No NFC? Scan the QR on the post"}</A>
       </div>
-      <A to="SqF02s05" aria-label="Continue to the next step" style={{ position: "absolute", left: "110px", top: "315px", width: "170px", height: "170px", zIndex: "9", borderRadius: "24px" }} />
+      <A to="SqF02s05" aria-label="Continue to the next step" style={{ position: "absolute", left: "calc(50% - 85px)", top: "315px", width: "170px", height: "170px", zIndex: "9", borderRadius: "24px" }} />
     </div>
   )
 }

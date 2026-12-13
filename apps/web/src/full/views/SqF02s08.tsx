@@ -5,7 +5,7 @@ import { A } from '../link'
 export default function SqF02s08() {
   return (
     <div className="sqa sqm" style={{ overflow: "hidden", background: "#d4ff3a", color: "#100c24", paddingBottom: "132px", "--h": "844px" } as CSSProperties}>
-      <div aria-hidden="true" style={{ position: "absolute", left: "0", top: "0", width: "390px", height: "330px", pointerEvents: "none" }}>
+      <div aria-hidden="true" style={{ position: "absolute", left: "calc(50% - 195px)", top: "0", width: "390px", height: "330px", pointerEvents: "none" }}>
         <span style={{ position: "absolute", left: "129px", top: "309px", width: "6px", height: "6px", borderRadius: "99px", background: "#100c24" }} />
         <span style={{ position: "absolute", left: "286px", top: "72px", width: "9px", height: "7px", borderRadius: "2px", background: "#ff5b3a", transform: "rotate(30deg)" }} />
         <span style={{ position: "absolute", left: "305px", top: "39px", width: "11px", height: "4px", borderRadius: "2px", background: "#8c6bff", transform: "rotate(10deg)" }} />
