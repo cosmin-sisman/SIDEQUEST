@@ -1,7 +1,7 @@
 // What the controls of the Full app screens do when pressed. The views are the design's markup,
 // and a control is told apart by the design's own class: a switch (.tg), a tick box (.ck), one
 // choice of several (.rad, a part of .sg, a chip next to a chosen chip), the boxes of a code
-// (.otp), and a button, which in this demo leads nowhere and says so.
+// (.otp), one card of several (.card.sel), and a button, which in this demo leads nowhere and says so.
 import { full as copy } from '@/copy/full'
 
 const CONTROL = '.tg, .ck, .rad'
@@ -62,6 +62,11 @@ function typeCode(box: Element) {
         b.textContent = typed[i] ?? ''
         b.classList.toggle('on', i === Math.min(typed.length, boxes.length - 1))
       })
+      // The screen's main action waits, dimmed, for the whole code.
+      for (const action of row.closest('.sqa')?.querySelectorAll('.bt.off, .bt[data-waits]') ?? []) {
+        action.setAttribute('data-waits', '')
+        action.classList.toggle('off', typed.length < boxes.length)
+      }
     })
     row.append(input)
     field = input
@@ -92,6 +97,15 @@ export function press(target: Element): boolean | string {
   if (control) {
     choose(control)
     return true
+  }
+  // One of several cards is the chosen one (the answers of a quiz): choosing another moves the mark.
+  const card = target.closest('.card')
+  if (card?.parentElement && !target.closest('a, button')) {
+    const cards = [...card.parentElement.children].filter((c) => c.matches('.card'))
+    if (cards.length > 1 && cards.filter((c) => c.classList.contains('sel')).length === 1) {
+      for (const other of cards) other.classList.toggle('sel', other === card)
+      return true
+    }
   }
   const part = target.closest('.sg > span')
   if (part?.parentElement) {

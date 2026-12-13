@@ -1,5 +1,20 @@
 # SIDEQUEST
 
+Short quests between two concerts: a fan proves a quest, earns XP and points, and picks up a prize; an organizer, a brand, an artist and the crew at a stand run it from their own screens.
+
+## The demo
+
+The public demo runs in the browser, with made-up data (Aurora, Brisa, Nord, Lumen): <https://sidequest-alpha-ten.vercel.app>
+
+| Address | What opens |
+| --- | --- |
+| [`/`](https://sidequest-alpha-ten.vercel.app/) | the app as designed: the launch screen, then welcome, sign-up and the fan's Today |
+| [`/app/all`](https://sidequest-alpha-ten.vercel.app/app/all) | every screen (112, each for a phone and for a desktop) in 12 zones, and the 10 flows that go end to end |
+| [`/app/console/sign-in`](https://sidequest-alpha-ten.vercel.app/app/console/sign-in), [`/app/crew/sign-in`](https://sidequest-alpha-ten.vercel.app/app/crew/sign-in), [`/app/brand/home`](https://sidequest-alpha-ten.vercel.app/app/brand/home), [`/app/artist`](https://sidequest-alpha-ten.vercel.app/app/artist), [`/app/wall`](https://sidequest-alpha-ten.vercel.app/app/wall) | the organizer console, the crew scanner, the brand portal, the artist panel and the live wall |
+| [`/demo`](https://sidequest-alpha-ten.vercel.app/demo), [`/login`](https://sidequest-alpha-ten.vercel.app/login) | the festival engine with its own screens: quests, check-ins at a stand, rewards and the control room, live in one browser |
+
+The screens under `/app` are made from the design by `node scripts/design-to-views.mjs <design-dir> <photos-dir>` (`apps/web/src/full/`). They show the design's example data and are not wired to the engine yet.
+
 ## Getting started (a second machine)
 
 1. Install Node 24 or newer and pnpm 12.29 (`corepack enable` picks the version in `package.json`).

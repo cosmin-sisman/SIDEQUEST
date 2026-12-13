@@ -75,6 +75,25 @@ describe('pressing a control of a Full app screen', () => {
     expect([...document.querySelectorAll('.otp')].map((box) => box.textContent)).toEqual(['2', '7', '1', '8'])
   })
 
+  it('lights the main action once the whole code is typed', () => {
+    const $ = screen('<div class="rw"><span class="otp">4</span><span class="otp"></span></div><a class="bt off" href="/app/setup">Verify</a>')
+    press($('.otp'))
+    const field = $('input.sq-code') as HTMLInputElement
+    const dimmed = () => $('.bt').classList.contains('off')
+    field.value = '48'
+    field.dispatchEvent(new Event('input'))
+    expect(dimmed()).toBe(false)
+    field.value = '4'
+    field.dispatchEvent(new Event('input'))
+    expect(dimmed()).toBe(true)
+  })
+
+  it('moves the chosen answer of a quiz', () => {
+    const $ = screen('<div><span class="card">Four</span><span class="card sel">Six</span><span class="card" id="eight"><span>Eight</span></span></div>')
+    expect(press($('#eight span'))).toBe(true)
+    expect([...document.querySelectorAll('.card')].map((c) => c.classList.contains('sel'))).toEqual([false, false, true])
+  })
+
   it('says that a button is simulated, and leaves a link to the router', () => {
     const $ = screen('<button type="button" aria-label="Torch"></button><a href="/app/today"><span id="in-link">Today</span></a>')
     expect(press($('button'))).toBe('Torch: simulated in this demo')
