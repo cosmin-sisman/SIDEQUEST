@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SIDEQUEST demo
 
-## Getting Started
+Side quests for live events. Fans of the (fictional) festival **Aurora** prove small steps around the site
+(scan a QR, be at a place, take a photo, answer a quiz, catch a live moment), earn XP and points, and win
+limited-stock prizes they collect at a brand stand, where the crew scans their ticket. The organiser runs it all
+from a console: quests, stock, moderation, fraud, live ops.
 
-First, run the development server:
+A working full-stack prototype: every screen of the design is a real page backed by the database.
+
+## Stack
+
+- **Next.js 16** (App Router, Server Components, Server Actions), TypeScript, deployed on **Vercel** (`fra1`)
+- **Supabase**: Postgres (data + SQL functions for the money paths), Auth (email code for fans, password for
+  staff), Storage (`media` public catalogue images, `proofs` private fan uploads), Realtime (live wall)
+- No UI framework: the screens are the design's own markup and CSS (`app/design.css`), generated once from the
+  design export and then wired to data
+
+## Run it
 
 ```bash
+npm install
+cp .env.example .env.local   # fill in the Supabase URL and keys, choose DEMO_PASSWORD
+npm run seed                 # demo data in the database + images in Storage
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Demo accounts are created by the seed: see `supabase/seed/demo-accounts.md`. With `DEMO_HINTS=1` the sign-in
+screens show them, and the verify screen shows the one-time code (there is no mail server in the demo).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## The three sides
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Side | Start at | Sign in |
+| --- | --- | --- |
+| Fan app (phone first, desktop too) | `/` | email + 6 digit code |
+| Stand crew scanner | `/crew` | stand code + PIN |
+| Organiser console | `/console` | email + password |
+| Brand portal / artist | `/brand`, `/artist` | email + password |
+| Live wall (big screen) | `/wall` | public |
 
-## Learn More
+The loop to try: sign in as a fan, open a quest, prove a step, finish the quest, open the prize ticket
+(`/rewards`), then scan or type its code at `/crew/scan` and watch the stock drop and the wall update.
 
-To learn more about Next.js, take a look at the following resources:
+## How it is built
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `app/<route>/page.tsx` loads data on the server and renders the phone (`screens/Sq*M.tsx`) and desktop
+  (`screens/Sq*D.tsx`) screen; CSS shows one of them.
+- `features/<zone>/` holds each zone's queries, server actions and small client components.
+- `lib/engine.ts` is the quest engine: one `submitProof()` verifies any of the 22 proof types, records the
+  completion, pays XP / points, issues the prize ticket and posts to the live feed.
+- All data access is server side with the service role; row level security is on for every table and the
+  browser can only read the live feed.
+- Stock is safe under load: holding a prize (`issue_ticket`) and handing it over (`redeem_ticket`) are single
+  SQL functions.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+More detail for contributors (and coding agents) is in `AGENTS.md`.

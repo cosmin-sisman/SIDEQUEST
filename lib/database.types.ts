@@ -311,6 +311,42 @@ export type Database = {
         }
         Relationships: []
       }
+      feedback: {
+        Row: {
+          created_at: string
+          fan_id: string | null
+          id: number
+          message: string | null
+          page: string | null
+          rating: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          fan_id?: string | null
+          id?: never
+          message?: string | null
+          page?: string | null
+          rating?: number | null
+        }
+        Update: {
+          created_at?: string
+          fan_id?: string | null
+          id?: never
+          message?: string | null
+          page?: string | null
+          rating?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_fan_id_fkey"
+            columns: ["fan_id"]
+            isOneToOne: false
+            referencedRelation: "fans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       flags: {
         Row: {
           created_at: string
