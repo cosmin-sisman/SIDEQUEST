@@ -81,7 +81,7 @@ export default function SqPMeetD() {
         </div>
         <div className="modal rw g32" style={{ alignItems: "center" }}>
           <div className="phn" style={{ width: "213px", height: "440px", borderRadius: "31px" }}>
-            <div style={{ width: "390px", height: "844px", transform: "scale(0.5)", transformOrigin: "0 0", overflow: "hidden", borderRadius: "0px" }}>
+            <div style={{ width: "390px", height: "var(--sq-room)", transform: "scale(0.5)", transformOrigin: "0 0", overflow: "hidden", borderRadius: "0px" }}>
               <div className="sqa sqm" style={{ width: "390px", minHeight: "844px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "132px" }}>
                 <div className="mhd">
                   <A to="SqTodayM" className="ib" aria-label="Close">

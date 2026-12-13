@@ -5,8 +5,8 @@ import { A } from '../link'
 export default function SqKSignInD() {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "900px" } as CSSProperties}>
-      <div className="fsh" style={{ minHeight: "900px" }}>
-        <div className="ph" style={{ borderRadius: "0", minHeight: "900px", height: "100%" }}>
+      <div className="fsh" style={{ minHeight: "var(--sq-room)" }}>
+        <div className="ph" style={{ borderRadius: "0", minHeight: "var(--sq-room)", height: "100%" }}>
           <img src="/full/b82bf6932c9405188e46d604117de882.jpg" alt="A tray of street food passed over a counter" style={{ objectPosition: "center" }} />
           <div className="scr full" />
           <div className="abs" style={{ left: "56px", top: "48px" }}>

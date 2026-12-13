@@ -5,8 +5,8 @@ import { A } from '../link'
 export default function SqWelcomeD() {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "980px" } as CSSProperties}>
-      <div className="fsh" style={{ minHeight: "900px" }}>
-        <div className="ph" style={{ borderRadius: "0", minHeight: "900px", height: "100%" }}>
+      <div className="fsh" style={{ minHeight: "var(--sq-room)" }}>
+        <div className="ph" style={{ borderRadius: "0", minHeight: "var(--sq-room)", height: "100%" }}>
           <img src="/full/efc9028b23b228ad7b7f5589abdc6095.jpg" alt="A festival on the lake shore in the evening" style={{ objectPosition: "center 70%" }} />
           <div className="scr full" />
           <div className="abs" style={{ left: "56px", top: "48px" }}>

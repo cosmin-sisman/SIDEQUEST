@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect, useState, useSyncExternalStore, type ComponentType, type CSSProperties, type LazyExoticComponent, type MouseEvent } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentType, type CSSProperties, type LazyExoticComponent, type MouseEvent } from 'react'
 import { full as copy } from '@/copy/full'
-import { press } from './behaviors'
+import { press, runCountdowns } from './behaviors'
 import { PARTS } from './chrome'
 import { ScreenLink } from './link'
 import { CHROME, FLOWS, SCREENS } from './registry'
@@ -13,6 +13,8 @@ import './stage.css'
 const DESKTOP_FROM = 1024
 /** The least width a desktop view is drawn for. A narrower window shows it smaller. */
 const DESKTOP_WIDTH = 1280
+/** A desktop page up to a quarter taller than the window is shown smaller, whole; a longer one scrolls. */
+const SMALLEST_FIT = 0.75
 
 const files = import.meta.glob<{ default: ComponentType }>('./views/*.tsx')
 const loaded = new Map<string, LazyExoticComponent<ComponentType>>()
@@ -34,6 +36,7 @@ function onResize(notify: () => void) {
   return () => window.removeEventListener('resize', notify)
 }
 const useWindowWidth = () => useSyncExternalStore(onResize, () => window.innerWidth)
+const useWindowHeight = () => useSyncExternalStore(onResize, () => window.innerHeight)
 
 /**
  * One screen of the Full app design at /app/<slug>: the phone view in a phone-wide column, the
@@ -60,6 +63,10 @@ export function Stage({ slug }: { slug: string }) {
     return () => void (document.title = before)
   }, [screen.title])
 
+  // The countdowns of whatever screen is open count for as long as the stage is there.
+  const viewRef = useRef<HTMLDivElement>(null)
+  useEffect(() => (viewRef.current ? runCountdowns(viewRef.current) : undefined), [])
+
   // What a pressed button says, for a moment. It goes away with the screen it was said on.
   const [said, setSaid] = useState<{ text: string; slug: string } | null>(null)
   useEffect(() => {
@@ -74,11 +81,48 @@ export function Stage({ slug }: { slug: string }) {
     if (typeof taken === 'string') setSaid({ text: taken, slug })
   }
 
-  const zoom = phone ? 1 : Math.min(1, width / DESKTOP_WIDTH)
+  // A desktop page fits its window: as wide, and, when the page is only a little taller than the
+  // window, as tall. The page is measured at the size its width asks for, with the window's
+  // height taken away (--sq-room at 0), so what is measured is the page's own height.
+  const height = useWindowHeight()
+  const byWidth = phone ? 1 : Math.min(1, width / DESKTOP_WIDTH)
+  const [fit, setFit] = useState(1)
+  useLayoutEffect(() => {
+    const el = viewRef.current
+    if (!el || phone) return setFit(1)
+    const measure = () => {
+      const frame = el.querySelector(':scope > .sqa')
+      if (!frame) return
+      const shown = el.style.getPropertyValue('--sq-zoom')
+      const room = window.innerHeight - el.getBoundingClientRect().top - window.scrollY
+      el.style.setProperty('--sq-room', '0px')
+      // Smaller means wider, and a wider page is not the same height, so the size is found in a few steps.
+      let whole = 1
+      for (let step = 0; step < 4; step++) {
+        el.style.setProperty('--sq-zoom', String(byWidth * whole))
+        const own = frame.getBoundingClientRect().height
+        if (own <= room + 1) break
+        whole *= room / own
+        if (whole < SMALLEST_FIT) {
+          whole = 1
+          break
+        }
+      }
+      el.style.setProperty('--sq-zoom', shown)
+      el.style.removeProperty('--sq-room')
+      setFit(whole)
+    }
+    measure()
+    // The view arrives after its file does, and its height settles with its fonts and photos.
+    const watch = new ResizeObserver(measure)
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [phone, byWidth, height, name])
+  const zoom = byWidth * fit
   return (
     <div className={`sq-stage ${phone ? 'sq-stage--phone' : 'sq-stage--desk'}${flow ? ' sq-stage--flow' : ''}`}>
       {flow && <FlowBar n={Number(flow[1])} step={Number(flow[2])} />}
-      <div className="sq-stage__view" style={{ '--sq-zoom': zoom } as CSSProperties} onClickCapture={onPress}>
+      <div ref={viewRef} className="sq-stage__view" style={{ '--sq-zoom': zoom } as CSSProperties} onClickCapture={onPress}>
         {Part && chrome.layout !== 'tabs' ? (
           // A desktop frame: the menu stays from one screen to the next, the page beside it changes.
           <div className="sqa sqd" style={{ width: '100%', minWidth: DESKTOP_WIDTH, '--h': chrome.height } as CSSProperties}>

@@ -370,6 +370,19 @@ const allowNames = (markup) =>
     .map((line) => (ROMANIAN.test(line) ? `${line}{/* english-check: allow — a proper name keeps its Romanian spelling */}` : line))
     .join('\n')
 
+/**
+ * A desktop artboard is drawn 900 px tall or so, and its panels carry that height. On a screen
+ * they are as tall as the window instead (--sq-room, set by the stage), so a page fits the window
+ * it is opened in. A phone drawn inside a desktop page keeps its own size.
+ */
+function fillWindow(node, top = true) {
+  if (isText(node) || (!top && classesOf(node).includes('sqa'))) return
+  node.attrs = node.attrs.map(([key, value]) =>
+    key === 'style' && !top ? [key, value.replace(/(^|;)\s*(min-height|height)\s*:\s*(\d+)px/g, (all, before, property, px) => (Number(px) >= 800 ? `${before}${property}:var(--sq-room)` : all))] : [key, value],
+  )
+  for (const child of node.children) fillWindow(child, false)
+}
+
 function read(file) {
   currentFile = file
   const html = readFileSync(join(designDir, file), 'utf8')
@@ -384,6 +397,7 @@ function read(file) {
   const frames = tree.children.filter((node) => node !== helmet && !isBlank(node))
   if (frames.length !== 1 || isText(frames[0]) || !classesOf(frames[0]).includes('sqa')) stop('the artboard is not one .sqa frame')
   markFields(frames[0], '', false)
+  if (classesOf(frames[0]).includes('sqd')) fillWindow(frames[0])
   // What the artboard is made of, whatever its links lead to: a step of a flow is a copy of a view.
   const pieces = new Set(html.slice(open, close).replace(/<helmet>[\s\S]*?<\/helmet>/, '').replace(/ href="[^"]*"/g, '').split(/[<>]/).filter((piece) => piece.length > 12))
   return { frame: frames[0], rules, pieces, title: decode(/<title>([\s\S]*?)<\/title>/.exec(html)?.[1] ?? file) }

@@ -17,7 +17,7 @@ export default function SqSuccessD() {
           </span>
         </A>
       </div>
-      <div style={{ minHeight: "900px", display: "flex", alignItems: "center", justifyContent: "center", padding: "96px 40px 64px" }}>
+      <div style={{ minHeight: "var(--sq-room)", display: "flex", alignItems: "center", justifyContent: "center", padding: "96px 40px 64px" }}>
         <div style={{ width: "100%", maxWidth: "760px" }}>
           <div aria-hidden="true" style={{ position: "absolute", left: "0", top: "0", width: "1280px", height: "420px", pointerEvents: "none" }}>
             <span style={{ position: "absolute", left: "491px", top: "161px", width: "6px", height: "6px", borderRadius: "99px", background: "#100c24" }} />

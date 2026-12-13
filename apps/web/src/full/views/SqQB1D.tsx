@@ -281,7 +281,7 @@ export default function SqQB1D() {
         </div>
         <div className="col ac g12">
           <div className="phn" style={{ width: "252px", height: "524px", borderRadius: "35px" }}>
-            <div style={{ width: "390px", height: "844px", transform: "scale(0.6)", transformOrigin: "0 0", overflow: "hidden", borderRadius: "0px" }}>
+            <div style={{ width: "390px", height: "var(--sq-room)", transform: "scale(0.6)", transformOrigin: "0 0", overflow: "hidden", borderRadius: "0px" }}>
               <div className="sqa sqm" style={{ width: "390px", minHeight: "844px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "132px" }}>
                 <div className="rel">
                   <div className="ph" style={{ height: "372px", borderRadius: "0" }}>

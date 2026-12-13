@@ -5,8 +5,8 @@ import { A } from '../link'
 export default function SqSignUpD() {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "900px" } as CSSProperties}>
-      <div className="fsh" style={{ minHeight: "900px" }}>
-        <div className="ph" style={{ borderRadius: "0", minHeight: "900px", height: "100%" }}>
+      <div className="fsh" style={{ minHeight: "var(--sq-room)" }}>
+        <div className="ph" style={{ borderRadius: "0", minHeight: "var(--sq-room)", height: "100%" }}>
           <img src="/full/5c18b59d7037565d226a890512a7f3ce.jpg" alt="Friends dancing in the crowd" style={{ objectPosition: "center 30%" }} />
           <div className="scr full" />
           <div className="abs" style={{ left: "56px", top: "48px" }}>

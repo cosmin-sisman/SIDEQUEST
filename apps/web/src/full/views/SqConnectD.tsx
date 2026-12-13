@@ -5,8 +5,8 @@ import { A } from '../link'
 export default function SqConnectD() {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "921px" } as CSSProperties}>
-      <div className="fsh" style={{ minHeight: "900px" }}>
-        <div className="ph" style={{ borderRadius: "0", minHeight: "900px", height: "100%" }}>
+      <div className="fsh" style={{ minHeight: "var(--sq-room)" }}>
+        <div className="ph" style={{ borderRadius: "0", minHeight: "var(--sq-room)", height: "100%" }}>
           <img src="/full/3f207a4573c13206b694f21cd8385e95.jpg" alt="Someone listening on headphones on a park bench" style={{ objectPosition: "center" }} />
           <div className="scr full" />
           <div className="abs" style={{ left: "56px", top: "48px" }}>

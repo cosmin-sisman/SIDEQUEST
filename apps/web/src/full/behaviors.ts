@@ -1,7 +1,8 @@
 // What the controls of the Full app screens do when pressed. The views are the design's markup,
 // and a control is told apart by the design's own class: a switch (.tg), a tick box (.ck), one
 // choice of several (.rad, a part of .sg, a chip next to a chosen chip), the boxes of a code
-// (.otp), one card of several (.card.sel), and a button, which in this demo leads nowhere and says so.
+// (.otp), one card of several (.card.sel), a colour dot, a photo tile of a pick of many, and a
+// button: one with a clear outcome shows it, any other says the demo only simulates it.
 import { full as copy } from '@/copy/full'
 
 const CONTROL = '.tg, .ck, .rad'
@@ -121,6 +122,40 @@ export function press(target: Element): boolean | string {
     else chip.classList.toggle('on')
     return true
   }
+  // A colour for the profile: the ring moves to the pressed dot and the large avatar takes its colour.
+  const dot = target.closest<HTMLElement>('span.av')
+  const dots = dot?.parentElement ? [...dot.parentElement.children].filter((c): c is HTMLElement => c.matches('span.av')) : []
+  const ringed = dots.find((d) => d.classList.contains('ring'))
+  if (dot && ringed && dots.length > 2) {
+    const letter = ringed.textContent
+    for (const other of dots) {
+      other.classList.toggle('ring', other === dot)
+      other.textContent = other === dot ? letter : ''
+    }
+    for (let el = dot.parentElement; el && !el.classList.contains('sqa'); el = el.parentElement) {
+      const large = [...el.children].find((c): c is HTMLElement => c.matches('.av') && !dots.includes(c as HTMLElement))
+      if (large) {
+        large.style.background = dot.style.background
+        break
+      }
+    }
+    return true
+  }
+  // A pick of many photo tiles (the tastes): a picked tile carries a frame and a tick, which a
+  // pressed tile gains or loses; the action under them counts the picks.
+  const tile = target.closest('div.ph')
+  const tiles = tile?.parentElement?.matches('.gr') ? [...tile.parentElement.children].filter((c) => c.matches('div.ph')) : []
+  const marks = (t: Element) => [...t.children].filter((c) => c.matches('span:not(.dsp)'))
+  const picked = tiles.find((t) => marks(t).length)
+  if (tile && picked && tiles.length > 3 && !target.closest('a')) {
+    if (marks(tile).length) for (const mark of marks(tile)) mark.remove()
+    else for (const mark of marks(picked)) tile.append(mark.cloneNode(true))
+    const count = tiles.filter((t) => marks(t).length).length
+    for (const action of tile.closest('.sqa')?.querySelectorAll('.bt') ?? []) {
+      if (/\b\d+ picked\b/.test(action.textContent ?? '')) action.textContent = (action.textContent ?? '').replace(/\d+ picked/, `${count} picked`)
+    }
+    return true
+  }
   const button = target.closest('button')
   if (button) {
     const label = (button.getAttribute('aria-label') ?? button.textContent ?? '').trim()
@@ -128,7 +163,50 @@ export function press(target: Element): boolean | string {
       void navigator.clipboard?.writeText(window.location.href)
       return copy.copied
     }
-    return copy.simulated(label)
+    // A button with one clear outcome shows it and rests; any other says the demo only simulates it.
+    const done = copy.done[label as keyof typeof copy.done]
+    if (!done) return copy.simulated(label)
+    if (button.textContent?.trim() === label) {
+      const text = [...button.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim() === label)
+      if (text) text.textContent = done
+      button.classList.add('off')
+    }
+    return done
   }
   return false
+}
+
+/** The texts of the design that are a countdown: a code that expires, a quiz question, a live moment about to start. */
+const COUNTDOWNS = new Set(['0:24', '0:09', '00:41', 'Starts in 0:41', '0:22', '1:12', 'closes in 14:32', '04:12', '01:16:22'])
+const TIME = /\d{1,2}(?::\d{2}){1,2}/
+
+/** A time as the design wrote it (1:12, 00:41, 01:16:22), for a number of seconds. */
+function shownLike(like: string, seconds: number): string {
+  const widths = like.split(':').map((part) => part.length)
+  const parts = widths.length === 3 ? [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60] : [Math.floor(seconds / 60), seconds % 60]
+  return parts.map((value, index) => String(value).padStart(widths[index] ?? 2, '0')).join(':')
+}
+
+/**
+ * Makes the countdowns under `root` count: once a second each goes down by one and stops at zero.
+ * A screen that opens later is picked up on the next second. Returns how to stop.
+ */
+export function runCountdowns(root: Element): () => void {
+  const left = new Map<Text, number>()
+  const timer = setInterval(() => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node as Text
+      const shown = TIME.exec(text.data)?.[0]
+      if (shown && !left.has(text) && COUNTDOWNS.has(text.data)) left.set(text, shown.split(':').reduce((total, part) => total * 60 + Number(part), 0))
+    }
+    for (const [text, seconds] of left) {
+      if (!text.isConnected) left.delete(text)
+      else if (seconds > 0) {
+        left.set(text, seconds - 1)
+        text.data = text.data.replace(TIME, (shown) => shownLike(shown, seconds - 1))
+      }
+    }
+  }, 1000)
+  return () => clearInterval(timer)
 }

@@ -5,7 +5,7 @@ import { A } from '../link'
 export default function SqF04s11() {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "1006px" } as CSSProperties}>
-      <div className="csh" style={{ minHeight: "900px" }}>
+      <div className="csh" style={{ minHeight: "var(--sq-room)" }}>
         <aside className="cside">
           <span style={{ padding: "6px 10px 16px", display: "block" }}>
             <span className="rw g10">

@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react'
 export default function SqF09s06() {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "900px" } as CSSProperties}>
-      <div style={{ padding: "40px 56px", minHeight: "900px", display: "flex", flexDirection: "column", gap: "32px" }}>
+      <div style={{ padding: "40px 56px", minHeight: "var(--sq-room)", display: "flex", flexDirection: "column", gap: "32px" }}>
         <div className="rw jb">
           <span className="rw g10">
             <span className="it" style={{ width: "44px", height: "44px", borderRadius: "13px", background: "#d4ff3a" }}>

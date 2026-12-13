@@ -17,7 +17,7 @@ export default function SqLogoutD() {
           </span>
         </A>
       </div>
-      <div style={{ minHeight: "900px", display: "flex", alignItems: "center", justifyContent: "center", padding: "96px 40px 64px" }}>
+      <div style={{ minHeight: "var(--sq-room)", display: "flex", alignItems: "center", justifyContent: "center", padding: "96px 40px 64px" }}>
         <div style={{ width: "100%", maxWidth: "480px" }}>
           <div className="modal">
             <div className="col g8">

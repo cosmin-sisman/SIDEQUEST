@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
-import { press } from './behaviors'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { press, runCountdowns } from './behaviors'
 
 /** A screen with the given markup inside the design's frame, as a view renders it. */
 function screen(markup: string) {
@@ -98,5 +98,55 @@ describe('pressing a control of a Full app screen', () => {
     const $ = screen('<button type="button" aria-label="Torch"></button><a href="/app/today"><span id="in-link">Today</span></a>')
     expect(press($('button'))).toBe('Torch: simulated in this demo')
     expect(press($('#in-link'))).toBe(false)
+  })
+})
+
+describe('the countdowns of a Full app screen', () => {
+  it('count down once a second in the shape the design wrote them, stop at zero, and leave a clock time alone', () => {
+    vi.useFakeTimers()
+    document.body.innerHTML = '<div class="sqa"><span id="quiz">0:09</span><span id="live">Starts in 0:41</span><span id="event">01:16:22</span><span id="clock">22:40</span></div>'
+    const text = (id: string) => document.getElementById(id)?.textContent
+    const stop = runCountdowns(document.body)
+    vi.advanceTimersByTime(3000)
+    expect([text('quiz'), text('live'), text('event'), text('clock')]).toEqual(['0:06', 'Starts in 0:38', '01:16:19', '22:40'])
+    vi.advanceTimersByTime(20_000)
+    expect(text('quiz')).toBe('0:00')
+    stop()
+    vi.advanceTimersByTime(5000)
+    expect(text('live')).toBe('Starts in 0:18')
+    vi.useRealTimers()
+  })
+})
+
+describe('the picks of a Full app screen', () => {
+  it('moves the ring to the pressed colour and gives the large avatar that colour', () => {
+    document.body.innerHTML = `<div class="sqa"><div class="rw"><span class="av" id="large" style="background: lime">A</span><div class="col"><div class="rw">
+      <span class="av ring" style="background: lime">A</span><span class="av" id="sky" style="background: skyblue"></span><span class="av" style="background: gold"></span></div></div></div></div>`
+    const sky = document.getElementById('sky')!
+    expect(press(sky)).toBe(true)
+    expect(sky.classList.contains('ring')).toBe(true)
+    expect(sky.textContent).toBe('A')
+    expect(document.querySelectorAll('.ring')).toHaveLength(1)
+    expect(document.getElementById('large')!.style.background).toBe('skyblue')
+  })
+
+  it('picks and drops a photo tile, and the action counts the picks', () => {
+    const tile = (id: string, picked: boolean) => `<div class="ph" id="${id}"><img alt=""><span class="dsp">${id}</span>${picked ? '<span></span><span class="it"></span>' : ''}</div>`
+    document.body.innerHTML = `<div class="sqa"><div class="gr">${tile('coffee', true)}${tile('art', true)}${tile('running', false)}${tile('markets', false)}</div><a class="bt" href="/app/connect">Continue with 2 picked</a></div>`
+    const action = () => document.querySelector('.bt')!.textContent
+    press(document.querySelector('#running img')!)
+    expect(document.querySelectorAll('#running > span')).toHaveLength(3)
+    expect(action()).toBe('Continue with 3 picked')
+    press(document.querySelector('#coffee .dsp')!)
+    expect(document.querySelectorAll('#coffee > span')).toHaveLength(1)
+    expect(action()).toBe('Continue with 2 picked')
+  })
+
+  it('shows the outcome of a button that has one, and lets it rest', () => {
+    document.body.innerHTML = '<div class="sqa"><button type="button" class="bt sm">Allow</button></div>'
+    const button = document.querySelector('button')!
+    expect(press(button)).toBe('Allowed')
+    expect(button.textContent).toBe('Allowed')
+    expect(button.classList.contains('off')).toBe(true)
   })
 })

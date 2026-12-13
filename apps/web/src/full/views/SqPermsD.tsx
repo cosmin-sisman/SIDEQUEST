@@ -5,8 +5,8 @@ import { A } from '../link'
 export default function SqPermsD() {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "980px" } as CSSProperties}>
-      <div className="fsh" style={{ minHeight: "900px" }}>
-        <div className="ph" style={{ borderRadius: "0", minHeight: "900px", height: "100%" }}>
+      <div className="fsh" style={{ minHeight: "var(--sq-room)" }}>
+        <div className="ph" style={{ borderRadius: "0", minHeight: "var(--sq-room)", height: "100%" }}>
           <img src="/full/20c369b2170b2c258c77feb381a85663.jpg" alt="A phone held against a glowing check-in post" style={{ objectPosition: "center" }} />
           <div className="scr full" />
           <div className="abs" style={{ left: "56px", top: "48px" }}>

@@ -27,6 +27,19 @@ html:has(.sq-stage) body {
 .sq-stage--desk .csh {
   min-height: max(var(--h, 0px), var(--sq-room, 0px));
 }
+/* A desktop page is as tall as its window, not as the artboard: its panels fill the window and
+   the stage shows a page that is a little taller smaller, so it fits. */
+.sq-stage--desk .sq-stage__view > .sqa,
+.sq-stage--desk .dsh,
+.sq-stage--desk .csh,
+.sq-stage--desk .fsh {
+  min-height: var(--sq-room, 0px);
+}
+/* The photo of a two-panel page fills its panel; it does not set the page's height. */
+.sq-stage--desk .fsh > .ph > img {
+  position: absolute;
+  inset: 0;
+}
 /* The frame around a shared tab bar gives the bar its classes and takes no room. */
 .sq-stage .sqa.sq-chrome {
   position: static;
