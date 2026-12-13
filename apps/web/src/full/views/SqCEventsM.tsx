@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqCEventsM() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "36px", "--h": "1494px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "36px" } as CSSProperties}>
       <div className="cmtop">
         <span className="rw g10">
           <span className="it" style={{ width: "28px", height: "28px", borderRadius: "8px", background: "#d4ff3a" }}>

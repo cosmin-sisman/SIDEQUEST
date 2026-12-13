@@ -16,19 +16,19 @@ export default function SqF01s02() {
         </span>
       </div>
       <div aria-hidden="true" style={{ position: "relative", height: "336px", margin: "18px 24px 0" }}>
-        <div style={{ position: "absolute", left: "calc(50% - 195px)", top: "0px", width: "210px", height: "150px", borderRadius: "22px", overflow: "hidden", transform: "rotate(-7deg)", border: "3px solid #100c24" }}>
+        <div style={{ position: "absolute", left: "calc(50% - 171px)", top: "0px", width: "210px", height: "150px", borderRadius: "22px", overflow: "hidden", transform: "rotate(-7deg)", border: "3px solid #100c24" }}>
           <img src="/full/e9575a3c5d443b1db0065f1e03603cd6.jpg" alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           <div className="scr" />
           <span className="cp lime mono" style={{ position: "absolute", right: "10px", top: "10px", padding: "5px 10px" }}>{"+50"}</span>
           <span className="dsp" style={{ position: "absolute", left: "14px", bottom: "12px", width: "117px", fontSize: "19px", lineHeight: "1.05" }}>{"A coffee in Cotroceni"}</span>
         </div>
-        <div style={{ position: "absolute", left: "calc(50% - 63px)", top: "88px", width: "210px", height: "150px", borderRadius: "22px", overflow: "hidden", transform: "rotate(5deg)", border: "3px solid #100c24" }}>
+        <div style={{ position: "absolute", left: "calc(50% - 39px)", top: "88px", width: "210px", height: "150px", borderRadius: "22px", overflow: "hidden", transform: "rotate(5deg)", border: "3px solid #100c24" }}>
           <img src="/full/6bb9691d570bf979febfff993d731286.jpg" alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           <div className="scr" />
           <span className="cp lime mono" style={{ position: "absolute", right: "10px", top: "10px", padding: "5px 10px" }}>{"+80"}</span>
           <span className="dsp" style={{ position: "absolute", right: "14px", textAlign: "right", bottom: "12px", width: "117px", fontSize: "19px", lineHeight: "1.05" }}>{"Small Stage, 21:30"}</span>
         </div>
-        <div style={{ position: "absolute", left: "calc(50% - 195px)", top: "170px", width: "210px", height: "150px", borderRadius: "22px", overflow: "hidden", transform: "rotate(-3deg)", border: "3px solid #100c24" }}>
+        <div style={{ position: "absolute", left: "calc(50% - 171px)", top: "170px", width: "210px", height: "150px", borderRadius: "22px", overflow: "hidden", transform: "rotate(-3deg)", border: "3px solid #100c24" }}>
           <img src="/full/d46991bacc99889529115c308c554aa2.jpg" alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           <div className="scr" />
           <span className="cp lime mono" style={{ position: "absolute", right: "10px", top: "10px", padding: "5px 10px" }}>{"+40"}</span>

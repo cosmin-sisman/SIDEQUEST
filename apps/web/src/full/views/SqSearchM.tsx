@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqSearchM() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "36px", "--h": "1105px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "36px" } as CSSProperties}>
       <div className="rw g10" style={{ padding: "20px 24px 0" }}>
         <A to="SqQuestsM" className="ib" aria-label="Back">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

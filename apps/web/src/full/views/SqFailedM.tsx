@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqFailedM() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "132px", "--h": "856px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "132px" } as CSSProperties}>
       <div className="mhd">
         <A to="SqTodayM" className="ib" aria-label="Close">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -32,7 +32,7 @@ export default function SqFailedM() {
             </span>
           </div>
           <div className="rel hid" style={{ height: "130px", borderRadius: "16px", marginTop: "14px" }}>
-            <svg aria-hidden="true" viewBox="0 0 342 130" preserveAspectRatio="xMidYMid slice" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
+            <svg aria-hidden="true" viewBox="0 0 342 130" preserveAspectRatio="none" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
               <rect width="342" height="130" fill="#151031" />
               <path d="M212 0 C239 23 335 21 342 44 L342 0 Z" fill="#1a2552" />
               <path d="M-10 39 C103 34 171 65 352 60" stroke="#221c47" strokeWidth="10" fill="none" />

@@ -25,603 +25,502 @@ export interface Chrome {
   /** A desktop frame of menu + page (the fan's .dsh, the console's .csh), or a phone's tab bar. */
   layout: 'dsh' | 'csh' | 'tabs'
   at: number
-  /** The height the design drew the screen at. */
-  height: string
 }
 export const CHROME: Record<string, Chrome> = {
   "SqTodayM": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 0,
-    "height": "1452px"
+    "at": 0
   },
   "SqQuestsM": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 1,
-    "height": "1848px"
+    "at": 1
   },
   "SqMapM": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 2,
-    "height": "844px"
+    "at": 2
   },
   "SqEventM": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 0,
-    "height": "1109px"
+    "at": 0
   },
   "SqScheduleM": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 0,
-    "height": "844px"
+    "at": 0
   },
   "SqInboxM": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 0,
-    "height": "856px"
+    "at": 0
   },
   "SqSeasonM": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 1,
-    "height": "1273px"
+    "at": 1
   },
   "SqStreakM": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 1,
-    "height": "1505px"
+    "at": 1
   },
   "SqWalletM": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 3,
-    "height": "1287px"
+    "at": 3
   },
   "SqShopM": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 3,
-    "height": "977px"
+    "at": 3
   },
   "SqFriendsM": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 4,
-    "height": "927px"
+    "at": 4
   },
   "SqProfileM": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 4,
-    "height": "1096px"
+    "at": 4
   },
   "SqLoadingM": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 0,
-    "height": "844px"
+    "at": 0
   },
   "SqEmptyM": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 1,
-    "height": "1236px"
+    "at": 1
   },
   "SqOfflineM": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 0,
-    "height": "844px"
+    "at": 0
   },
   "SqF01s09": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 0,
-    "height": "1452px"
+    "at": 0
   },
   "SqF02s01": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 0,
-    "height": "1109px"
+    "at": 0
   },
   "SqF07s01": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 4,
-    "height": "927px"
+    "at": 4
   },
   "SqF08s01": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 3,
-    "height": "1287px"
+    "at": 3
   },
   "SqF09s03": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 0,
-    "height": "1109px"
+    "at": 0
   },
   "SqF10s01": {
     "part": "FanTabs",
     "layout": "tabs",
-    "at": 4,
-    "height": "1096px"
+    "at": 4
   },
   "SqTodayD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 0,
-    "height": "1211px"
+    "at": 0
   },
   "SqQuestsD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 1,
-    "height": "1348px"
+    "at": 1
   },
   "SqSearchD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 1,
-    "height": "900px"
+    "at": 1
   },
   "SqMapD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 2,
-    "height": "900px"
+    "at": 2
   },
   "SqEventD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 6,
-    "height": "978px"
+    "at": 6
   },
   "SqScheduleD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 6,
-    "height": "900px"
+    "at": 6
   },
   "SqInboxD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 0,
-    "height": "900px"
+    "at": 0
   },
   "SqQuestDailyD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 1,
-    "height": "900px"
+    "at": 1
   },
   "SqQuestWeeklyD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 1,
-    "height": "900px"
+    "at": 1
   },
   "SqQuestChainD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 6,
-    "height": "1035px"
+    "at": 6
   },
   "SqQuestCollectionD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 1,
-    "height": "900px"
+    "at": 1
   },
   "SqSeasonD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 5,
-    "height": "900px"
+    "at": 5
   },
   "SqStreakD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 5,
-    "height": "900px"
+    "at": 5
   },
   "SqQuestTeamD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 5,
-    "height": "900px"
+    "at": 5
   },
   "SqWalletD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 3,
-    "height": "900px"
+    "at": 3
   },
   "SqPrizeD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 3,
-    "height": "900px"
+    "at": 3
   },
   "SqShopD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 3,
-    "height": "900px"
+    "at": 3
   },
   "SqShopItemD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 3,
-    "height": "900px"
+    "at": 3
   },
   "SqLevelsD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 3,
-    "height": "900px"
+    "at": 3
   },
   "SqBadgesD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 3,
-    "height": "900px"
+    "at": 3
   },
   "SqHistoryD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 3,
-    "height": "900px"
+    "at": 3
   },
   "SqFriendsD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 4,
-    "height": "900px"
+    "at": 4
   },
   "SqInviteD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 4,
-    "height": "900px"
+    "at": 4
   },
   "SqFriendD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 4,
-    "height": "900px"
+    "at": 4
   },
   "SqRecapD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 4,
-    "height": "900px"
+    "at": 4
   },
   "SqProfileD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": -1,
-    "height": "900px"
+    "at": -1
   },
   "SqSettingsD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": -1,
-    "height": "900px"
+    "at": -1
   },
   "SqEditProfileD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": -1,
-    "height": "900px"
+    "at": -1
   },
   "SqNotifsD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": -1,
-    "height": "1139px"
+    "at": -1
   },
   "SqAccountsD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": -1,
-    "height": "900px"
+    "at": -1
   },
   "SqPrivacyD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": -1,
-    "height": "938px"
+    "at": -1
   },
   "SqHelpD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": -1,
-    "height": "990px"
+    "at": -1
   },
   "SqDelete1D": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": -1,
-    "height": "900px"
+    "at": -1
   },
   "SqDelete2D": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": -1,
-    "height": "900px"
+    "at": -1
   },
   "SqLoadingD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 0,
-    "height": "962px"
+    "at": 0
   },
   "SqEmptyD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 1,
-    "height": "963px"
+    "at": 1
   },
   "SqOfflineD": {
     "part": "FanMenu",
     "layout": "dsh",
-    "at": 0,
-    "height": "900px"
+    "at": 0
   },
   "SqKScanM": {
     "part": "CrewTabs",
     "layout": "tabs",
-    "at": 0,
-    "height": "844px"
+    "at": 0
   },
   "SqStationM": {
     "part": "CrewTabs",
     "layout": "tabs",
-    "at": 1,
-    "height": "1275px"
+    "at": 1
   },
   "SqF02s10": {
     "part": "CrewTabs",
     "layout": "tabs",
-    "at": 0,
-    "height": "844px"
+    "at": 0
   },
   "SqF08s05": {
     "part": "CrewTabs",
     "layout": "tabs",
-    "at": 0,
-    "height": "844px"
+    "at": 0
   },
   "SqCOverviewM": {
     "part": "ConsoleTabs",
     "layout": "tabs",
-    "at": 0,
-    "height": "2274px"
+    "at": 0
   },
   "SqCLiveM": {
     "part": "ConsoleTabs",
     "layout": "tabs",
-    "at": 1,
-    "height": "1822px"
+    "at": 1
   },
   "SqCQuestsM": {
     "part": "ConsoleTabs",
     "layout": "tabs",
-    "at": 2,
-    "height": "1410px"
+    "at": 2
   },
   "SqCSeasonM": {
     "part": "ConsoleTabs",
     "layout": "tabs",
-    "at": 4,
-    "height": "1923px"
+    "at": 4
   },
   "SqCPlacesM": {
     "part": "ConsoleTabs",
     "layout": "tabs",
-    "at": 4,
-    "height": "1353px"
+    "at": 4
   },
   "SqCInventoryM": {
     "part": "ConsoleTabs",
     "layout": "tabs",
-    "at": 4,
-    "height": "1942px"
+    "at": 4
   },
   "SqCPartnersM": {
     "part": "ConsoleTabs",
     "layout": "tabs",
-    "at": 3,
-    "height": "1893px"
+    "at": 3
   },
   "SqCModerationM": {
     "part": "ConsoleTabs",
     "layout": "tabs",
-    "at": 3,
-    "height": "1509px"
+    "at": 3
   },
   "SqCFraudM": {
     "part": "ConsoleTabs",
     "layout": "tabs",
-    "at": 3,
-    "height": "1624px"
+    "at": 3
   },
   "SqCAnalyticsM": {
     "part": "ConsoleTabs",
     "layout": "tabs",
-    "at": 4,
-    "height": "2190px"
+    "at": 4
   },
   "SqCFansM": {
     "part": "ConsoleTabs",
     "layout": "tabs",
-    "at": 4,
-    "height": "1641px"
+    "at": 4
   },
   "SqCPushM": {
     "part": "ConsoleTabs",
     "layout": "tabs",
-    "at": 4,
-    "height": "1997px"
+    "at": 4
   },
   "SqCTeamM": {
     "part": "ConsoleTabs",
     "layout": "tabs",
-    "at": 4,
-    "height": "1611px"
+    "at": 4
   },
   "SqCIntegrationsM": {
     "part": "ConsoleTabs",
     "layout": "tabs",
-    "at": 4,
-    "height": "1295px"
+    "at": 4
   },
   "SqCOverviewD": {
     "part": "ConsoleMenu",
     "layout": "csh",
-    "at": 0,
-    "height": "1129px"
+    "at": 0
   },
   "SqCLiveD": {
     "part": "ConsoleMenu",
     "layout": "csh",
-    "at": 1,
-    "height": "1113px"
+    "at": 1
   },
   "SqCQuestsD": {
     "part": "ConsoleMenu",
     "layout": "csh",
-    "at": 2,
-    "height": "1006px"
+    "at": 2
   },
   "SqCSeasonD": {
     "part": "ConsoleMenu",
     "layout": "csh",
-    "at": 3,
-    "height": "949px"
+    "at": 3
   },
   "SqCPlacesD": {
     "part": "ConsoleMenu",
     "layout": "csh",
-    "at": 4,
-    "height": "1139px"
+    "at": 4
   },
   "SqCInventoryD": {
     "part": "ConsoleMenu",
     "layout": "csh",
-    "at": 5,
-    "height": "949px"
+    "at": 5
   },
   "SqCPartnersD": {
     "part": "ConsoleMenu",
     "layout": "csh",
-    "at": 8,
-    "height": "949px"
+    "at": 8
   },
   "SqCModerationD": {
     "part": "ConsoleMenu",
     "layout": "csh",
-    "at": 6,
-    "height": "949px"
+    "at": 6
   },
   "SqCFraudD": {
     "part": "ConsoleMenu",
     "layout": "csh",
-    "at": 7,
-    "height": "949px"
+    "at": 7
   },
   "SqCAnalyticsD": {
     "part": "ConsoleMenu",
     "layout": "csh",
-    "at": 9,
-    "height": "1205px"
+    "at": 9
   },
   "SqCFansD": {
     "part": "ConsoleMenu",
     "layout": "csh",
-    "at": 10,
-    "height": "949px"
+    "at": 10
   },
   "SqCPushD": {
     "part": "ConsoleMenu",
     "layout": "csh",
-    "at": 11,
-    "height": "1079px"
+    "at": 11
   },
   "SqCTeamD": {
     "part": "ConsoleMenu",
     "layout": "csh",
-    "at": 12,
-    "height": "1166px"
+    "at": 12
   },
   "SqCIntegrationsD": {
     "part": "ConsoleMenu",
     "layout": "csh",
-    "at": 13,
-    "height": "949px"
+    "at": 13
   },
   "SqF05s03": {
     "part": "ConsoleMenu",
     "layout": "csh",
-    "at": 6,
-    "height": "949px"
+    "at": 6
   },
   "SqF06s01": {
     "part": "ConsoleMenu",
     "layout": "csh",
-    "at": 7,
-    "height": "949px"
+    "at": 7
   },
   "SqF06s04": {
     "part": "ConsoleMenu",
     "layout": "csh",
-    "at": 10,
-    "height": "949px"
+    "at": 10
   },
   "SqF09s02": {
     "part": "ConsoleMenu",
     "layout": "csh",
-    "at": 1,
-    "height": "1160px"
+    "at": 1
   },
   "SqBHomeM": {
     "part": "BrandTabs",
     "layout": "tabs",
-    "at": 0,
-    "height": "1459px"
+    "at": 0
   },
   "SqBReportM": {
     "part": "BrandTabs",
     "layout": "tabs",
-    "at": 2,
-    "height": "1634px"
+    "at": 2
   },
   "SqBHomeD": {
     "part": "BrandMenu",
     "layout": "csh",
-    "at": 0,
-    "height": "959px"
+    "at": 0
   },
   "SqBReportD": {
     "part": "BrandMenu",
     "layout": "csh",
-    "at": 2,
-    "height": "900px"
+    "at": 2
   },
   "SqF03s09": {
     "part": "BrandMenu",
     "layout": "csh",
-    "at": 2,
-    "height": "900px"
+    "at": 2
   }
 }
 
@@ -825,7 +724,7 @@ export const SCREENS: Screen[] = [
     "slug": "event",
     "title": "Event hub: Aurora",
     "zone": "02 Home and discovery",
-    "about": "",
+    "about": "Event mode switches on when the fan passes the gate.",
     "m": "SqEventM",
     "d": "SqEventD"
   },
@@ -849,7 +748,7 @@ export const SCREENS: Screen[] = [
     "slug": "quest/daily",
     "title": "Daily quest",
     "zone": "03 Quest forms",
-    "about": "",
+    "about": "Quest 1 in the spec: partner payment plus a hidden code, daily reset.",
     "m": "SqQuestDailyM",
     "d": "SqQuestDailyD"
   },
@@ -857,7 +756,7 @@ export const SCREENS: Screen[] = [
     "slug": "quest/weekly",
     "title": "Weekly quest",
     "zone": "03 Quest forms",
-    "about": "",
+    "about": "Quest 4 in the spec: movement proof from the activity tracker.",
     "m": "SqQuestWeeklyM",
     "d": "SqQuestWeeklyD"
   },
@@ -865,7 +764,7 @@ export const SCREENS: Screen[] = [
     "slug": "quest/chain",
     "title": "Chain quest",
     "zone": "03 Quest forms",
-    "about": "",
+    "about": "Quest 8 in the spec: five steps in order, a final prize with limited stock.",
     "m": "SqQuestChainM",
     "d": "SqQuestChainD"
   },
@@ -873,7 +772,7 @@ export const SCREENS: Screen[] = [
     "slug": "quest/collection",
     "title": "Collection",
     "zone": "03 Quest forms",
-    "about": "",
+    "about": "Quest 11 in the spec: eight murals in any order, badges at 4, 6 and 8.",
     "m": "SqQuestCollectionM",
     "d": "SqQuestCollectionD"
   },
@@ -881,7 +780,7 @@ export const SCREENS: Screen[] = [
     "slug": "season",
     "title": "Season pass",
     "zone": "03 Quest forms",
-    "about": "",
+    "about": "Quest 14 in the spec: three-month season, five tiers, chapters, live moments with double season XP.",
     "m": "SqSeasonM",
     "d": "SqSeasonD"
   },
@@ -889,7 +788,7 @@ export const SCREENS: Screen[] = [
     "slug": "streak",
     "title": "Streak calendar",
     "zone": "03 Quest forms",
-    "about": "",
+    "about": "Quest 15 in the spec: Polar Winter, one door a day, freezes protect the streak. Shown on 13 December.",
     "m": "SqStreakM",
     "d": "SqStreakD"
   },
@@ -897,7 +796,7 @@ export const SCREENS: Screen[] = [
     "slug": "quest/team",
     "title": "Team quest",
     "zone": "03 Quest forms",
-    "about": "",
+    "about": "Quest 13 in the spec: a team of 2 to 5 fills a herbarium of 12 species.",
     "m": "SqQuestTeamM",
     "d": "SqQuestTeamD"
   },
@@ -905,7 +804,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/qr",
     "title": "Proof: QR scan",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "qr_scan. Codes rotate, so a photo of a code does not work.",
     "m": "SqPQrM",
     "d": "SqPQrD"
   },
@@ -913,7 +812,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/code",
     "title": "Proof: hidden code",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "hidden_code. Single-use codes, three tries, then a pause.",
     "m": "SqPCodeM",
     "d": "SqPCodeD"
   },
@@ -921,7 +820,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/gps",
     "title": "Proof: stay in the zone",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "gps_geofence. 60 m radius, 2 minutes inside, speed and mock-location checks.",
     "m": "SqPGpsM",
     "d": "SqPGpsD"
   },
@@ -929,7 +828,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/nfc",
     "title": "Proof: NFC tap",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "nfc_tap. A signed tag on the post, with a QR fallback.",
     "m": "SqPNfcM",
     "d": "SqPNfcD"
   },
@@ -937,7 +836,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/crew",
     "title": "Proof: crew scan",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "crew_scan. The fan shows a rotating code, a crew member scans it.",
     "m": "SqPCrewM",
     "d": "SqPCrewD"
   },
@@ -945,7 +844,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/ticket",
     "title": "Proof: link a ticket",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "ticket_scan. Simulated in the demo: one ticket, one account.",
     "m": "SqPTicketM",
     "d": "SqPTicketD"
   },
@@ -953,7 +852,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/photo",
     "title": "Proof: photo, checked by AI",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "photo_ai. Needs 0.80 confidence, taken live, in the zone.",
     "m": "SqPPhotoM",
     "d": "SqPPhotoD"
   },
@@ -961,7 +860,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/video",
     "title": "Proof: video, checked by AI",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "video_ai. Ten seconds, recorded in the app.",
     "m": "SqPVideoM",
     "d": "SqPVideoD"
   },
@@ -969,7 +868,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/post",
     "title": "Proof: public post",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "ugc_post. Link to a public post with the hashtag, re-checked after 24 hours.",
     "m": "SqPPostM",
     "d": "SqPPostD"
   },
@@ -977,7 +876,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/audio",
     "title": "Proof: audio match",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "audio_match. The phone listens for the live set, no recording is kept.",
     "m": "SqPAudioM",
     "d": "SqPAudioD"
   },
@@ -985,7 +884,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/quiz",
     "title": "Proof: timed quiz",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "timed_quiz. Three questions, 15 seconds each, drawn from a pool.",
     "m": "SqPQuizM",
     "d": "SqPQuizD"
   },
@@ -993,7 +892,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/clue",
     "title": "Proof: photo clue",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "photo_clue. A cropped photo, hints that cost points, GPS confirms the find.",
     "m": "SqPClueM",
     "d": "SqPClueD"
   },
@@ -1001,7 +900,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/live",
     "title": "Proof: live moment",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "live_moment. One short window, everyone in the zone at the same time.",
     "m": "SqPLiveM",
     "d": "SqPLiveD"
   },
@@ -1009,7 +908,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/drop",
     "title": "Proof: limited drop",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "limited_drop. Stock goes down atomically, with a fallback reward.",
     "m": "SqPDropM",
     "d": "SqPDropD"
   },
@@ -1017,7 +916,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/adaptive",
     "title": "Proof: adaptive pick",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "adaptive_ai. The daily quest is chosen for this fan, with the reasons shown.",
     "m": "SqPAdaptiveM",
     "d": "SqPAdaptiveD"
   },
@@ -1025,7 +924,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/meet",
     "title": "Proof: meet someone",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "meet_someone. Two phones scan each other within 10 m.",
     "m": "SqPMeetM",
     "d": "SqPMeetD"
   },
@@ -1033,7 +932,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/friend",
     "title": "Proof: friend challenge",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "friend_challenge. An invite link, both sides get the reward.",
     "m": "SqPFriendM",
     "d": "SqPFriendD"
   },
@@ -1041,7 +940,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/listen",
     "title": "Proof: listening",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "listening. Minutes from the connected music account, audio match as fallback.",
     "m": "SqPListenM",
     "d": "SqPListenD"
   },
@@ -1049,7 +948,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/move",
     "title": "Proof: movement",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "movement. Sessions from the activity tracker, with speed checks.",
     "m": "SqPMoveM",
     "d": "SqPMoveD"
   },
@@ -1057,7 +956,7 @@ export const SCREENS: Screen[] = [
     "slug": "proof/pay",
     "title": "Proof: partner payment",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "partner_payment with hidden_code. Simulated in the demo.",
     "m": "SqPPayM",
     "d": "SqPPayD"
   },
@@ -1065,7 +964,7 @@ export const SCREENS: Screen[] = [
     "slug": "outcome/reward",
     "title": "Outcome: reward",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "Single-hero reward. XP for the level, points for the shop, then what it unlocked.",
     "m": "SqSuccessM",
     "d": "SqSuccessD"
   },
@@ -1073,7 +972,7 @@ export const SCREENS: Screen[] = [
     "slug": "outcome/review",
     "title": "Outcome: needs review",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "Between 0.60 and 0.80 a crew member looks at the proof.",
     "m": "SqReviewM",
     "d": "SqReviewD"
   },
@@ -1081,7 +980,7 @@ export const SCREENS: Screen[] = [
     "slug": "outcome/failed",
     "title": "Outcome: could not verify",
     "zone": "04 Proofs: 22 ways to prove a quest",
-    "about": "",
+    "about": "Every rejection says why and what to do next. Three failures pause the quest.",
     "m": "SqFailedM",
     "d": "SqFailedD"
   },
@@ -1097,7 +996,7 @@ export const SCREENS: Screen[] = [
     "slug": "prize",
     "title": "Prize ticket",
     "zone": "05 Rewards",
-    "about": "",
+    "about": "The fan shows this code. A crew member scans it and the stock goes down by one.",
     "m": "SqPrizeM",
     "d": "SqPrizeD"
   },
@@ -1121,7 +1020,7 @@ export const SCREENS: Screen[] = [
     "slug": "levels",
     "title": "Levels and perks",
     "zone": "05 Rewards",
-    "about": "",
+    "about": "Levels come from total XP and never reset: Bronze 0, Silver 1,000, Gold 3,000, Platinum 7,000.",
     "m": "SqLevelsM",
     "d": "SqLevelsD"
   },
@@ -1161,7 +1060,7 @@ export const SCREENS: Screen[] = [
     "slug": "friend",
     "title": "Friend profile",
     "zone": "06 Friends",
-    "about": "",
+    "about": "A friend only sees a first name, a colour, the level and badges.",
     "m": "SqFriendM",
     "d": "SqFriendD"
   },
@@ -1169,7 +1068,7 @@ export const SCREENS: Screen[] = [
     "slug": "recap",
     "title": "Recap",
     "zone": "06 Friends",
-    "about": "",
+    "about": "A recap is made for every chapter. It is posted only if the fan chooses to.",
     "m": "SqRecapM",
     "d": "SqRecapD"
   },
@@ -1209,7 +1108,7 @@ export const SCREENS: Screen[] = [
     "slug": "accounts",
     "title": "Sign-in and connected accounts",
     "zone": "07 Account",
-    "about": "",
+    "about": "No third-party names: connections are shown by what they do. Ticket, payments and movement stay simulated in the demo.",
     "m": "SqAccountsM",
     "d": "SqAccountsD"
   },
@@ -1233,7 +1132,7 @@ export const SCREENS: Screen[] = [
     "slug": "delete1",
     "title": "Delete account, what to know",
     "zone": "07 Account",
-    "about": "",
+    "about": "Step 1 says plainly what is lost and offers softer options first.",
     "m": "SqDelete1M",
     "d": "SqDelete1D"
   },
@@ -1241,7 +1140,7 @@ export const SCREENS: Screen[] = [
     "slug": "delete2",
     "title": "Delete account, confirm",
     "zone": "07 Account",
-    "about": "",
+    "about": "Step 2 asks for a reason, a typed word and a fresh sign-in code.",
     "m": "SqDelete2M",
     "d": "SqDelete2D"
   },
@@ -1265,7 +1164,7 @@ export const SCREENS: Screen[] = [
     "slug": "loading",
     "title": "Loading",
     "zone": "08 System states",
-    "about": "",
+    "about": "Skeletons keep the shape of the page that is coming, so nothing jumps.",
     "m": "SqLoadingM",
     "d": "SqLoadingD"
   },
@@ -1273,7 +1172,7 @@ export const SCREENS: Screen[] = [
     "slug": "empty",
     "title": "Empty states",
     "zone": "08 System states",
-    "about": "",
+    "about": "An empty screen says what to do next.",
     "m": "SqEmptyM",
     "d": "SqEmptyD"
   },
@@ -1281,7 +1180,7 @@ export const SCREENS: Screen[] = [
     "slug": "offline",
     "title": "Offline",
     "zone": "08 System states",
-    "about": "",
+    "about": "Tickets open without signal. Proofs wait in a queue and send themselves.",
     "m": "SqOfflineM",
     "d": "SqOfflineD"
   },
@@ -1305,7 +1204,7 @@ export const SCREENS: Screen[] = [
     "slug": "no-perm",
     "title": "Permission is off",
     "zone": "08 System states",
-    "about": "",
+    "about": "Every proof that needs a permission has a way out that does not.",
     "m": "SqNoPermM",
     "d": "SqNoPermD"
   },
@@ -1329,7 +1228,7 @@ export const SCREENS: Screen[] = [
     "slug": "blocked",
     "title": "Account on hold",
     "zone": "08 System states",
-    "about": "",
+    "about": "Anti-cheat pauses an account, says why, and gives a way to answer.",
     "m": "SqBlockedM",
     "d": "SqBlockedD"
   },
@@ -1345,7 +1244,7 @@ export const SCREENS: Screen[] = [
     "slug": "feedback",
     "title": "Toasts, dialogs and sheets",
     "zone": "08 System states",
-    "about": "",
+    "about": "Small feedback: a toast names the action that just happened, a dialog names what will happen.",
     "m": "SqFeedbackM",
     "d": "SqFeedbackD"
   },
@@ -1353,7 +1252,7 @@ export const SCREENS: Screen[] = [
     "slug": "crew/sign-in",
     "title": "Crew sign-in",
     "zone": "09 On-site crew",
-    "about": "",
+    "about": "Crew join with a stand code and a personal PIN. No account, no app store.",
     "m": "SqKSignInM",
     "d": "SqKSignInD"
   },
@@ -1361,7 +1260,7 @@ export const SCREENS: Screen[] = [
     "slug": "crew/scan",
     "title": "Crew scanner",
     "zone": "09 On-site crew",
-    "about": "",
+    "about": "One scanner for three jobs: prize pick-up, quest check-in and tickets.",
     "m": "SqKScanM",
     "d": "SqKScanD"
   },
@@ -1369,7 +1268,7 @@ export const SCREENS: Screen[] = [
     "slug": "crew/valid",
     "title": "Scan accepted",
     "zone": "09 On-site crew",
-    "about": "",
+    "about": "Stock goes down by one at the moment of the scan, never before.",
     "m": "SqKValidM",
     "d": "SqKValidD"
   },
@@ -1377,7 +1276,7 @@ export const SCREENS: Screen[] = [
     "slug": "crew/invalid",
     "title": "Scan refused",
     "zone": "09 On-site crew",
-    "about": "",
+    "about": "A refusal says why and what to tell the fan.",
     "m": "SqKInvalidM",
     "d": "SqKInvalidD"
   },
@@ -1385,7 +1284,7 @@ export const SCREENS: Screen[] = [
     "slug": "crew/stand",
     "title": "Stand dashboard",
     "zone": "09 On-site crew",
-    "about": "",
+    "about": "What a stand lead needs during a shift: stock, queue, the drop switch.",
     "m": "SqStationM",
     "d": "SqStationD"
   },
@@ -1393,7 +1292,7 @@ export const SCREENS: Screen[] = [
     "slug": "wall",
     "title": "Live wall",
     "zone": "09 On-site crew",
-    "about": "",
+    "about": "The big screen by the stage. Updates in real time, shows first names only.",
     "m": "SqWallM",
     "d": "SqWallD"
   },
@@ -1401,7 +1300,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/sign-in",
     "title": "Console sign-in",
     "zone": "10 Organizer console",
-    "about": "",
+    "about": "One door for organizers, brand partners, artists and crew leads. The role decides what opens.",
     "m": "SqCSignInM",
     "d": "SqCSignInD"
   },
@@ -1409,7 +1308,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/events",
     "title": "Your events",
     "zone": "10 Organizer console",
-    "about": "",
+    "about": "An organizer can be a festival, a market, a mall, a museum or a city. Each event is one chapter of a season.",
     "m": "SqCEventsM",
     "d": "SqCEventsD"
   },
@@ -1417,7 +1316,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/create",
     "title": "Create an event",
     "zone": "10 Organizer console",
-    "about": "",
+    "about": "Five steps: basics, places, season, partners, go live. A draft saves itself.",
     "m": "SqCCreateM",
     "d": "SqCCreateD"
   },
@@ -1425,7 +1324,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/overview",
     "title": "Event overview",
     "zone": "10 Organizer console",
-    "about": "",
+    "about": "The first screen of the day: what is happening, what needs a decision.",
     "m": "SqCOverviewM",
     "d": "SqCOverviewD"
   },
@@ -1433,7 +1332,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/live",
     "title": "Live ops",
     "zone": "10 Organizer console",
-    "about": "",
+    "about": "Real time. The map, the feed and the controls that change what fans see within seconds.",
     "m": "SqCLiveM",
     "d": "SqCLiveD"
   },
@@ -1441,7 +1340,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/quests",
     "title": "Quests",
     "zone": "10 Organizer console",
-    "about": "",
+    "about": "Every quest of the event, whoever built it. Brand quests arrive here for approval.",
     "m": "SqCQuestsM",
     "d": "SqCQuestsD"
   },
@@ -1449,7 +1348,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/season",
     "title": "Season pass",
     "zone": "10 Organizer console",
-    "about": "",
+    "about": "A season lasts three months and has chapters. Season XP resets, total XP and levels never do.",
     "m": "SqCSeasonM",
     "d": "SqCSeasonD"
   },
@@ -1457,7 +1356,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/places",
     "title": "Places and zones",
     "zone": "10 Organizer console",
-    "about": "",
+    "about": "A place is where a quest can ask a fan to be: a zone on the map, a tap post, a code on a counter.",
     "m": "SqCPlacesM",
     "d": "SqCPlacesD"
   },
@@ -1465,7 +1364,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/inventory",
     "title": "Rewards and stock",
     "zone": "10 Organizer console",
-    "about": "",
+    "about": "Limited prizes are reserved in one step when a fan wins, held for a while, then returned. A fallback pays out when stock is gone.",
     "m": "SqCInventoryM",
     "d": "SqCInventoryD"
   },
@@ -1473,7 +1372,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/partners",
     "title": "Partners and approvals",
     "zone": "10 Organizer console",
-    "about": "",
+    "about": "Brands build their own quests from templates. Nothing reaches fans before the organizer approves it.",
     "m": "SqCPartnersM",
     "d": "SqCPartnersD"
   },
@@ -1481,7 +1380,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/moderation",
     "title": "Moderation queue",
     "zone": "10 Organizer console",
-    "about": "",
+    "about": "The photo check passes most proofs by itself. A person only sees the ones under the pass score.",
     "m": "SqCModerationM",
     "d": "SqCModerationD"
   },
@@ -1489,7 +1388,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/fraud",
     "title": "Fraud and fair play",
     "zone": "10 Organizer console",
-    "about": "",
+    "about": "Anti-cheat rules come from each quest. This is where they are tuned and where held accounts get a decision.",
     "m": "SqCFraudM",
     "d": "SqCFraudD"
   },
@@ -1497,7 +1396,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/analytics",
     "title": "Analytics",
     "zone": "10 Organizer console",
-    "about": "",
+    "about": "Statistics that answer the pitch: did quests move people, did they discover something, did they come back.",
     "m": "SqCAnalyticsM",
     "d": "SqCAnalyticsD"
   },
@@ -1505,7 +1404,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/fans",
     "title": "Fans",
     "zone": "10 Organizer console",
-    "about": "",
+    "about": "Organizers see a first name and an initial. Partners only ever see totals.",
     "m": "SqCFansM",
     "d": "SqCFansD"
   },
@@ -1513,7 +1412,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/push",
     "title": "Push and announcements",
     "zone": "10 Organizer console",
-    "about": "",
+    "about": "A push always opens a quest or a place. Fans get at most two a day from an event.",
     "m": "SqCPushM",
     "d": "SqCPushD"
   },
@@ -1521,7 +1420,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/team",
     "title": "Team and roles",
     "zone": "10 Organizer console",
-    "about": "",
+    "about": "Seven roles, from owner to artist. A brand partner edits only its own quests and sees only totals.",
     "m": "SqCTeamM",
     "d": "SqCTeamD"
   },
@@ -1529,7 +1428,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/integrations",
     "title": "Integrations and developers",
     "zone": "10 Organizer console",
-    "about": "",
+    "about": "Every outside service is named by what it does. Demo mode means the answer is simulated for the hackathon.",
     "m": "SqCIntegrationsM",
     "d": "SqCIntegrationsD"
   },
@@ -1537,7 +1436,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/builder/1",
     "title": "Builder: form and basics",
     "zone": "11 Quest builder",
-    "about": "",
+    "about": "Five forms from the spec. The form decides which fields the next steps show.",
     "m": "SqQB1M",
     "d": "SqQB1D"
   },
@@ -1545,7 +1444,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/builder/2",
     "title": "Builder: steps and proofs",
     "zone": "11 Quest builder",
-    "about": "",
+    "about": "Each step asks for one proof from the library of 22. Steps can be dragged to reorder.",
     "m": "SqQB2M",
     "d": "SqQB2D"
   },
@@ -1553,7 +1452,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/builder/proofs",
     "title": "Builder: proof library",
     "zone": "11 Quest builder",
-    "about": "",
+    "about": "All 22 proof types from the spec, grouped by what they ask of the fan. Three are simulated in the demo.",
     "m": "SqQBLibM",
     "d": "SqQBLibD"
   },
@@ -1561,7 +1460,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/builder/3",
     "title": "Builder: rewards and stock",
     "zone": "11 Quest builder",
-    "about": "",
+    "about": "Every quest pays XP and points. A limited prize needs stock, a hold time and a fallback.",
     "m": "SqQB3M",
     "d": "SqQB3D"
   },
@@ -1569,7 +1468,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/builder/4",
     "title": "Builder: rules and fair play",
     "zone": "11 Quest builder",
-    "about": "",
+    "about": "The spec fields requires, anti_cheat and on_fail, in plain words.",
     "m": "SqQB4M",
     "d": "SqQB4D"
   },
@@ -1577,7 +1476,7 @@ export const SCREENS: Screen[] = [
     "slug": "console/builder/5",
     "title": "Builder: review and publish",
     "zone": "11 Quest builder",
-    "about": "",
+    "about": "The builder writes the same JSON the spec uses as seed data. A brand sends for approval instead of publishing.",
     "m": "SqQB5M",
     "d": "SqQB5D"
   },
@@ -1585,7 +1484,7 @@ export const SCREENS: Screen[] = [
     "slug": "brand/home",
     "title": "Brand home",
     "zone": "12 Brand portal and artist panel",
-    "about": "",
+    "about": "A brand sees its own quests, its stock and totals. Never a fan by name.",
     "m": "SqBHomeM",
     "d": "SqBHomeD"
   },
@@ -1593,7 +1492,7 @@ export const SCREENS: Screen[] = [
     "slug": "brand/builder",
     "title": "Brand quest builder",
     "zone": "12 Brand portal and artist panel",
-    "about": "",
+    "about": "Brands start from a template. XP, points and fair play are set by the organizer, and every quest is sent for approval.",
     "m": "SqBBuilderM",
     "d": "SqBBuilderD"
   },
@@ -1601,7 +1500,7 @@ export const SCREENS: Screen[] = [
     "slug": "brand/report",
     "title": "Brand report",
     "zone": "12 Brand portal and artist panel",
-    "about": "",
+    "about": "What a partner takes home: reach, time at the stand, redemptions. Totals only.",
     "m": "SqBReportM",
     "d": "SqBReportD"
   },
@@ -1609,7 +1508,7 @@ export const SCREENS: Screen[] = [
     "slug": "artist",
     "title": "Artist panel",
     "zone": "12 Brand portal and artist panel",
-    "about": "",
+    "about": "An artist can start a live moment from the side of the stage, and sees who discovered them.",
     "m": "SqAHomeM",
     "d": "SqAHomeD"
   },

@@ -37,7 +37,7 @@ export default function SqMapD() {
           <div className="col g24" style={{ minWidth: "0" }}>
             <div className="rel">
               <div className="rel hid" style={{ height: "640px", borderRadius: "26px" }}>
-                <svg aria-hidden="true" viewBox="0 0 760 640" preserveAspectRatio="xMidYMid slice" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
+                <svg aria-hidden="true" viewBox="0 0 760 640" preserveAspectRatio="none" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
                   <rect width="760" height="640" fill="#151031" />
                   <path d="M471 0 C532 115 745 102 760 218 L760 0 Z" fill="#1a2552" />
                   <path d="M-10 192 C228 166 380 320 770 294" stroke="#221c47" strokeWidth="23" fill="none" />

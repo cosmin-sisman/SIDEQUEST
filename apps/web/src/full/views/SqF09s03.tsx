@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqF09s03() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "112px", "--h": "1109px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "112px" } as CSSProperties}>
       <div className="ph" style={{ height: "250px", borderRadius: "0" }}>
         <img src="/full/efc9028b23b228ad7b7f5589abdc6095.jpg" alt="A festival on the lake shore in the evening" style={{ objectPosition: "center 70%" }} />
         <div className="scr fade" />

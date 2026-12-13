@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 
 export default function SqFeedbackD() {
   return (
-    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "700px" } as CSSProperties}>
+    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea" } as CSSProperties}>
       <div style={{ padding: "40px 48px" }}>
         <div className="rw g12" style={{ marginBottom: "28px" }}>
           <span className="rw g10">

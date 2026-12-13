@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqPPayD() {
   return (
-    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "900px" } as CSSProperties}>
+    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea" } as CSSProperties}>
       <div className="ftop">
         <A to="SqTodayD">
           <span className="rw g10">

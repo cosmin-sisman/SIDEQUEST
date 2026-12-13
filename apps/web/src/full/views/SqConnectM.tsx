@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqConnectM() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "170px", "--h": "962px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "170px" } as CSSProperties}>
       <div className="px" style={{ paddingTop: "20px" }}>
         <div className="rw g14">
           <A to="SqTastesM" className="ib" aria-label="Back">

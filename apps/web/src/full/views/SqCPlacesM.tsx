@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 
 export default function SqCPlacesM() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "112px", "--h": "1353px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "112px" } as CSSProperties}>
       <div className="cmtop">
         <img className="th" src="/full/efc9028b23b228ad7b7f5589abdc6095.jpg" alt="" style={{ width: "36px", height: "36px", borderRadius: "11px", objectPosition: "center 80%" }} />
         <div className="col f1">
@@ -18,7 +18,7 @@ export default function SqCPlacesM() {
       </div>
       <div className="col g16" style={{ padding: "16px" }}>
         <div className="rel hid" style={{ height: "280px", borderRadius: "22px", border: "1px solid #3a3368" }}>
-          <svg aria-hidden="true" viewBox="0 0 358 280" preserveAspectRatio="xMidYMid slice" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
+          <svg aria-hidden="true" viewBox="0 0 358 280" preserveAspectRatio="none" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
             <rect width="358" height="280" fill="#151031" />
             <path d="M-10 84 C107 73 179 140 368 129" stroke="#221c47" strokeWidth="11" fill="none" />
             <path d="M129 -10 C143 112 107 196 150 290" stroke="#221c47" strokeWidth="9" fill="none" />

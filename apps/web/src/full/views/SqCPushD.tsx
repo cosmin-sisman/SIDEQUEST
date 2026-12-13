@@ -114,8 +114,8 @@ export default function SqCPushD() {
           </div>
           <div className="col ac g12">
             <div className="phn" style={{ width: "260px", height: "541px", borderRadius: "36px" }}>
-              <div style={{ width: "390px", height: "var(--sq-room)", transform: "scale(0.62)", transformOrigin: "0 0", overflow: "hidden", borderRadius: "0px" }}>
-                <div style={{ width: "390px", height: "var(--sq-room)", background: "#100c24", position: "relative", overflow: "hidden" }}>
+              <div style={{ width: "390px", height: "844px", transform: "scale(0.62)", transformOrigin: "0 0", overflow: "hidden", borderRadius: "0px" }}>
+                <div style={{ width: "390px", height: "844px", background: "#100c24", position: "relative", overflow: "hidden" }}>
                   <img src="/full/efc9028b23b228ad7b7f5589abdc6095.jpg" alt="" style={{ position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 70%" }} />
                   <div className="scr dk" />
                   <div className="col ac" style={{ position: "relative", paddingTop: "86px" }}>

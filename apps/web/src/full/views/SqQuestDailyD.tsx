@@ -184,7 +184,7 @@ export default function SqQuestDailyD() {
             </div>
             <div className="card hid">
               <div className="rel" style={{ height: "140px" }}>
-                <svg aria-hidden="true" viewBox="0 0 372 140" preserveAspectRatio="xMidYMid slice" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
+                <svg aria-hidden="true" viewBox="0 0 372 140" preserveAspectRatio="none" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
                   <rect width="372" height="140" fill="#151031" />
                   <path d="M231 0 C260 25 365 22 372 48 L372 0 Z" fill="#1a2552" />
                   <path d="M-10 42 C112 36 186 70 382 64" stroke="#221c47" strokeWidth="11" fill="none" />

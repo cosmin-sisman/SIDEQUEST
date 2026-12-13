@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqLogInD() {
   return (
-    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "900px" } as CSSProperties}>
+    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea" } as CSSProperties}>
       <div className="fsh" style={{ minHeight: "var(--sq-room)" }}>
         <div className="ph" style={{ borderRadius: "0", minHeight: "var(--sq-room)", height: "100%" }}>
           <img src="/full/6bb9691d570bf979febfff993d731286.jpg" alt="A small festival stage at sunset" style={{ objectPosition: "center" }} />

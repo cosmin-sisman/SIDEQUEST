@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqKInvalidM() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#2a0f1c", color: "#f7f3ea", paddingBottom: "132px", "--h": "844px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#2a0f1c", color: "#f7f3ea", paddingBottom: "132px", "--h": "844px", "--ground": "#2a0f1c" } as CSSProperties}>
       <div className="col jc" style={{ height: "660px", padding: "0 24px" }}>
         <div className="col ac tc g14">
           <span className="it" style={{ width: "96px", height: "96px", borderRadius: "99px", background: "#ff5a5a" }}>

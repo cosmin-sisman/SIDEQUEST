@@ -13,7 +13,8 @@ const TICK =
 function controlAt(target: Element): Element | null {
   const own = target.closest(CONTROL)
   if (own) return own
-  if (target.closest('a, button, input, textarea')) return null
+  // An underlined word in a row (the terms next to a tick box) answers for itself, further down.
+  if (target.closest('a, button, input, textarea, .u')) return null
   for (let el: Element | null = target; el && !el.classList.contains('sqa'); el = el.parentElement) {
     if (el.matches('.lr, .rw')) {
       const own = [...el.children].filter((child) => child.matches(CONTROL))
@@ -88,7 +89,8 @@ export function press(target: Element): boolean | string | { open: string } {
   }
   const control = controlAt(target)
   if (control?.matches('.tg')) {
-    control.classList.toggle('on')
+    // What is drawn and what a screen reader is told stay the same.
+    control.setAttribute('aria-checked', String(control.classList.toggle('on')))
     return true
   }
   if (control?.matches('.ck')) {
@@ -147,10 +149,16 @@ export function press(target: Element): boolean | string | { open: string } {
   const tile = target.closest('div.ph')
   const tiles = tile?.parentElement?.matches('.gr') ? [...tile.parentElement.children].filter((c) => c.matches('div.ph')) : []
   const marks = (t: Element) => [...t.children].filter((c) => c.matches('span:not(.dsp)'))
-  const picked = tiles.find((t) => marks(t).length)
-  if (tile && picked && tiles.length > 3 && !target.closest('a')) {
+  const grid = tile?.parentElement
+  // A pick is told by the design's tick (span.it); a name on a photo (the plants of a team quest)
+  // is not one. The frame and the tick are kept for the grid from its first press, so every tile
+  // can be dropped and any picked again.
+  const picked = tiles.find((t) => [...t.children].some((c) => c.matches('span.it')))
+  if (grid && picked && !PICK_MARKS.has(grid)) PICK_MARKS.set(grid, marks(picked).map((mark) => mark.cloneNode(true) as Element))
+  const kept = grid && PICK_MARKS.get(grid)
+  if (tile && kept && tiles.length > 3 && !target.closest('a')) {
     if (marks(tile).length) for (const mark of marks(tile)) mark.remove()
-    else for (const mark of marks(picked)) tile.append(mark.cloneNode(true))
+    else for (const mark of kept) tile.append(mark.cloneNode(true))
     const count = tiles.filter((t) => marks(t).length).length
     for (const action of tile.closest('.sqa')?.querySelectorAll('.bt') ?? []) {
       if (/\b\d+ picked\b/.test(action.textContent ?? '')) action.textContent = (action.textContent ?? '').replace(/\d+ picked/, `${count} picked`)
@@ -159,10 +167,16 @@ export function press(target: Element): boolean | string | { open: string } {
   }
   const button = target.closest('button')
   if (button) {
+    // A button that already showed its outcome rests: a second press does nothing.
+    if (button.dataset.done !== undefined) return true
     const label = (button.getAttribute('aria-label') ?? button.textContent ?? '').trim()
     if (/\bcopy\b/i.test(label)) {
-      void navigator.clipboard?.writeText(window.location.href)
-      return copy.copied
+      // "Copy the link" copies this page's address; any other copies what the button stands by
+      // (the hashtag chip or the field before it, the code of its card).
+      const beside = button.previousElementSibling ?? button.closest('.card')?.querySelector('.code, .mono')
+      const link = /\blink\b/i.test(label) || !beside?.textContent?.trim()
+      void navigator.clipboard?.writeText(link ? window.location.href : (beside?.textContent ?? '').trim())
+      return link ? copy.copied : copy.copiedText
     }
     // A button with one clear outcome shows it and rests; any other says the demo only simulates it.
     const done = copy.done[label as keyof typeof copy.done]
@@ -171,6 +185,7 @@ export function press(target: Element): boolean | string | { open: string } {
       const text = [...button.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim() === label)
       if (text) text.textContent = done
       button.classList.add('off')
+      button.dataset.done = ''
     }
     return done
   }
@@ -189,8 +204,11 @@ export function press(target: Element): boolean | string | { open: string } {
   // Whatever else is drawn as something to press and is no link in the design: a drawn button, an
   // underlined word, a row or a card with an arrow. A few have one screen they plainly open; the
   // rest say that the demo simulates them.
-  if (target.closest('a')) return false
-  const drawn = target.closest('.bt, .ib, .u') ?? [...ancestors(target)].find((el) => el.matches('.lr, .card') && el.querySelector(ARROW))
+  // A link the design drew with no screen behind it (href="#") says so; the browser does not follow it.
+  const nowhere = target.closest('a[href="#"]')
+  if (nowhere) return copy.simulated((nowhere.textContent ?? '').trim().slice(0, 40))
+  if (target.closest('a, input, textarea')) return false
+  const drawn = target.closest('.bt, .ib, .u') ?? [...ancestors(target)].find((el) => el.matches('.lr, .card') && ownsArrow(el))
   if (!drawn) return false
   const label = (drawn.getAttribute('aria-label') ?? drawn.textContent ?? '').trim()
   const opens = Object.entries(OPENS).find(([start]) => label.startsWith(start))
@@ -205,8 +223,13 @@ const OPENS: Record<string, string> = {
   'Why was my photo sent to review': 'outcome/review',
 }
 
+/** The frame and the tick of a picked photo tile, for each grid of tiles. */
+const PICK_MARKS = new WeakMap<Element, Element[]>()
+
 /** The arrow at the end of a row that opens something. */
 const ARROW = 'path[d="M9 5l7 7-7 7"]'
+/** A row or a card is drawn to be pressed when an arrow is its own: not that of a link, a button or a row inside it. */
+const ownsArrow = (el: Element) => [...el.querySelectorAll(ARROW)].some((arrow) => !arrow.closest('a, button') && arrow.closest('.lr, .card') === el)
 function* ancestors(el: Element) {
   for (let at: Element | null = el; at && !at.classList.contains('sqa'); at = at.parentElement) yield at
 }

@@ -20,7 +20,7 @@ export default function SqF01s11() {
       <div className="px" style={{ paddingTop: "20px" }}>
         <div className="col g12">
           <div className="rel hid" style={{ height: "300px", borderRadius: "26px" }}>
-            <svg aria-hidden="true" viewBox="0 0 342 300" preserveAspectRatio="xMidYMid slice" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
+            <svg aria-hidden="true" viewBox="0 0 342 300" preserveAspectRatio="none" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
               <rect width="342" height="300" fill="#151031" />
               <path d="M212 0 C239 54 335 48 342 102 L342 0 Z" fill="#1a2552" />
               <path d="M-10 90 C103 78 171 150 352 138" stroke="#221c47" strokeWidth="10" fill="none" />

@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 
 export default function SqStationM() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "112px", "--h": "1275px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "112px" } as CSSProperties}>
       <div className="cmtop">
         <span className="cp coral dsp f14">{"brisa"}</span>
         <div className="col f1">

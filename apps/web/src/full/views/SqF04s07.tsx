@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqF04s07() {
   return (
-    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "1429px" } as CSSProperties}>
+    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea" } as CSSProperties}>
       <div className="ftop">
         <span className="rw g12">
           <A to="SqF04s06" className="ib sm line" aria-label="Back">

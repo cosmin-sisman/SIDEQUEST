@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqQB3D() {
   return (
-    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "1191px" } as CSSProperties}>
+    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea" } as CSSProperties}>
       <div className="ftop">
         <span className="rw g12">
           <A to="SqCQuestsD" className="ib sm line" aria-label="Close">
@@ -292,7 +292,7 @@ export default function SqQB3D() {
         </div>
         <div className="col ac g12">
           <div className="phn" style={{ width: "252px", height: "524px", borderRadius: "35px" }}>
-            <div style={{ width: "390px", height: "var(--sq-room)", transform: "scale(0.6)", transformOrigin: "0 0", overflow: "hidden", borderRadius: "0px" }}>
+            <div style={{ width: "390px", height: "844px", transform: "scale(0.6)", transformOrigin: "0 0", overflow: "hidden", borderRadius: "0px" }}>
               <div className="sqa sqm" style={{ width: "390px", minHeight: "844px", height: "844px", overflow: "hidden", background: "#d4ff3a", color: "#100c24", paddingBottom: "132px" }}>
                 <div aria-hidden="true" style={{ position: "absolute", left: "0", top: "0", width: "390px", height: "330px", pointerEvents: "none" }}>
                   <span style={{ position: "absolute", left: "129px", top: "309px", width: "6px", height: "6px", borderRadius: "99px", background: "#100c24" }} />
