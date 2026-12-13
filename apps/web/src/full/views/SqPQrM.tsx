@@ -20,13 +20,13 @@ export default function SqPQrM() {
           <h1 className="dsp f30">{"Scan the code at the Brisa stand"}</h1>
         </div>
       </div>
-      <div aria-hidden="true" style={{ position: "absolute", left: "86px", top: "300px", width: "218px", height: "218px" }}>
+      <div aria-hidden="true" style={{ position: "absolute", left: "calc(50% - 109px)", top: "300px", width: "218px", height: "218px" }}>
         <span className="vf" style={{ left: "0", top: "0", borderRight: "none", borderBottom: "none", borderRadius: "16px 0 0 0", borderColor: "#d4ff3a" }} />
         <span className="vf" style={{ right: "0", top: "0", borderLeft: "none", borderBottom: "none", borderRadius: "0 16px 0 0", borderColor: "#d4ff3a" }} />
         <span className="vf" style={{ left: "0", bottom: "0", borderRight: "none", borderTop: "none", borderRadius: "0 0 0 16px", borderColor: "#d4ff3a" }} />
         <span className="vf" style={{ right: "0", bottom: "0", borderLeft: "none", borderTop: "none", borderRadius: "0 0 16px 0", borderColor: "#d4ff3a" }} />
       </div>
-      <div className="card cream" style={{ position: "absolute", left: "107px", top: "321px", padding: "14px", borderRadius: "22px", transform: "rotate(-3deg)" }}>
+      <div className="card cream" style={{ position: "absolute", left: "calc(50% - 88px)", top: "321px", padding: "14px", borderRadius: "22px", transform: "rotate(-3deg)" }}>
         <svg aria-hidden="true" width="148" height="148" viewBox="0 0 148 148">
           <rect x="47.36" y="0.00" width="6.22" height="6.22" fill="#100c24" />
           <rect x="65.12" y="0.00" width="6.22" height="6.22" fill="#100c24" />

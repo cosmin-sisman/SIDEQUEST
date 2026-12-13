@@ -8,12 +8,9 @@ html:has(.sq-stage) body {
 }
 
 .sq-stage {
-  --sq-top: 0px;
+  --sq-top: 0px; /* the height of the bar over a step of a flow, set by the stage */
   min-height: 100dvh;
   background: var(--color-night-bg);
-}
-.sq-stage--flow {
-  --sq-top: 44px;
 }
 
 /* A view is at least as tall as the design drew it (--h, set on its frame) and as the window.
@@ -76,6 +73,24 @@ html:has(.sq-stage) body {
 .sq-stage--phone .sqm > .sheet {
   width: min(100vw, 430px);
   padding-bottom: calc(34px + env(safe-area-inset-bottom));
+}
+
+/* A phone screen drawn for one window fits the window (the stage shows it smaller), so its action
+   bar and its sheet stay where the design put them: at the bottom of the frame. */
+.sq-stage--phone.sq-stage--one .sqm > .mfoot,
+.sq-stage--phone.sq-stage--one .sqm > .sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: auto;
+  transform: none;
+}
+
+/* The shared tab bar under such a screen is shown at the screen's size. */
+.sq-stage--phone.sq-stage--one .sq-chrome > .tabbar {
+  bottom: calc(20px * var(--sq-zoom, 1) + env(safe-area-inset-bottom));
+  transform: translateX(-50%) scale(var(--sq-zoom, 1));
+  transform-origin: 50% 100%;
 }
 
 /* Controls: what can be pressed shows it, and a field one types in looks like the box the design drew. */
@@ -306,6 +321,11 @@ html:has(.sq-stage) body {
     transform: translate(-50%, 100%);
   }
 }
+@keyframes sq-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
 @keyframes sq-fill {
   from {
     transform: scaleX(0);
@@ -359,6 +379,9 @@ html:has(.sq-stage) body {
   }
   .sq-stage--phone .sqm > .sheet {
     animation: sq-sheet 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .sq-stage--phone.sq-stage--one .sqm > .sheet {
+    animation-name: sq-sheet-up;
   }
   /* On a desktop the menu stays and the page next to it comes in. */
   .sq-stage--desk .dsh > :not(.dside),

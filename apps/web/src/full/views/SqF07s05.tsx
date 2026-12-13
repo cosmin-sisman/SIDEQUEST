@@ -286,7 +286,7 @@ export default function SqF07s05() {
           {"Scan her code again"}
         </button>
       </div>
-      <A to="SqF07s06" aria-label="Continue to the next step" style={{ position: "absolute", left: "24px", top: "236px", width: "342px", height: "210px", zIndex: "9", borderRadius: "24px" }} />
+      <A to="SqF07s06" aria-label="Continue to the next step" style={{ position: "absolute", left: "calc(50% - 171px)", top: "236px", width: "342px", height: "210px", zIndex: "9", borderRadius: "24px" }} />
     </div>
   )
 }

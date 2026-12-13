@@ -4,7 +4,7 @@ import { full as copy } from '@/copy/full'
 import { press, runCountdowns } from './behaviors'
 import { PARTS } from './chrome'
 import { ScreenLink } from './link'
-import { CHROME, FLOWS, SCREENS } from './registry'
+import { CHROME, FLOWS, ONE_WINDOW, SCREENS } from './registry'
 import LoadingDesktop from './views/SqLoadingD'
 import LoadingPhone from './views/SqLoadingM'
 import './full.css'
@@ -16,6 +16,10 @@ const DESKTOP_FROM = 1024
 const DESKTOP_WIDTH = 1280
 /** A desktop page up to a quarter taller than the window is shown smaller, whole; a longer one scrolls. */
 const SMALLEST_FIT = 0.75
+/** A phone screen drawn for one window is shown down to this size to fit a shorter one. */
+const SMALLEST_PHONE_FIT = 0.7
+/** The height of the bar over a step of a flow. */
+const FLOW_BAR = 44
 
 const files = import.meta.glob<{ default: ComponentType }>('./views/*.tsx')
 const loaded = new Map<string, LazyExoticComponent<ComponentType>>()
@@ -121,11 +125,16 @@ export function Stage({ slug }: { slug: string }) {
     watch.observe(el)
     return () => watch.disconnect()
   }, [phone, byWidth, height, name])
-  const zoom = byWidth * fit
+  // A phone screen drawn for one window is shown smaller in a shorter window, so it fits whole,
+  // with its action bar where the design put it. Under the smallest size it scrolls like any page.
+  const drawnFor = phone ? ONE_WINDOW[name] : undefined
+  const whole = drawnFor ? Math.min(1, (height - (flow ? FLOW_BAR : 0)) / drawnFor) : 0
+  const oneWindow = whole >= SMALLEST_PHONE_FIT
+  const zoom = phone ? (oneWindow ? whole : 1) : byWidth * fit
   return (
-    <div className={`sq-stage ${phone ? 'sq-stage--phone' : 'sq-stage--desk'}${flow ? ' sq-stage--flow' : ''}`}>
+    <div className={`sq-stage ${phone ? 'sq-stage--phone' : 'sq-stage--desk'}${oneWindow ? ' sq-stage--one' : ''}`} style={{ '--sq-top': `${flow ? FLOW_BAR : 0}px`, '--sq-zoom': zoom } as CSSProperties}>
       {flow && <FlowBar n={Number(flow[1])} step={Number(flow[2])} />}
-      <div ref={viewRef} className="sq-stage__view" style={{ '--sq-zoom': zoom } as CSSProperties} onClickCapture={onPress}>
+      <div ref={viewRef} className="sq-stage__view" onClickCapture={onPress}>
         {Part && chrome.layout !== 'tabs' ? (
           // A desktop frame: the menu stays from one screen to the next, the page beside it changes.
           <div className="sqa sqd" style={{ width: '100%', minWidth: DESKTOP_WIDTH, '--h': chrome.height } as CSSProperties}>
@@ -137,19 +146,17 @@ export function Stage({ slug }: { slug: string }) {
             </div>
           </div>
         ) : (
-          <>
-            <Suspense fallback={phone ? <LoadingPhone /> : null}>
-              <View />
-            </Suspense>
-            {Part && (
-              // A phone's tab bar: it stays on the bottom edge while the screens above it change.
-              <div className="sqa sq-chrome">
-                <Part at={chrome.at} />
-              </div>
-            )}
-          </>
+          <Suspense fallback={phone ? <LoadingPhone /> : null}>
+            <View />
+          </Suspense>
         )}
       </div>
+      {Part && chrome.layout === 'tabs' && (
+        // A phone's tab bar: it stays on the bottom edge while the screens above it change.
+        <div className="sqa sq-chrome">
+          <Part at={chrome.at} />
+        </div>
+      )}
       {said?.slug === slug && (
         <p className="sq-toast" role="status">
           {said.text}

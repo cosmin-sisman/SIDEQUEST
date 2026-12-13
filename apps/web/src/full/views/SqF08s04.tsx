@@ -249,7 +249,7 @@ export default function SqF08s04() {
         </button>
         <A to="SqWalletM" className="bt grow">{"Done"}</A>
       </div>
-      <A to="SqF08s05" aria-label="Continue to the next step" style={{ position: "absolute", left: "90px", top: "330px", width: "210px", height: "250px", zIndex: "9", borderRadius: "24px" }} />
+      <A to="SqF08s05" aria-label="Continue to the next step" style={{ position: "absolute", left: "calc(50% - 105px)", top: "330px", width: "210px", height: "250px", zIndex: "9", borderRadius: "24px" }} />
     </div>
   )
 }
