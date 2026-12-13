@@ -12,10 +12,14 @@ import './stage.css'
 
 /** The fan app turns to its desktop layout from this width, as it did before the Full app design. */
 const DESKTOP_FROM = 1024
-/** The window a desktop view is drawn for. A narrower or a shorter window shows every page smaller, by one scale. */
+/**
+ * The window a desktop view is full size in: 1280 px wide (the least width it is drawn for) and
+ * 800 px tall (with their panels as tall as the window, the pages drawn for one window fit in
+ * that). A narrower or a shorter window shows every page smaller, by one scale.
+ */
 const DESKTOP_WIDTH = 1280
-const DESKTOP_HEIGHT = 900
-const SMALLEST_DESKTOP = 0.7
+const DESKTOP_HEIGHT = 800
+const SMALLEST_DESKTOP = 0.8
 /** The window a phone view is drawn for. A shorter one shows every screen smaller, by one scale. */
 const PHONE_HEIGHT = 844
 const SMALLEST_PHONE = 0.78
@@ -105,7 +109,7 @@ export function Stage({ slug }: { slug: string }) {
   }
 
   // One scale for every page on a window, so nothing changes size from one page to the next. A
-  // desktop page is drawn for a 1280 x 900 window and a phone screen for one 844 px tall; a
+  // desktop page is full size in a 1280 x 800 window and a phone screen in one 844 px tall; a
   // smaller window shows all of them smaller by the same measure, and a longer page scrolls.
   const height = useWindowHeight()
   const steady = useSmallestWindowHeight()
