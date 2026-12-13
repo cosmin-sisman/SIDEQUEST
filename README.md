@@ -1,4 +1,4 @@
-# SIDEQUEST demo
+# SIDEQUEST
 
 Side quests for live events. Fans of the (fictional) festival **Aurora** prove small steps around the site
 (scan a QR, be at a place, take a photo, answer a quiz, catch a live moment), earn XP and points, and win
@@ -6,6 +6,10 @@ limited-stock prizes they collect at a brand stand, where the crew scans their t
 from a console: quests, stock, moderation, fraud, live ops.
 
 A working full-stack prototype: every screen of the design is a real page backed by the database.
+
+**Live demo:** https://sidequest-demo-inky.vercel.app (fan app at `/login`, organiser console at `/console/sign-in`,
+crew stand at `/crew`, big screen at `/wall`). The sign-in screens list the demo accounts, and the verify screen shows
+the one-time code, so nothing has to be typed from a document. See [The three sides](#the-three-sides).
 
 ## Stack
 
@@ -33,8 +37,8 @@ The database schema lives in `supabase/migrations/` (tables, row level security,
 
 ## Deploy
 
-Production runs on Vercel (project `sidequest-demo`, region `fra1`) and is connected to this repository: a push to
-`main` builds and deploys it. The five variables from `.env.example` are set in the Vercel project. Set
+Production runs on Vercel (project `sidequest-demo`, region `fra1`) and is connected to this repository: work is
+merged into `development` through pull requests, and a release into `main` builds and deploys it. The five variables from `.env.example` are set in the Vercel project. Set
 `DEMO_HINTS=0` there to hide the demo accounts and codes on the sign-in screens.
 
 ## The three sides
@@ -63,3 +67,15 @@ The loop to try: sign in as a fan, open a quest, prove a step, finish the quest,
   SQL functions.
 
 More detail for contributors (and coding agents) is in `AGENTS.md`.
+
+## Repository history
+
+This repository started as a pnpm workspace: a NestJS API, a Vite web app and domain, engine, contracts and content
+packages, which ran the demo on mock data. That prototype, its documents, the pitch deck and the pull requests behind
+it are kept on the branch
+[`archive/nestjs-prototype`](https://github.com/cosmin-sisman/SIDEQUEST/tree/archive/nestjs-prototype).
+
+The app on `development` and `main` is the functional rebuild of the same product: one Next.js app on Supabase, where
+every screen reads and writes the database. The work is tracked in
+[milestones](https://github.com/cosmin-sisman/SIDEQUEST/milestones?state=closed) and issues (written in Romanian);
+milestone 7 covers the rebuild, milestone 8 lists what was left for after the hand-in.
