@@ -1,0 +1,173 @@
+// Points and XP history (mobile). Made from the design by scripts/design-to-views.mjs; start the file with "// hand-edited" to keep changes.
+import type { CSSProperties } from 'react'
+import { A } from '../link'
+
+export default function SqHistoryM() {
+  return (
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "36px", "--h": "983px" } as CSSProperties}>
+      <div className="mhd">
+        <A to="SqWalletM" className="ib" aria-label="Back">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+        </A>
+        <span className="b f16">{"History"}</span>
+        <span style={{ width: "44px" }} />
+      </div>
+      <div className="px col g12" style={{ paddingTop: "18px" }}>
+        <div className="card" style={{ padding: "16px" }}>
+          <div className="rw jb">
+            <span className="col">
+              <span className="mut f13">{"Earned this month"}</span>
+              <span className="mono f28">
+                {"1,240 "}
+                <span className="f14 mut">{"XP"}</span>
+              </span>
+            </span>
+            <span className="cp ok">
+              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 19V5M6 11l6-6 6 6" />
+              </svg>
+              {"18% on June"}
+            </span>
+          </div>
+          <div style={{ marginTop: "10px" }}>
+            <svg role="img" aria-label="Bar chart" viewBox="0 0 320 110" style={{ width: "100%", height: "auto" }}>
+              <rect x="11.2" y="52.0" width="41.6" height="36.0" rx="6.0" fill="#8c6bff" />
+              <text x="32.0" y="105" textAnchor="middle" fill="#a9a3c9" fontSize="11" fontFamily="DM Sans, sans-serif">{"W1"}</text>
+              <rect x="75.2" y="40.0" width="41.6" height="48.0" rx="6.0" fill="#8c6bff" />
+              <text x="96.0" y="105" textAnchor="middle" fill="#a9a3c9" fontSize="11" fontFamily="DM Sans, sans-serif">{"W2"}</text>
+              <rect x="139.2" y="70.0" width="41.6" height="18.0" rx="6.0" fill="#8c6bff" />
+              <text x="160.0" y="105" textAnchor="middle" fill="#a9a3c9" fontSize="11" fontFamily="DM Sans, sans-serif">{"W3"}</text>
+              <rect x="203.2" y="24.0" width="41.6" height="64.0" rx="6.0" fill="#8c6bff" />
+              <text x="224.0" y="105" textAnchor="middle" fill="#a9a3c9" fontSize="11" fontFamily="DM Sans, sans-serif">{"W4"}</text>
+              <rect x="267.2" y="6.0" width="41.6" height="82.0" rx="6.0" fill="#d4ff3a" />
+              <text x="288.0" y="105" textAnchor="middle" fill="#a9a3c9" fontSize="11" fontFamily="DM Sans, sans-serif">{"Now"}</text>
+            </svg>
+          </div>
+        </div>
+        <div className="sg full">
+          <span className="on">{"All"}</span>
+          <span className="">{"Points"}</span>
+          <span className="">{"XP"}</span>
+          <span className="">{"Prizes"}</span>
+        </div>
+        <span className="lab" style={{ marginTop: "6px" }}>{"Today"}</span>
+        <div className="card">
+          <div className="lr">
+            <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#f7f3ea" }}>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                <circle cx="12" cy="13" r="3.5" />
+              </svg>
+            </span>
+            <span className="col f1">
+              <span className="b">{"Mural photo approved"}</span>
+              <span className="mut f13">{"City murals"}</span>
+            </span>
+            <span className="col ae">
+              <span className="mono f14 lime">{"+30"}</span>
+              <span className="mono f12 mut">{"+50 XP"}</span>
+            </span>
+          </div>
+          <div className="lr">
+            <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#f7f3ea" }}>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1-3-5-4-5-1.5S10 7 12 7zM12 7c1-3 5-4 5-1.5S14 7 12 7z" />
+              </svg>
+            </span>
+            <span className="col f1">
+              <span className="b">{"Brisa collectible can"}</span>
+              <span className="mut f13">{"Shop"}</span>
+            </span>
+            <span className="col ae">
+              <span className="mono f14 coral">{"-250"}</span>
+              <span className="mono f12 mut" />
+            </span>
+          </div>
+          <div className="lr">
+            <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#f7f3ea" }}>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" />
+              </svg>
+            </span>
+            <span className="col f1">
+              <span className="b">{"The code on the receipt"}</span>
+              <span className="mut f13">{"Măr Café"}</span>{/* english-check: allow — a proper name keeps its Romanian spelling */}
+            </span>
+            <span className="col ae">
+              <span className="mono f14 lime">{"+20"}</span>
+              <span className="mono f12 mut">{"+30 XP"}</span>
+            </span>
+          </div>
+        </div>
+        <span className="lab" style={{ marginTop: "6px" }}>{"This week"}</span>
+        <div className="card">
+          <div className="lr">
+            <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#f7f3ea" }}>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="13" cy="4" r="2" />
+                <path d="M9 21l2-6 3 3v3M7 12l3-4 4 1 2 4M11 15l-1-5" />
+              </svg>
+            </span>
+            <span className="col f1">
+              <span className="b">{"10 km with Nord, in progress"}</span>
+              <span className="mut f13">{"6.4 km so far"}</span>
+            </span>
+            <span className="col ae">
+              <span className="mono f14 lime" />
+              <span className="mono f12 mut" />
+            </span>
+          </div>
+          <div className="lr">
+            <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#f7f3ea" }}>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 5h16v11H9l-5 4z" />
+                <path d="M10 9a2 2 0 1 1 2.800 1.800c-.500.300-.800.700-.800 1.200M12 14v.3" />
+              </svg>
+            </span>
+            <span className="col f1">
+              <span className="b">{"Three questions on the tram"}</span>
+              <span className="mut f13">{"2 of 3 right"}</span>
+            </span>
+            <span className="col ae">
+              <span className="mono f14 lime">{"+10"}</span>
+              <span className="mono f12 mut">{"+20 XP"}</span>
+            </span>
+          </div>
+          <div className="lr">
+            <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#f7f3ea" }}>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8" />
+              </svg>
+            </span>
+            <span className="col f1">
+              <span className="b">{"Season tier 2"}</span>
+              <span className="mut f13">{"Aurora Summer"}</span>
+            </span>
+            <span className="col ae">
+              <span className="mono f14 lime">{"+100"}</span>
+              <span className="mono f12 mut" />
+            </span>
+          </div>
+          <div className="lr">
+            <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#f7f3ea" }}>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="9" cy="8" r="3.5" />
+                <path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.700 1.900 6.500 5.500M16 4.500a3.500 3.500 0 0 1 0 7M18 14.800c1.900.700 3.100 2.500 3.500 5.200" />
+              </svg>
+            </span>
+            <span className="col f1">
+              <span className="b">{"Ioana joined from your invite"}</span>
+              <span className="mut f13">{"Friends"}</span>
+            </span>
+            <span className="col ae">
+              <span className="mono f14 lime">{"+100"}</span>
+              <span className="mono f12 mut" />
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

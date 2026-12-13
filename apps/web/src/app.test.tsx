@@ -33,10 +33,10 @@ beforeEach(() => {
 })
 
 describe('the / route', () => {
-  it('sends a visitor without a session to /login', async () => {
+  it('sends a visitor without a session to the launch screen of the Full app design', async () => {
     const { router } = routerAt('/')
     await router.load()
-    expect(router.state.location.pathname).toBe('/login')
+    expect(router.state.location.pathname).toBe('/app')
   })
 
   it('sends a fan with a session to /now', async () => {
@@ -73,5 +73,42 @@ describe('/join', () => {
     )
     expect(heading.closest('.sq-night')).not.toBeNull()
     expect(container.querySelector('nav[aria-label="Main"]')).toBeNull()
+  })
+})
+
+describe('/app, the Full app design', () => {
+  let root: Root | undefined
+  let container: HTMLElement | undefined
+
+  afterEach(() => {
+    act(() => root?.unmount())
+    container?.remove()
+  })
+
+  async function open(path: string) {
+    const { queryClient, router } = routerAt(path)
+    container = document.body.appendChild(document.createElement('div'))
+    root = createRoot(container)
+    await act(async () => {
+      root!.render(
+        <QueryClientProvider client={queryClient}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>,
+      )
+    })
+    return (text: string) => waitFor(() => [...container!.querySelectorAll('h1')].find((h) => h.textContent === text))
+  }
+
+  it('shows a screen at its address, with a field one can type in and links to the next screens', async () => {
+    const heading = await open('/app/sign-up')
+    const title = await heading('Create your account')
+    const screen = title.closest('.sqa')!
+    expect(screen.querySelector<HTMLInputElement>('input[aria-label="Email"]')?.value).toBe('ana@example.com')
+    expect([...screen.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toContain('/app/verify')
+  })
+
+  it('shows the design\'s own screen for an address it does not have', async () => {
+    const heading = await open('/app/no-such-screen')
+    expect(await heading('This quest has moved on')).toBeTruthy()
   })
 })
