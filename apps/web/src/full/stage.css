@@ -297,6 +297,12 @@ html:has(.sq-stage) body {
 .sq-stage .hs > * {
   scroll-snap-align: start;
 }
+/* A block of code (the quest as the builder writes it) scrolls sideways instead of losing the end of its lines. */
+.sq-stage .sqa .code {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-night-line) transparent;
+}
 /* A row of filters that does not fit ends in a fade, not in half a chip, and gives way to what stands next to it. */
 .sq-stage .rw[style*='overflow: hidden'] {
   min-width: 0;
