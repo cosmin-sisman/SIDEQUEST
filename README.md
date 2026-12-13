@@ -1,92 +1,81 @@
-# Agent blueprint
+# SIDEQUEST
 
-A reusable agent system for Claude Code:
+Side quests for live events. Fans of the (fictional) festival **Aurora** prove small steps around the site
+(scan a QR, be at a place, take a photo, answer a quiz, catch a live moment), earn XP and points, and win
+limited-stock prizes they collect at a brand stand, where the crew scans their ticket. The organiser runs it all
+from a console: quests, stock, moderation, fraud, live ops.
 
-- the git workflow (ticket → branch → PR → ship → release), with a GitHub Project board, native issue types, fields and relations, and semver releases;
-- engineering, language and security rules;
-- guards, a commit secret scan and a pre-push check;
-- an orchestrator for parallel worker sessions;
-- ~130 skills in three context tiers;
-- Mermaid diagram rules, with checks that keep the diagrams true.
+A working full-stack prototype: every screen of the design is a real page backed by the database.
 
-Nothing here is project-specific except `docs/agents/project.md`, which starts blank. What changed since the last version is in `CHANGELOG.md`.
+**Live demo:** https://sidequest-demo-inky.vercel.app (fan app at `/login`, organiser console at `/console/sign-in`,
+crew stand at `/crew`, big screen at `/wall`). The sign-in screens list the demo accounts, and the verify screen shows
+the one-time code, so nothing has to be typed from a document. See [The three sides](#the-three-sides).
 
-## Use it in a new project
+## Stack
 
-1. **Copy** this folder's contents into the new repository's root: `CLAUDE.md`, `.claude/`, `.github/`, `.githooks/`, `docs/`, `scripts/`, `.gitignore`, `.worktreeinclude`, and this README and CHANGELOG if you want them. Merge `.gitignore` if the repo already has one.
-2. **`git init`**, if it isn't a repository yet, and add the GitHub remote.
-3. **Open Claude Code there and say "setup"** (`/setup-project`). It:
-   - reads the repo and interviews you, with a recommendation for each answer;
-   - fills `docs/agents/project.md`: stack, commands, checks, environments, ticket zones, commit scopes, the project's names;
-   - creates the labels, the milestones, the Project board and the `development` branch.
-4. **Run once yourself:** `git config core.hooksPath .githooks`. It arms the secret scan and the pre-push check, and the guards refuse to do it for an agent.
-5. **Commit the blueprint:** it is bigger than the secret scan's default cap, so use `SECRET_SCAN_MAX_MB=8 git commit …` (never `--no-verify`).
+- **Next.js 16** (App Router, Server Components, Server Actions), TypeScript, deployed on **Vercel** (`fra1`)
+- **Supabase**: Postgres (data + SQL functions for the money paths), Auth (email code for fans, password for
+  staff), Storage (`media` public catalogue images, `proofs` private fan uploads), Realtime (live wall)
+- No UI framework: the screens are the design's own markup and CSS (`app/design.css`), generated once from the
+  design export and then wired to data
 
-From then on, every change follows the same flow:
+## Run it
 
-```mermaid
-flowchart LR
-  ticket["/ticket: a Romanian issue, its type, fields, milestone, board"] --> branch["/new-branch: its own worktree"]
-  branch --> work["/fix or /feature: data shape first, proof on the real app"]
-  work --> pr["/pr: checks, /code-review, the PR with its metadata"]
-  pr --> ship["/ship: squash into development"]
-  ship --> release["/release: release-vX.Y.Z into main, the owner merges"]
+```bash
+npm install
+cp .env.example .env.local   # fill in the Supabase URL and keys, choose DEMO_PASSWORD
+npm run seed                 # demo data in the database + images in Storage
+npm run dev
 ```
 
-## The three skill tiers (why it is built this way)
+Demo accounts are created by the seed: see `supabase/seed/demo-accounts.md`. With `DEMO_HINTS=1` the sign-in
+screens show them, and the verify screen shows the one-time code (there is no mail server in the demo).
 
-Every session loads `CLAUDE.md`, `.claude/rules/*.md` and one description per listed skill and agent. Skill bodies load only when a skill is used.
+The database schema lives in `supabase/migrations/` (tables, row level security, the `award`, `spend_points`,
+`issue_ticket` and `redeem_ticket` functions, storage buckets). Apply the files in order to a new Supabase project.
+`npm run seed` can be run again at any time: it puts the demo back to its starting state (it wipes fan activity).
 
-| Tier | Where | Cost per session |
-|---|---|---|
-| Listed (~24) | `.claude/skills/` | their descriptions, ~5 KB |
-| Conditional (~14) | `.claude/skills/` with `paths:` | nothing until a matching file is touched |
-| Library (~90) | `.claude/library/` | nothing; one `library` description points at the index |
+## Deploy
 
-**Adding a skill:**
+Production runs on Vercel (project `sidequest-demo`, region `fra1`) and is connected to this repository: work is
+merged into `development` through pull requests, and a release into `main` builds and deploys it. The five variables from `.env.example` are set in the Vercel project. Set
+`DEMO_HINTS=0` there to hide the demo accounts and codes on the sign-in screens.
 
-- **Used weekly** → `.claude/skills/`, with a short description.
-- **Tied to one stack** → `.claude/skills/` with `paths:`.
-- **Anything else** → `.claude/library/<source>/`, with a row in `.claude/skills/library/SKILL.md`.
+## The three sides
 
-## Repository checks
+| Side | Start at | Sign in |
+| --- | --- | --- |
+| Fan app (phone first, desktop too) | `/` | email + 6 digit code |
+| Stand crew scanner | `/crew` | stand code + PIN |
+| Organiser console | `/console` | email + password |
+| Brand portal / artist | `/brand`, `/artist` | email + password |
+| Live wall (big screen) | `/wall` | public |
 
-`scripts/` holds checks that run from the project's `package.json`, so they apply once the project uses Node:
+The loop to try: sign in as a fan, open a quest, prove a step, finish the quest, open the prize ticket
+(`/rewards`), then scan or type its code at `/crew/scan` and watch the stock drop and the wall update.
 
-| Script | Wire it as | What it does |
-|---|---|---|
-| `scripts/check-english.mjs` | `"check:english"`, in `"check"` | fails on a Romanian diacritic in code, schemas or SQL outside `**/locales/**`; warns on Romanian words used as identifiers. Its `CONFIG` lists the folders it reads and the warning words: set them for the project. |
-| `scripts/check-diagrams.mjs` | `"check:diagrams"`, in `"check"` | checks the names that `docs/architecture/` diagrams draw against the code. Its `CONFIG.kinds` say where each kind of name lives; a kind whose source doesn't exist is skipped. |
-| `scripts/render-diagrams.mjs` | `"docs:diagrams"`, run by `/pr` when a Mermaid block changes | renders every Mermaid block in headless Chromium, as GitHub does (needs `playwright`). |
+## How it is built
 
-- **The pre-push hook** runs `pnpm check` when `package.json` has a `check` script, and refuses the push if it fails. Without one, it lets the push through with a note.
-- **The script tests** (`node --test .claude/scripts/`) need only Node.
+- `app/<route>/page.tsx` loads data on the server and renders the phone (`screens/Sq*M.tsx`) and desktop
+  (`screens/Sq*D.tsx`) screen; CSS shows one of them.
+- `features/<zone>/` holds each zone's queries, server actions and small client components.
+- `lib/engine.ts` is the quest engine: one `submitProof()` verifies any of the 22 proof types, records the
+  completion, pays XP / points, issues the prize ticket and posts to the live feed.
+- All data access is server side with the service role; row level security is on for every table and the
+  browser can only read the live feed.
+- Stock is safe under load: holding a prize (`issue_ticket`) and handing it over (`redeem_ticket`) are single
+  SQL functions.
 
-## Export
+More detail for contributors (and coding agents) is in `AGENTS.md`.
 
-From a repo that has it:
+## Repository history
 
-```
-bash .claude/scripts/export-blueprint.sh --dir <new folder>   # a folder like this one
-bash .claude/scripts/export-blueprint.sh [path]              # → <path>.zip (default ~/agent-blueprint-YYYYMMDD)
-```
+This repository started as a pnpm workspace: a NestJS API, a Vite web app and domain, engine, contracts and content
+packages, which ran the demo on mock data. That prototype, its documents, the pitch deck and the pull requests behind
+it are kept on the branch
+[`archive/nestjs-prototype`](https://github.com/cosmin-sisman/SIDEQUEST/tree/archive/nestjs-prototype).
 
-**What the export leaves out:**
-- local state: `settings.local.json`, worktrees, the orchestrator's ledger;
-- the project's own docs: ADRs, specs, architecture diagrams.
-
-**What it ships:** a blank `docs/agents/project.md`, this README and the CHANGELOG.
-
-**It refuses to write** when a project name appears in any file. The names come from `docs/agents/project.md` (the title and the "Project names" row) and the git remote.
-
-## Sources
-
-MIT and Apache-2.0. License texts and notices are in `.claude/library/LICENSES.md`.
-
-- [mattpocock/skills](https://github.com/mattpocock/skills)
-- [pstack](https://github.com/cursor/plugins/tree/main/pstack)
-- [docker/skills](https://github.com/docker/skills)
-- [nestjs-skills](https://github.com/amirtaherkhani/nestjs-skills)
-- [wshobson/agents: backend-development](https://github.com/wshobson/agents/tree/main/plugins/backend-development)
-- [supabase/agent-skills](https://github.com/supabase/agent-skills)
-- [Bombadil](https://github.com/antithesishq/bombadil), driven by `fuzz`.
+The app on `development` and `main` is the functional rebuild of the same product: one Next.js app on Supabase, where
+every screen reads and writes the database. The work is tracked in
+[milestones](https://github.com/cosmin-sisman/SIDEQUEST/milestones?state=closed) and issues (written in Romanian);
+milestone 7 covers the rebuild, milestone 8 lists what was left for after the hand-in.

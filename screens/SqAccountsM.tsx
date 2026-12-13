@@ -1,0 +1,153 @@
+import Link from "next/link";
+
+import type { Account } from "@/features/auth/queries";
+import { ConnectButton } from "@/features/auth/ui";
+import { isConnected } from "@/features/auth/config";
+// Design: design-ref/SqAccountsM.dc.html (phone, 390)
+export default function SqAccountsM({ a }: { a: Account }) {
+  return (
+    <div className="sqa sqm" style={{ width: "390px", minHeight: "951px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "36px" }}>
+      <div className="mhd" style={{  }}>
+        <Link className="ib" href="/settings" aria-label="Back">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+        </Link>
+        <span className="b f16">
+          Connected accounts
+        </span>
+        <span style={{ width: "44px" }} />
+      </div>
+      <div className="px col g16" style={{ paddingTop: "20px" }}>
+        <div className="col g8">
+          <span className="lab">
+            How you sign in
+          </span>
+          <div className="card">
+            <div className="lr">
+              <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#4cd3ff" }}>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 6h18v12H3zM3 7l9 7 9-7" />
+                </svg>
+              </span>
+              <span className="col f1">
+                <span className="b">
+                  Email code
+                </span>
+                <span className="mut f13">
+                  {a.email}
+                </span>
+              </span>
+              <span className="cp ok sm">
+                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+                Verified
+              </span>
+            </div>
+          </div>
+        </div>
+        <div className="col g8">
+          <span className="lab">
+            Connected accounts
+          </span>
+          <span className="mut f13" style={{ marginTop: "-4px" }}>
+            Each one unlocks a kind of quest. We read only what the quest needs.
+          </span>
+          <div className="card">
+            <div className="lr">
+              <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#4cd3ff" }}>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H4zM17 14h3v6h-3z" />
+                </svg>
+              </span>
+              <span className="col f1">
+                <span className="b">
+                  Music streaming
+                </span>
+                <span className="mut f13">
+                  Counts minutes for listening quests
+                </span>
+              </span>
+              <ConnectButton manage k="music" on={isConnected(a.connections, "music")} />
+            </div>
+            <div className="lr">
+              <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#d4ff3a" }}>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="13" cy="4" r="2" />
+                  <path d="M9 21l2-6 3 3v3M7 12l3-4 4 1 2 4M11 15l-1-5" />
+                </svg>
+              </span>
+              <span className="col f1">
+                <span className="b">
+                  Activity tracker
+                </span>
+                <span className="mut f13">
+                  Counts kilometres for movement quests
+                </span>
+              </span>
+              <ConnectButton manage k="activity" on={isConnected(a.connections, "activity")} />
+            </div>
+            <div className="lr">
+              <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#ffc83a" }}>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 8a2 2 0 0 0 0 4v5h18v-5a2 2 0 0 1 0-4V5H3zM14 5v12" />
+                </svg>
+              </span>
+              <span className="col f1">
+                <span className="b">
+                  Ticket account
+                </span>
+                <span className="mut f13">
+                  Links the tickets you already bought
+                </span>
+              </span>
+              <ConnectButton manage k="tickets" on={isConnected(a.connections, "tickets")} />
+            </div>
+            <div className="lr">
+              <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#ff5b3a" }}>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 6h18v12H3zM3 10h18M7 15h4" />
+                </svg>
+              </span>
+              <span className="col f1">
+                <span className="b">
+                  Partner payments
+                </span>
+                <span className="mut f13">
+                  Confirms a purchase without a receipt code
+                </span>
+              </span>
+              <ConnectButton manage k="payments" on={isConnected(a.connections, "payments")} />
+            </div>
+          </div>
+        </div>
+        <div className="col g8">
+          <span className="lab">
+            Where you are signed in
+          </span>
+          <div className="card">
+            <div className="lr">
+              <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#f7f3ea" }}>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M7 3h10v18H7zM11 18h2" />
+                </svg>
+              </span>
+              <span className="col f1">
+                <span className="b">
+                  This phone
+                </span>
+                <span className="mut f13">
+                  {a.city ? `${a.city}, active now` : "Active now"}
+                </span>
+              </span>
+              <span className="cp sm">
+                This device
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
