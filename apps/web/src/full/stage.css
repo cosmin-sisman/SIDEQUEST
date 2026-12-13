@@ -24,8 +24,7 @@ html:has(.sq-stage) body {
 .sq-stage--desk .csh {
   min-height: max(var(--h, 0px), var(--sq-room, 0px));
 }
-/* A desktop page is as tall as its window, not as the artboard: its panels fill the window and
-   the stage shows a page that is a little taller smaller, so it fits. */
+/* A desktop page is as tall as its window, not as the artboard: its panels fill the window. */
 .sq-stage--desk .sq-stage__view > .sqa,
 .sq-stage--desk .dsh,
 .sq-stage--desk .csh,
@@ -64,14 +63,20 @@ html:has(.sq-stage) body {
   z-index: 20;
   transform: translateX(-50%);
 }
-.sq-stage--phone .sqm > .tabbar,
-.sq-stage--phone .sq-chrome > .tabbar {
+.sq-stage--phone .sqm > .tabbar {
   bottom: calc(20px + env(safe-area-inset-bottom));
-  width: min(calc(100vw - 32px), 398px);
+  width: calc(min(100vw - 32px, 398px) / var(--sq-zoom, 1));
+}
+/* The shared tab bar is outside the view, at the view's scale. */
+.sq-stage--phone .sq-chrome > .tabbar {
+  bottom: calc(20px * var(--sq-zoom, 1) + env(safe-area-inset-bottom));
+  width: calc(min(100vw - 32px, 398px) / var(--sq-zoom, 1));
+  transform: translateX(-50%) scale(var(--sq-zoom, 1));
+  transform-origin: 50% 100%;
 }
 .sq-stage--phone .sqm > .mfoot,
 .sq-stage--phone .sqm > .sheet {
-  width: min(100vw, 430px);
+  width: calc(min(100vw, 430px) / var(--sq-zoom, 1));
   padding-bottom: calc(34px + env(safe-area-inset-bottom));
 }
 
@@ -84,13 +89,6 @@ html:has(.sq-stage) body {
   right: 0;
   width: auto;
   transform: none;
-}
-
-/* The shared tab bar under such a screen is shown at the screen's size. */
-.sq-stage--phone.sq-stage--one .sq-chrome > .tabbar {
-  bottom: calc(20px * var(--sq-zoom, 1) + env(safe-area-inset-bottom));
-  transform: translateX(-50%) scale(var(--sq-zoom, 1));
-  transform-origin: 50% 100%;
 }
 
 /* Controls: what can be pressed shows it, and a field one types in looks like the box the design drew. */
@@ -281,7 +279,7 @@ html:has(.sq-stage) body {
   padding-bottom: 16px;
 }
 .sq-stage .hs,
-.sq-stage--phone .rw[style*='overflow: hidden'],
+.sq-stage .rw[style*='overflow: hidden'],
 .sq-stage--phone .ctabs {
   overflow-x: auto !important;
   scroll-snap-type: x proximity;
@@ -290,7 +288,7 @@ html:has(.sq-stage) body {
   -webkit-overflow-scrolling: touch;
 }
 .sq-stage .hs::-webkit-scrollbar,
-.sq-stage--phone .rw[style*='overflow: hidden']::-webkit-scrollbar,
+.sq-stage .rw[style*='overflow: hidden']::-webkit-scrollbar,
 .sq-stage--phone .ctabs::-webkit-scrollbar,
 .sq-stage--desk .dside::-webkit-scrollbar,
 .sq-stage--desk .cside::-webkit-scrollbar {
@@ -298,6 +296,11 @@ html:has(.sq-stage) body {
 }
 .sq-stage .hs > * {
   scroll-snap-align: start;
+}
+/* A row of filters that does not fit ends in a fade, not in half a chip, and gives way to what stands next to it. */
+.sq-stage .rw[style*='overflow: hidden'] {
+  min-width: 0;
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
 }
 
 /* ---------------------------------------------------------------------------------------------

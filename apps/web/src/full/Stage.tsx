@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentType, type CSSProperties, type LazyExoticComponent, type MouseEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type CSSProperties, type LazyExoticComponent, type MouseEvent } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { full as copy } from '@/copy/full'
 import { press, runCountdowns } from './behaviors'
@@ -12,12 +12,13 @@ import './stage.css'
 
 /** The fan app turns to its desktop layout from this width, as it did before the Full app design. */
 const DESKTOP_FROM = 1024
-/** The least width a desktop view is drawn for. A narrower window shows it smaller. */
+/** The window a desktop view is drawn for. A narrower or a shorter window shows every page smaller, by one scale. */
 const DESKTOP_WIDTH = 1280
-/** A desktop page up to a quarter taller than the window is shown smaller, whole; a longer one scrolls. */
-const SMALLEST_FIT = 0.75
-/** A phone screen drawn for one window is shown down to this size to fit a shorter one. */
-const SMALLEST_PHONE_FIT = 0.7
+const DESKTOP_HEIGHT = 900
+const SMALLEST_DESKTOP = 0.7
+/** The window a phone view is drawn for. A shorter one shows every screen smaller, by one scale. */
+const PHONE_HEIGHT = 844
+const SMALLEST_PHONE = 0.78
 /** The height of the bar over a step of a flow. */
 const FLOW_BAR = 44
 
@@ -42,6 +43,21 @@ function onResize(notify: () => void) {
 }
 const useWindowWidth = () => useSyncExternalStore(onResize, () => window.innerWidth)
 const useWindowHeight = () => useSyncExternalStore(onResize, () => window.innerHeight)
+
+/**
+ * The height of the window when the browser's own bars are all shown (100svh). A phone browser
+ * hides its bars as a page scrolls, and a scale that followed the window would jump then.
+ */
+let probe: HTMLElement | undefined
+function smallestWindowHeight() {
+  if (!probe) {
+    probe = document.createElement('div')
+    probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none'
+    document.body.append(probe)
+  }
+  return probe.offsetHeight || window.innerHeight
+}
+const useSmallestWindowHeight = () => useSyncExternalStore(onResize, smallestWindowHeight)
 
 /**
  * One screen of the Full app design at /app/<slug>: the phone view in a phone-wide column, the
@@ -88,51 +104,20 @@ export function Stage({ slug }: { slug: string }) {
     else if (typeof taken === 'object') void navigate({ to: '/app/$', params: { _splat: taken.open } })
   }
 
-  // A desktop page fits its window: as wide, and, when the page is only a little taller than the
-  // window, as tall. The page is measured at the size its width asks for, with the window's
-  // height taken away (--sq-room at 0), so what is measured is the page's own height.
+  // One scale for every page on a window, so nothing changes size from one page to the next. A
+  // desktop page is drawn for a 1280 x 900 window and a phone screen for one 844 px tall; a
+  // smaller window shows all of them smaller by the same measure, and a longer page scrolls.
   const height = useWindowHeight()
-  const byWidth = phone ? 1 : Math.min(1, width / DESKTOP_WIDTH)
-  const [fit, setFit] = useState(1)
-  useLayoutEffect(() => {
-    const el = viewRef.current
-    if (!el || phone) return setFit(1)
-    const measure = () => {
-      const frame = el.querySelector(':scope > .sqa')
-      if (!frame) return
-      const shown = el.style.getPropertyValue('--sq-zoom')
-      const room = window.innerHeight - el.getBoundingClientRect().top - window.scrollY
-      el.style.setProperty('--sq-room', '0px')
-      // Smaller means wider, and a wider page is not the same height, so the size is found in a few steps.
-      let whole = 1
-      for (let step = 0; step < 4; step++) {
-        el.style.setProperty('--sq-zoom', String(byWidth * whole))
-        const own = frame.getBoundingClientRect().height
-        if (own <= room + 1) break
-        whole *= room / own
-        if (whole < SMALLEST_FIT) {
-          whole = 1
-          break
-        }
-      }
-      el.style.setProperty('--sq-zoom', shown)
-      el.style.removeProperty('--sq-room')
-      setFit(whole)
-    }
-    measure()
-    // The view arrives after its file does, and its height settles with its fonts and photos.
-    const watch = new ResizeObserver(measure)
-    watch.observe(el)
-    return () => watch.disconnect()
-  }, [phone, byWidth, height, name])
-  // A phone screen drawn for one window is shown smaller in a shorter window, so it fits whole,
-  // with its action bar where the design put it. Under the smallest size it scrolls like any page.
-  const drawnFor = phone ? ONE_WINDOW[name] : undefined
-  const whole = drawnFor ? Math.min(1, (height - (flow ? FLOW_BAR : 0)) / drawnFor) : 0
-  const oneWindow = whole >= SMALLEST_PHONE_FIT
-  const zoom = phone ? (oneWindow ? whole : 1) : byWidth * fit
+  const steady = useSmallestWindowHeight()
+  const bar = flow ? FLOW_BAR : 0
+  const zoom = phone
+    ? Math.max(SMALLEST_PHONE, Math.min(1, (steady - bar) / PHONE_HEIGHT))
+    : Math.max(SMALLEST_DESKTOP, Math.min(1, width / DESKTOP_WIDTH, (height - bar) / DESKTOP_HEIGHT))
+  // A phone screen drawn for one window that fits whole keeps its action bar where the design
+  // put it, at the bottom of the frame; any other page scrolls under a bar on the screen's edge.
+  const oneWindow = phone && ONE_WINDOW[name] !== undefined && PHONE_HEIGHT * zoom <= height - bar + 1
   return (
-    <div className={`sq-stage ${phone ? 'sq-stage--phone' : 'sq-stage--desk'}${oneWindow ? ' sq-stage--one' : ''}`} style={{ '--sq-top': `${flow ? FLOW_BAR : 0}px`, '--sq-zoom': zoom } as CSSProperties}>
+    <div className={`sq-stage ${phone ? 'sq-stage--phone' : 'sq-stage--desk'}${oneWindow ? ' sq-stage--one' : ''}`} style={{ '--sq-top': `${bar}px`, '--sq-zoom': zoom } as CSSProperties}>
       {flow && <FlowBar n={Number(flow[1])} step={Number(flow[2])} />}
       <div ref={viewRef} className="sq-stage__view" onClickCapture={onPress}>
         {Part && chrome.layout !== 'tabs' ? (
