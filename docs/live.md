@@ -8,7 +8,7 @@ Two addresses over one server and one database. What a fan does on a phone shows
 | admin | the platform, the festival, brands, artists, stands | sign in, sign up with the team code, every staff screen, the stand's QR, the big screen |
 | demo (`pnpm deploy:web`) | the presenter | the demo stage; everything stays in that browser |
 
-Both addresses are in `apps/web/live.json`. A screen opened on the wrong address sends the person to the right one.
+The fans' app is at https://sidequest-fans.vercel.app and the team's at https://sidequest-team.vercel.app (both in `apps/web/live.json`). A screen opened on the wrong address sends the person to the right one.
 
 ## Accounts
 
@@ -30,5 +30,5 @@ Then `pnpm deploy:live`.
 
 - The festival clock starts paused on Saturday 21:20. The organizer moves it from **Control room**.
 - The festival starts empty. **Add a demo crowd** fills it with simulated fans, marked as such.
-- A function does not stream: the screens ask for news every 5 seconds, and at once after their own writes.
+- A function does not stream: the screens ask for news every 5 seconds, and at once after their own writes. A read that is a POST must not count as a write, or the screen refreshes forever.
 - A photo is made smaller before it is sent; a clip has to stay under 4 MB (the host's limit).

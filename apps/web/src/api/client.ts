@@ -9,7 +9,6 @@
 // calls the API at VITE_API_URL.
 
 import type { z } from 'zod'
-import { publish } from '@/live/bus'
 import { getFan, getStaffKey, type StaffRole } from '@/session'
 import { httpTransport } from './http'
 import { mockTransport } from './mock'
@@ -42,8 +41,6 @@ async function request<T>(
     console.error(`Response of ${method} ${path} does not match its schema`, parsed.error)
     throw new ApiError('bad_response', `The response of ${method} ${path} has an unexpected shape`, 200)
   }
-  // The screens show a person's own write at once; the server may not stream it back (a serverless host).
-  if (apiMode === 'http' && method !== 'GET') publish({ type: 'wrote' }, { localOnly: true })
   return parsed.data
 }
 
