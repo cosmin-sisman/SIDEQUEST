@@ -31,6 +31,12 @@ The database schema lives in `supabase/migrations/` (tables, row level security,
 `issue_ticket` and `redeem_ticket` functions, storage buckets). Apply the files in order to a new Supabase project.
 `npm run seed` can be run again at any time: it puts the demo back to its starting state (it wipes fan activity).
 
+## Deploy
+
+Production runs on Vercel (project `sidequest-demo`, region `fra1`) and is connected to this repository: a push to
+`main` builds and deploys it. The five variables from `.env.example` are set in the Vercel project. Set
+`DEMO_HINTS=0` there to hide the demo accounts and codes on the sign-in screens.
+
 ## The three sides
 
 | Side | Start at | Sign in |
