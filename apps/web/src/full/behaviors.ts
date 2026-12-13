@@ -77,9 +77,10 @@ function typeCode(box: Element) {
 
 /**
  * Acts on a press. Returns true when a control took it (a link around the control must not also
- * act), a sentence to show when a button took it, and false when the press is not for a control.
+ * act), a sentence to show when a button took it, the screen to open when a row leads to one, and
+ * false when the press is not for a control.
  */
-export function press(target: Element): boolean | string {
+export function press(target: Element): boolean | string | { open: string } {
   const box = target.closest('.otp')
   if (box) {
     typeCode(box)
@@ -179,11 +180,29 @@ export function press(target: Element): boolean | string {
     for (const other of tab.parentElement.children) other.classList.toggle('on', other === tab)
     return true
   }
-  // Whatever else is drawn as something to press and leads nowhere in the design says so: a drawn
-  // button, an underlined word, a row or a card with an arrow.
+  // A door of the streak calendar: today's opens, a later one says when.
+  const door = target.closest('.door')
+  if (door) {
+    if (door.classList.contains('lock')) return copy.doorLocked
+    return door.classList.replace('now', 'done') ? copy.doorOpened : true
+  }
+  // Whatever else is drawn as something to press and is no link in the design: a drawn button, an
+  // underlined word, a row or a card with an arrow. A few have one screen they plainly open; the
+  // rest say that the demo simulates them.
   if (target.closest('a')) return false
   const drawn = target.closest('.bt, .ib, .u') ?? [...ancestors(target)].find((el) => el.matches('.lr, .card') && el.querySelector(ARROW))
-  return drawn ? copy.simulated((drawn.getAttribute('aria-label') ?? drawn.textContent ?? '').trim().slice(0, 40)) : false
+  if (!drawn) return false
+  const label = (drawn.getAttribute('aria-label') ?? drawn.textContent ?? '').trim()
+  const opens = Object.entries(OPENS).find(([start]) => label.startsWith(start))
+  return opens ? { open: opens[1] } : copy.simulated(label.slice(0, 40))
+}
+
+/** The rows the design draws with an arrow and no link, and the screen each plainly opens. */
+const OPENS: Record<string, string> = {
+  'Terms and privacy policy': 'privacy',
+  'The Blue Heron mural': 'map',
+  'Paper Boats mural': 'map',
+  'Why was my photo sent to review': 'outcome/review',
 }
 
 /** The arrow at the end of a row that opens something. */

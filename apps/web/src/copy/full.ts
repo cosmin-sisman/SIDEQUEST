@@ -32,6 +32,8 @@ export const full = {
     'Ask for a restock': 'Restock asked for',
     'Send the link to my phone': 'Link sent to your phone',
   },
+  doorOpened: 'Door opened. Your streak holds.',
+  doorLocked: 'This door opens on its day.',
   /** A button whose action the demo does not carry out says so. */
   simulated: (action: string) => `${action}: simulated in this demo`,
   flowBar: {

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentType, type CSSProperties, type LazyExoticComponent, type MouseEvent } from 'react'
+import { useNavigate } from '@tanstack/react-router'
 import { full as copy } from '@/copy/full'
 import { press, runCountdowns } from './behaviors'
 import { PARTS } from './chrome'
@@ -67,6 +68,7 @@ export function Stage({ slug }: { slug: string }) {
   const viewRef = useRef<HTMLDivElement>(null)
   useEffect(() => (viewRef.current ? runCountdowns(viewRef.current) : undefined), [])
 
+  const navigate = useNavigate()
   // What a pressed button says, for a moment. It goes away with the screen it was said on.
   const [said, setSaid] = useState<{ text: string; slug: string } | null>(null)
   useEffect(() => {
@@ -79,6 +81,7 @@ export function Stage({ slug }: { slug: string }) {
     // A control inside a link (a switch on a row that opens a screen) takes the press for itself.
     if (taken) event.preventDefault()
     if (typeof taken === 'string') setSaid({ text: taken, slug })
+    else if (typeof taken === 'object') void navigate({ to: '/app/$', params: { _splat: taken.open } })
   }
 
   // A desktop page fits its window: as wide, and, when the page is only a little taller than the

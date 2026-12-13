@@ -169,3 +169,15 @@ describe('what is drawn to be pressed and leads nowhere', () => {
     expect(press(at('linked'))).toBe(false)
   })
 })
+
+describe('a door of the streak calendar and a row that opens a screen', () => {
+  it("opens today's door, says when a later one opens, and names the screen of a row that has one", () => {
+    document.body.innerHTML = `<div class="sqa"><span class="door now" id="today">13</span><span class="door lock" id="later">14</span>
+      <div class="lr" id="terms"><span>Terms and privacy policy</span><svg><path d="M9 5l7 7-7 7"></path></svg></div></div>`
+    const at = (id: string) => document.getElementById(id)!
+    expect(press(at('today'))).toBe('Door opened. Your streak holds.')
+    expect(at('today').className).toBe('door done')
+    expect(press(at('later'))).toBe('This door opens on its day.')
+    expect(press(at('terms'))).toEqual({ open: 'privacy' })
+  })
+})
