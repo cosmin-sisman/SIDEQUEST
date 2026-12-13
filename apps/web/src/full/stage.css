@@ -84,6 +84,14 @@ html:has(.sq-stage) body {
 .sq-stage .rad,
 .sq-stage .otp,
 .sq-stage .sg > span,
+.sq-stage .sqa .bt,
+.sq-stage .sqa .ib,
+.sq-stage .sqa .u,
+.sq-stage .sqa .ctab,
+.sq-stage .sqa span.av.ring ~ span.av,
+.sq-stage .sqa .gr > div.ph,
+.sq-stage .sqa .card:has(path[d='M9 5l7 7-7 7']),
+.sq-stage .sqa .lr:has(path[d='M9 5l7 7-7 7']),
 .sq-stage .lr:has(> .tg, > .rad),
 .sq-stage .rw:has(> .tg, > .ck, > .rad) {
   cursor: pointer;

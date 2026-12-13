@@ -150,3 +150,22 @@ describe('the picks of a Full app screen', () => {
     expect(button.classList.contains('off')).toBe(true)
   })
 })
+
+describe('what is drawn to be pressed and leads nowhere', () => {
+  it('moves the mark of the console tabs, and says so for a drawn button, an underlined word and a row with an arrow', () => {
+    document.body.innerHTML = `<div class="sqa">
+      <div class="ctabs"><span class="ctab on">Overview</span><span class="ctab" id="proofs">Proofs</span></div>
+      <span class="bt" id="drawn">Export</span><span class="u" id="terms">Terms</span>
+      <div class="lr" id="row"><span id="row-text">Language</span><svg><path d="M9 5l7 7-7 7"></path></svg></div>
+      <div class="lr"><span id="plain">Version 2.4</span></div>
+      <a class="lr" href="/app/help"><span id="linked">Help</span><svg><path d="M9 5l7 7-7 7"></path></svg></a></div>`
+    const at = (id: string) => document.getElementById(id)!
+    expect(press(at('proofs'))).toBe(true)
+    expect(at('proofs').classList.contains('on')).toBe(true)
+    expect(press(at('drawn'))).toBe('Export: simulated in this demo')
+    expect(press(at('terms'))).toBe('Terms: simulated in this demo')
+    expect(press(at('row-text'))).toBe('Language: simulated in this demo')
+    expect(press(at('plain'))).toBe(false)
+    expect(press(at('linked'))).toBe(false)
+  })
+})

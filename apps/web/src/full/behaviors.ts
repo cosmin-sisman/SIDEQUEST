@@ -173,7 +173,23 @@ export function press(target: Element): boolean | string {
     }
     return done
   }
-  return false
+  // The tabs over a page of the console: the mark moves to the pressed one.
+  const tab = target.closest('.ctab')
+  if (tab?.parentElement && !tab.matches('a')) {
+    for (const other of tab.parentElement.children) other.classList.toggle('on', other === tab)
+    return true
+  }
+  // Whatever else is drawn as something to press and leads nowhere in the design says so: a drawn
+  // button, an underlined word, a row or a card with an arrow.
+  if (target.closest('a')) return false
+  const drawn = target.closest('.bt, .ib, .u') ?? [...ancestors(target)].find((el) => el.matches('.lr, .card') && el.querySelector(ARROW))
+  return drawn ? copy.simulated((drawn.getAttribute('aria-label') ?? drawn.textContent ?? '').trim().slice(0, 40)) : false
+}
+
+/** The arrow at the end of a row that opens something. */
+const ARROW = 'path[d="M9 5l7 7-7 7"]'
+function* ancestors(el: Element) {
+  for (let at: Element | null = el; at && !at.classList.contains('sqa'); at = at.parentElement) yield at
 }
 
 /** The texts of the design that are a countdown: a code that expires, a quiz question, a live moment about to start. */
