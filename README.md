@@ -148,7 +148,7 @@ those end with the line "Generated with Claude Code".
 | [2 · Frontend complet pe date mock](https://github.com/cosmin-sisman/SIDEQUEST/milestone/2?closed=1) | the demo path in one browser on mock data: the fan, the stand tablet, the console | closed, 21 items |
 | [3 · Backend live între dispozitive](https://github.com/cosmin-sisman/SIDEQUEST/milestone/3?closed=1) | the domain kernel and the NestJS API that hosts it, with SSE and Postgres, and a public link for phones | closed, 10 items |
 | [4 · Brand, AI și simulator](https://github.com/cosmin-sisman/SIDEQUEST/milestone/4?closed=1) | the brand panel with a summary written by AI, the crowd simulator, fraud flags | closed, 6 items |
-| [5 · Repetiție și predare](https://github.com/cosmin-sisman/SIDEQUEST/milestone/5?closed=1) | the demo runbook, the pitch, the release and the hand-in | open until the hand-in is sent |
+| [5 · Repetiție și predare](https://github.com/cosmin-sisman/SIDEQUEST/milestone/5?closed=1) | the demo runbook, the pitch, the release and the hand-in | closed after the hand-in |
 | [6 · Ecranele din Figma](https://github.com/cosmin-sisman/SIDEQUEST/milestone/6?closed=1) | the artist panel, the night recap, the quest editor, the zone map, the fan desktop layout, the staff hub, the fan copilot, the campaign assistant, UGC missions and recaps | closed, 26 items |
 | [7 · Aplicația funcțională pe Next.js și Supabase](https://github.com/cosmin-sisman/SIDEQUEST/milestone/7?closed=1) | the Next.js app on Supabase: 16 issues, grouped by zone, closed by one pull request | closed, 17 items |
 | [8 · După predare](https://github.com/cosmin-sisman/SIDEQUEST/milestone/8) | what was left out of the hand-in, written down as open issues | open, 3 issues |
