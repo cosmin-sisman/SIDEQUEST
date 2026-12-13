@@ -1,0 +1,134 @@
+/* App-level rules on top of app/design.css (generated from the design; do not edit that file). */
+html, body { margin: 0; background: #100c24; color: #f7f3ea; }
+body { font-family: 'DM Sans', sans-serif; -webkit-font-smoothing: antialiased; }
+
+/* One screen per breakpoint: phone design below 1100px, desktop design above. */
+.rsp-m { display: block; }
+.rsp-d { display: none; }
+@media (min-width: 1100px) {
+  .rsp-m { display: none; }
+  .rsp-d { display: block; }
+}
+
+/* The design frames are fixed artboards (390x844 phone, 1440x900 desktop). In the app the frame is the
+   viewport: nothing forces a page taller than the screen, long content scrolls inside the frame. */
+.sqa * { scrollbar-width: thin; scrollbar-color: #3a3368 transparent; }
+
+/* Phone */
+.sqa.sqm { width: 100% !important; max-width: 480px; margin: 0 auto; min-height: 100dvh !important; height: auto !important; }
+.sqa.sqm[style*=";height:844px"], .sqa.sqm[style*="; height: 844px"] { height: 100dvh !important; min-height: 600px !important; }
+.sqa.sqm [style*="min-height:844px"], .sqa.sqm [style*="min-height: 844px"],
+.sqa.sqm [style*="min-height:851px"], .sqa.sqm [style*="min-height: 851px"],
+.sqa.sqm [style*="min-height:856px"], .sqa.sqm [style*="min-height: 856px"],
+.sqa.sqm [style*="min-height:882px"], .sqa.sqm [style*="min-height: 882px"],
+.sqa.sqm [style*="min-height:889px"], .sqa.sqm [style*="min-height: 889px"],
+.sqa.sqm [style*="min-height:903px"], .sqa.sqm [style*="min-height: 903px"],
+.sqa.sqm [style*="min-height:917px"], .sqa.sqm [style*="min-height: 917px"],
+.sqa.sqm [style*="min-height:927px"], .sqa.sqm [style*="min-height: 927px"],
+.sqa.sqm [style*="min-height:928px"], .sqa.sqm [style*="min-height: 928px"],
+.sqa.sqm [style*="min-height:930px"], .sqa.sqm [style*="min-height: 930px"],
+.sqa.sqm [style*="min-height:951px"], .sqa.sqm [style*="min-height: 951px"],
+.sqa.sqm [style*="min-height:960px"], .sqa.sqm [style*="min-height: 960px"],
+.sqa.sqm [style*="min-height:962px"], .sqa.sqm [style*="min-height: 962px"],
+.sqa.sqm [style*="min-height:977px"], .sqa.sqm [style*="min-height: 977px"],
+.sqa.sqm [style*="min-height:983px"], .sqa.sqm [style*="min-height: 983px"],
+.sqa.sqm [style*="min-height:985px"], .sqa.sqm [style*="min-height: 985px"],
+.sqa.sqm [style*="min-height:1055px"], .sqa.sqm [style*="min-height: 1055px"],
+.sqa.sqm [style*="min-height:1096px"], .sqa.sqm [style*="min-height: 1096px"],
+.sqa.sqm [style*="min-height:1105px"], .sqa.sqm [style*="min-height: 1105px"],
+.sqa.sqm [style*="min-height:1108px"], .sqa.sqm [style*="min-height: 1108px"],
+.sqa.sqm [style*="min-height:1109px"], .sqa.sqm [style*="min-height: 1109px"],
+.sqa.sqm [style*="min-height:1183px"], .sqa.sqm [style*="min-height: 1183px"],
+.sqa.sqm [style*="min-height:1196px"], .sqa.sqm [style*="min-height: 1196px"],
+.sqa.sqm [style*="min-height:1201px"], .sqa.sqm [style*="min-height: 1201px"],
+.sqa.sqm [style*="min-height:1231px"], .sqa.sqm [style*="min-height: 1231px"],
+.sqa.sqm [style*="min-height:1236px"], .sqa.sqm [style*="min-height: 1236px"],
+.sqa.sqm [style*="min-height:1269px"], .sqa.sqm [style*="min-height: 1269px"],
+.sqa.sqm [style*="min-height:1273px"], .sqa.sqm [style*="min-height: 1273px"],
+.sqa.sqm [style*="min-height:1275px"], .sqa.sqm [style*="min-height: 1275px"],
+.sqa.sqm [style*="min-height:1287px"], .sqa.sqm [style*="min-height: 1287px"],
+.sqa.sqm [style*="min-height:1295px"], .sqa.sqm [style*="min-height: 1295px"],
+.sqa.sqm [style*="min-height:1310px"], .sqa.sqm [style*="min-height: 1310px"],
+.sqa.sqm [style*="min-height:1317px"], .sqa.sqm [style*="min-height: 1317px"],
+.sqa.sqm [style*="min-height:1352px"], .sqa.sqm [style*="min-height: 1352px"],
+.sqa.sqm [style*="min-height:1353px"], .sqa.sqm [style*="min-height: 1353px"],
+.sqa.sqm [style*="min-height:1359px"], .sqa.sqm [style*="min-height: 1359px"],
+.sqa.sqm [style*="min-height:1382px"], .sqa.sqm [style*="min-height: 1382px"],
+.sqa.sqm [style*="min-height:1410px"], .sqa.sqm [style*="min-height: 1410px"],
+.sqa.sqm [style*="min-height:1434px"], .sqa.sqm [style*="min-height: 1434px"],
+.sqa.sqm [style*="min-height:1452px"], .sqa.sqm [style*="min-height: 1452px"],
+.sqa.sqm [style*="min-height:1459px"], .sqa.sqm [style*="min-height: 1459px"],
+.sqa.sqm [style*="min-height:1494px"], .sqa.sqm [style*="min-height: 1494px"],
+.sqa.sqm [style*="min-height:1505px"], .sqa.sqm [style*="min-height: 1505px"],
+.sqa.sqm [style*="min-height:1509px"], .sqa.sqm [style*="min-height: 1509px"],
+.sqa.sqm [style*="min-height:1542px"], .sqa.sqm [style*="min-height: 1542px"],
+.sqa.sqm [style*="min-height:1575px"], .sqa.sqm [style*="min-height: 1575px"],
+.sqa.sqm [style*="min-height:1611px"], .sqa.sqm [style*="min-height: 1611px"],
+.sqa.sqm [style*="min-height:1624px"], .sqa.sqm [style*="min-height: 1624px"],
+.sqa.sqm [style*="min-height:1634px"], .sqa.sqm [style*="min-height: 1634px"],
+.sqa.sqm [style*="min-height:1641px"], .sqa.sqm [style*="min-height: 1641px"],
+.sqa.sqm [style*="min-height:1760px"], .sqa.sqm [style*="min-height: 1760px"],
+.sqa.sqm [style*="min-height:1822px"], .sqa.sqm [style*="min-height: 1822px"],
+.sqa.sqm [style*="min-height:1848px"], .sqa.sqm [style*="min-height: 1848px"],
+.sqa.sqm [style*="min-height:1893px"], .sqa.sqm [style*="min-height: 1893px"],
+.sqa.sqm [style*="min-height:1923px"], .sqa.sqm [style*="min-height: 1923px"],
+.sqa.sqm [style*="min-height:1942px"], .sqa.sqm [style*="min-height: 1942px"],
+.sqa.sqm [style*="min-height:1997px"], .sqa.sqm [style*="min-height: 1997px"],
+.sqa.sqm [style*="min-height:2190px"], .sqa.sqm [style*="min-height: 2190px"],
+.sqa.sqm [style*="min-height:2274px"], .sqa.sqm [style*="min-height: 2274px"],
+.sqa.sqm [style*="min-height:2598px"], .sqa.sqm [style*="min-height: 2598px"] { min-height: 100dvh !important; }
+.sqa.sqm [style*=";height:844px"], .sqa.sqm [style*="; height: 844px"], .sqa.sqm [style^="height:844px"], .sqa.sqm [style^="height: 844px"] { height: 100dvh !important; }
+.sqa.sqm .tabbar { position: fixed; left: max(16px, calc(50% - 224px)); right: max(16px, calc(50% - 224px)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 30; }
+.sqa.sqm .mfoot { position: fixed; left: max(0px, calc(50% - 240px)); right: max(0px, calc(50% - 240px)); bottom: 0; z-index: 20; }
+
+/* Desktop: the frame is exactly the viewport; sidebars stay put, the main column scrolls. */
+.sqa.sqd { width: 100% !important; min-width: 0 !important; height: 100dvh; min-height: 0 !important; overflow-x: hidden; overflow-y: auto; }
+.sqa.sqd .dsh, .sqa.sqd .csh, .sqa.sqd .fsh { height: 100dvh; min-height: 0 !important; }
+.sqa.sqd .dsh > *, .sqa.sqd .csh > *, .sqa.sqd .fsh > * { min-height: 0 !important; overflow-x: hidden; overflow-y: auto; }
+.sqa.sqd [style*="min-height:819px"], .sqa.sqd [style*="min-height: 819px"],
+.sqa.sqd [style*="min-height:844px"], .sqa.sqd [style*="min-height: 844px"],
+.sqa.sqd [style*="min-height:900px"], .sqa.sqd [style*="min-height: 900px"],
+.sqa.sqd [style*="min-height:902px"], .sqa.sqd [style*="min-height: 902px"],
+.sqa.sqd [style*="min-height:905px"], .sqa.sqd [style*="min-height: 905px"],
+.sqa.sqd [style*="min-height:921px"], .sqa.sqd [style*="min-height: 921px"],
+.sqa.sqd [style*="min-height:938px"], .sqa.sqd [style*="min-height: 938px"],
+.sqa.sqd [style*="min-height:949px"], .sqa.sqd [style*="min-height: 949px"],
+.sqa.sqd [style*="min-height:957px"], .sqa.sqd [style*="min-height: 957px"],
+.sqa.sqd [style*="min-height:959px"], .sqa.sqd [style*="min-height: 959px"],
+.sqa.sqd [style*="min-height:962px"], .sqa.sqd [style*="min-height: 962px"],
+.sqa.sqd [style*="min-height:963px"], .sqa.sqd [style*="min-height: 963px"],
+.sqa.sqd [style*="min-height:978px"], .sqa.sqd [style*="min-height: 978px"],
+.sqa.sqd [style*="min-height:980px"], .sqa.sqd [style*="min-height: 980px"],
+.sqa.sqd [style*="min-height:990px"], .sqa.sqd [style*="min-height: 990px"],
+.sqa.sqd [style*="min-height:1004px"], .sqa.sqd [style*="min-height: 1004px"],
+.sqa.sqd [style*="min-height:1006px"], .sqa.sqd [style*="min-height: 1006px"],
+.sqa.sqd [style*="min-height:1035px"], .sqa.sqd [style*="min-height: 1035px"],
+.sqa.sqd [style*="min-height:1037px"], .sqa.sqd [style*="min-height: 1037px"],
+.sqa.sqd [style*="min-height:1049px"], .sqa.sqd [style*="min-height: 1049px"],
+.sqa.sqd [style*="min-height:1050px"], .sqa.sqd [style*="min-height: 1050px"],
+.sqa.sqd [style*="min-height:1063px"], .sqa.sqd [style*="min-height: 1063px"],
+.sqa.sqd [style*="min-height:1067px"], .sqa.sqd [style*="min-height: 1067px"],
+.sqa.sqd [style*="min-height:1079px"], .sqa.sqd [style*="min-height: 1079px"],
+.sqa.sqd [style*="min-height:1113px"], .sqa.sqd [style*="min-height: 1113px"],
+.sqa.sqd [style*="min-height:1129px"], .sqa.sqd [style*="min-height: 1129px"],
+.sqa.sqd [style*="min-height:1139px"], .sqa.sqd [style*="min-height: 1139px"],
+.sqa.sqd [style*="min-height:1166px"], .sqa.sqd [style*="min-height: 1166px"],
+.sqa.sqd [style*="min-height:1191px"], .sqa.sqd [style*="min-height: 1191px"],
+.sqa.sqd [style*="min-height:1205px"], .sqa.sqd [style*="min-height: 1205px"],
+.sqa.sqd [style*="min-height:1211px"], .sqa.sqd [style*="min-height: 1211px"],
+.sqa.sqd [style*="min-height:1222px"], .sqa.sqd [style*="min-height: 1222px"],
+.sqa.sqd [style*="min-height:1348px"], .sqa.sqd [style*="min-height: 1348px"],
+.sqa.sqd [style*="min-height:1429px"], .sqa.sqd [style*="min-height: 1429px"] { min-height: 100% !important; }
+.sqa.sqd [style*=";height:844px"], .sqa.sqd [style*="; height: 844px"], .sqa.sqd [style^="height:844px"], .sqa.sqd [style^="height: 844px"] { height: min(844px, calc(100dvh - 48px)) !important; }
+
+/* Real form controls inside the drawn fields. */
+.sqa input, .sqa textarea, .sqa select { font: inherit; color: inherit; background: transparent; border: 0; outline: 0; min-width: 0; padding: 0; margin: 0; }
+.sqa input::placeholder, .sqa textarea::placeholder { color: #a9a3c9; opacity: .7; }
+.sqa select option { color: #100c24; }
+.sqa button { font: inherit; cursor: pointer; }
+.sqa button:disabled { opacity: .5; cursor: default; }
+.sqa form { margin: 0; }
+.sqa .err { color: #ff8a73; font-size: 13px; font-weight: 600; }
+.sqa .ok { color: #3ddc84; font-size: 13px; font-weight: 600; }
+.sq-demo { border: 1px dashed #3a3368; border-radius: 14px; padding: 10px 12px; font-size: 13px; color: #a9a3c9; }
+.sq-demo b { color: #d4ff3a; font-family: 'JetBrains Mono', monospace; }
