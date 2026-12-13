@@ -1,94 +1,73 @@
 import Link from "next/link";
+import { SignInForm } from "@/features/crew/SignInForm";
+import { SignOutButton } from "@/features/crew/parts";
+import { Ic, Logo, P } from "@/features/crew/ui";
+
+export type KSignInProps = {
+  event: string;
+  shift: { name: string; role: string; stand: string; standCode: string } | null;
+  hints: { name: string; role: string; code: string; pin: string }[] | null;
+};
+
+export function CrewHints({ hints }: { hints: KSignInProps["hints"] }) {
+  if (!hints) return null;
+  return (
+    <div className="sq-demo" style={{ marginTop: "20px" }}>
+      Demo stands:{" "}
+      {hints.length
+        ? hints.map((h, i) => (
+            <span key={h.code + h.pin}>
+              {i ? ", " : ""}
+              <b>{h.code}</b> PIN <b>{h.pin}</b> ({h.name})
+            </span>
+          ))
+        : "none seeded yet."}
+    </div>
+  );
+}
+
+export function ShiftCard({ shift }: { shift: NonNullable<KSignInProps["shift"]> }) {
+  return (
+    <div className="col g14" style={{ marginTop: "24px" }}>
+      <div className="card rw g12" style={{ padding: "12px 14px" }}>
+        <span className="av" aria-hidden="true" style={{ width: "40px", height: "40px", background: "#ffc83a", fontSize: "16px" }}>
+          {shift.name.slice(0, 1).toUpperCase()}
+        </span>
+        <span className="col f1">
+          <span className="b">{`${shift.name}, ${shift.role === "crew_lead" ? "stand lead" : "crew"}`}</span>
+          <span className="mut f13">{`${shift.stand}, ${shift.standCode}`}</span>
+        </span>
+        <span className="cp sm ok">Can scan and hand out</span>
+      </div>
+      <Link className="bt full" href="/crew/scan">
+        <Ic d={P.scan} />
+        Back to scanning
+      </Link>
+      <SignOutButton className="bt sec full" />
+    </div>
+  );
+}
 
 // Design: design-ref/SqKSignInM.dc.html (phone, 390)
-export default function SqKSignInM() {
+export default function SqKSignInM({ shift, hints }: KSignInProps) {
   return (
     <div className="sqa sqm" style={{ width: "390px", minHeight: "844px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "132px" }}>
       <div className="mhd">
-        <span className="rw g10">
-          <span className="it" style={{ width: "30px", height: "30px", borderRadius: "9px", background: "#d4ff3a" }}>
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#100c24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 3l1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8z" />
-            </svg>
-          </span>
-          <span className="dsp" style={{ fontSize: "19px", color: "#f7f3ea" }}>
-            sidequest
-          </span>
-        </span>
-        <span className="cp vio">
-          Crew
-        </span>
+        <Logo box={30} font={19} />
+        <span className="cp vio">Crew</span>
       </div>
-      <div className="px" style={{ paddingTop: "36px" }}>
+      <div className="px" style={{ paddingTop: "clamp(16px, 4dvh, 36px)" }}>
         <div className="col g8">
-          <h1 className="dsp f36">
-            Start your shift
-          </h1>
-          <p className="mut f16">
-            Type the code of your stand and your own PIN.
-          </p>
+          <h1 className="dsp f36">{shift ? "Your shift" : "Start your shift"}</h1>
+          <p className="mut f16">{shift ? "You are signed in at this stand." : "Type the code of your stand and your own PIN."}</p>
         </div>
-        <div className="col g14" style={{ marginTop: "24px" }}>
-          <div className="fld">
-            <span className="lab">
-              Stand code
-            </span>
-            <div className="inp on">
-              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a9a3c9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4 9l1.500-5h13L20 9M4 9v11h16V9M4 9c0 3 4 3 4 0 0 3 4 3 4 0 0 3 4 3 4 0 0 3 4 3 4 0M10 20v-6h4v6" />
-              </svg>
-              <span className="f1">
-                BRISA-02
-              </span>
-            </div>
-            <span className="f12 mut">
-              Brisa stand, next to the Small Stage
-            </span>
-          </div>
-          <div className="fld">
-            <span className="lab">
-              Your PIN
-            </span>
-            <div className="rw g8 jc">
-              <span className="otp mono" style={{ width: "62px" }}>
-                4
-              </span>
-              <span className="otp mono" style={{ width: "62px" }}>
-                8
-              </span>
-              <span className="otp mono" style={{ width: "62px" }}>
-                2
-              </span>
-              <span className="otp mono" style={{ width: "62px" }}>
-                1
-              </span>
-            </div>
-          </div>
-        </div>
-        <div className="card rw g12" style={{ padding: "12px 14px", marginTop: "20px" }}>
-          <span className="av" aria-hidden="true" style={{ width: "40px", height: "40px", background: "#ffc83a", fontSize: "16px" }}>
-            T
-          </span>
-          <span className="col f1">
-            <span className="b">
-              Tudor, crew
-            </span>
-            <span className="mut f13">
-              Shift 18:00 to 02:00
-            </span>
-          </span>
-          <span className="cp sm ok">
-            Can scan and hand out
-          </span>
-        </div>
-      </div>
-      <div className="mfoot">
-        <Link className="bt full" href="/crew/scan">
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2" />
-          </svg>
-          Start scanning
-        </Link>
+        {shift ? (
+          <ShiftCard shift={shift} />
+        ) : (
+          <SignInForm otp={62} footer>
+            <CrewHints hints={hints} />
+          </SignInForm>
+        )}
       </div>
     </div>
   );

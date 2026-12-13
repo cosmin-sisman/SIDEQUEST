@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { FanSidebar } from "@/components/shell/FanSidebar";
 
+import type { Account } from "@/features/auth/queries";
+import { DeleteForm } from "@/features/auth/client";
+import { deleteAccount } from "@/features/auth/actions";
 // Design: design-ref/SqDelete2D.dc.html (desktop, 1440)
-export default function SqDelete2D() {
+export default function SqDelete2D({ a }: { a: Account }) {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", minHeight: "900px" }}>
       <div className="dsh" style={{ minHeight: "900px" }}>
@@ -23,11 +26,11 @@ export default function SqDelete2D() {
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d4ff3a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22c4 0 7-2.8 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4.2 3 7 7 7z" />
               </svg>
-              6
+              {a.streak}
             </Link>
             <Link className="cp lg sur mono" href="/shop">
               <span className="lime">
-                640
+                {a.pointsText}
               </span>
               {" pts"}
             </Link>
@@ -105,70 +108,7 @@ export default function SqDelete2D() {
                     One last check, then your account is scheduled for deletion.
                   </p>
                 </div>
-                <div className="col g8">
-                  <span className="lab">
-                    Why are you leaving? It helps us fix things.
-                  </span>
-                  <div className="card">
-                    <div className="lr">
-                      <span className="rad">
-                        <i />
-                      </span>
-                      <span className="f1 ">
-                        Too many notifications
-                      </span>
-                    </div>
-                    <div className="lr">
-                      <span className="rad on">
-                        <i />
-                      </span>
-                      <span className="f1 b">
-                        I do not go to events anymore
-                      </span>
-                    </div>
-                    <div className="lr">
-                      <span className="rad">
-                        <i />
-                      </span>
-                      <span className="f1 ">
-                        I am worried about my data
-                      </span>
-                    </div>
-                    <div className="lr">
-                      <span className="rad">
-                        <i />
-                      </span>
-                      <span className="f1 ">
-                        Something else
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <div className="gr c2">
-                  <div className="fld">
-                    <span className="lab">
-                      Type DELETE to continue
-                    </span>
-                    <div className="inp err">
-                      <span className="f1">
-                        DELETE
-                      </span>
-                    </div>
-                  </div>
-                  <div className="fld">
-                    <span className="lab">
-                      Code we sent to ana@example.com
-                    </span>
-                    <div className="inp">
-                      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a9a3c9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M3 6h18v12H3zM3 7l9 7 9-7" />
-                      </svg>
-                      <span className="f1">
-                        4 8 2 1 9 3
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                <DeleteForm action={deleteAccount} reasons={["Too many notifications", "I do not go to events anymore", "I am worried about my data", "Something else"]} footClass="rw g10" />
                 <div className="card rw g12 as" style={{ padding: "14px 16px", background: "rgba(255,90,90,.08)", borderColor: "rgba(255,90,90,.4)" }}>
                   <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff5a5a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M12 3l10 17H2zM12 10v4M12 17v.5" />
@@ -176,18 +116,12 @@ export default function SqDelete2D() {
                   <span className="f1 f14">
                     {"You are signed out everywhere today. We erase everything on "}
                     <span className="b">
-                      9 August
+                      {a.deleteDate}
                     </span>
                     . Sign in before then to stop it.
                   </span>
                 </div>
                 <div className="rw g12">
-                  <Link className="bt md danger" href="/settings/deleted">
-                    Delete my account
-                  </Link>
-                  <Link className="bt md sec" href="/profile">
-                    Cancel
-                  </Link>
                 </div>
               </div>
             </div>

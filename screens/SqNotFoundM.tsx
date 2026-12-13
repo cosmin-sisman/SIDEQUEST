@@ -16,7 +16,7 @@ export default function SqNotFoundM() {
           </span>
         </span>
       </div>
-      <div className="col jc" style={{ height: "600px", padding: "0 28px" }}>
+      <div className="col jc" style={{ minHeight: "calc(100dvh - 262px)", padding: "0 28px" }}>
         <div className="col ac tc g16">
           <span className="mono lime" style={{ fontSize: "104px", lineHeight: ".9" }}>
             404

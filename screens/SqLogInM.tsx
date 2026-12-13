@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { EmailForm } from "@/features/auth/client";
+import { startLogin } from "@/features/auth/actions";
 // Design: design-ref/SqLogInM.dc.html (phone, 390)
 export default function SqLogInM() {
   return (
@@ -20,45 +22,7 @@ export default function SqLogInM() {
             Enter your email and we send you a code.
           </p>
         </div>
-        <div className="col g14" style={{ marginTop: "26px" }}>
-          <div className="fld">
-            <span className="lab">
-              Email
-            </span>
-            <div className="inp on">
-              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a9a3c9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 6h18v12H3zM3 7l9 7 9-7" />
-              </svg>
-              <span className="f1">
-                ana@example.com
-              </span>
-            </div>
-          </div>
-          <Link className="bt full" href="/verify" style={{ marginTop: "6px" }}>
-            Send me a code
-          </Link>
-        </div>
-        <div className="rw g12" style={{ margin: "22px 0" }}>
-          <span className="hr f1" />
-          <span className="mut f13">
-            or
-          </span>
-          <span className="hr f1" />
-        </div>
-        <div className="col g10">
-          <Link className="bt full sec" href="/verify">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M7 3h10v18H7zM11 18h2" />
-            </svg>
-            Continue with your phone number
-          </Link>
-          <Link className="bt full sec" href="/today">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M7 19c1-2 1.500-4 1.500-7a3.500 3.500 0 0 1 7 0c0 3-.300 5.500-1 8M12 12c0 3-.500 6-2 9M5 15c.300-1 .500-2 .500-3a6.500 6.500 0 0 1 13 0c0 1.500 0 3-.300 4.500M8 5.600A8 8 0 0 1 12 4.500" />
-            </svg>
-            Use a passkey
-          </Link>
-        </div>
+        <EmailForm mode="login" action={startLogin} style={{ marginTop: "26px" }} />
         <p className="mut f14 tc" style={{ marginTop: "24px" }}>
           {"New here? "}
           <Link className="b txt u" href="/signup">

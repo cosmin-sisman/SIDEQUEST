@@ -1,7 +1,8 @@
 import Link from "next/link";
 
+import type { Account } from "@/features/auth/queries";
 // Design: design-ref/SqDelete1M.dc.html (phone, 390)
-export default function SqDelete1M() {
+export default function SqDelete1M({ a }: { a: Account }) {
   return (
     <div className="sqa sqm" style={{ width: "390px", minHeight: "985px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "132px" }}>
       <div className="mhd" style={{  }}>
@@ -40,7 +41,7 @@ export default function SqDelete1M() {
               </span>
               <span className="col f1">
                 <span className="b">
-                  2,180 XP and your Silver level
+                  {`${a.xpText} XP and your ${a.level.name} level`}
                 </span>
                 <span className="mut f13">
                   Levels cannot be restored later
@@ -55,10 +56,10 @@ export default function SqDelete1M() {
               </span>
               <span className="col f1">
                 <span className="b">
-                  640 points and 3 unused prizes
+                  {`${a.pointsText} points and ${a.prizeCount} unused ${a.prizeCount === 1 ? "prize" : "prizes"}`}
                 </span>
                 <span className="mut f13">
-                  A free espresso, a Brisa can, 15% off at Nord
+                  {a.prizesText}
                 </span>
               </span>
             </div>
@@ -70,7 +71,7 @@ export default function SqDelete1M() {
               </span>
               <span className="col f1">
                 <span className="b">
-                  A 6 day streak and 4 badges
+                  {`A ${a.streak} day streak and ${a.badgeCount} badges`}
                 </span>
               </span>
             </div>
@@ -83,7 +84,7 @@ export default function SqDelete1M() {
               </span>
               <span className="col f1">
                 <span className="b">
-                  4 friends and your place on the leaderboard
+                  {`${a.friendCount} ${a.friendCount === 1 ? "friend" : "friends"} and your place on the leaderboard`}
                 </span>
               </span>
             </div>

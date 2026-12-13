@@ -18,7 +18,7 @@ export default function SqExpiredD() {
           </span>
         </Link>
       </div>
-      <div style={{ minHeight: "900px", display: "flex", alignItems: "center", justifyContent: "center", padding: "96px 40px 64px" }}>
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "88px 40px 40px" }}>
         <div style={{ width: "100%", maxWidth: "620px" }}>
           <div className="col ac tc g16">
             <span className="it glow" style={{ width: "112px", height: "112px", borderRadius: "99px", background: "#ffc83a" }}>
@@ -37,8 +37,8 @@ export default function SqExpiredD() {
             <Link className="bt md" href="/login">
               Log in again
             </Link>
-            <Link className="bt md sec" href="/help">
-              Get help
+            <Link className="bt md sec" href="/rewards">
+              Your rewards
             </Link>
           </div>
         </div>

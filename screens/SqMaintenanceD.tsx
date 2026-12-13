@@ -1,3 +1,4 @@
+import { StateButton } from "@/features/states/clients";
 import Link from "next/link";
 
 // Design: design-ref/SqMaintenanceD.dc.html (desktop, 1440)
@@ -18,7 +19,7 @@ export default function SqMaintenanceD() {
           </span>
         </Link>
       </div>
-      <div style={{ minHeight: "900px", display: "flex", alignItems: "center", justifyContent: "center", padding: "96px 40px 64px" }}>
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "88px 40px 40px" }}>
         <div style={{ width: "100%", maxWidth: "620px" }}>
           <div className="col ac tc g16">
             <span className="it glow" style={{ width: "112px", height: "112px", borderRadius: "99px", background: "#8c6bff" }}>
@@ -54,6 +55,7 @@ export default function SqMaintenanceD() {
               </svg>
               Open my tickets
             </Link>
+        <StateButton className="bt md sec">Try again</StateButton>
           </div>
         </div>
       </div>

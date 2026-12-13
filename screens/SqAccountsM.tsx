@@ -1,7 +1,10 @@
 import Link from "next/link";
 
+import type { Account } from "@/features/auth/queries";
+import { ConnectButton } from "@/features/auth/ui";
+import { isConnected } from "@/features/auth/config";
 // Design: design-ref/SqAccountsM.dc.html (phone, 390)
-export default function SqAccountsM() {
+export default function SqAccountsM({ a }: { a: Account }) {
   return (
     <div className="sqa sqm" style={{ width: "390px", minHeight: "951px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "36px" }}>
       <div className="mhd" style={{  }}>
@@ -32,7 +35,7 @@ export default function SqAccountsM() {
                   Email code
                 </span>
                 <span className="mut f13">
-                  ana@example.com
+                  {a.email}
                 </span>
               </span>
               <span className="cp ok sm">
@@ -53,7 +56,7 @@ export default function SqAccountsM() {
                   Phone number
                 </span>
                 <span className="mut f13">
-                  Ends in 214
+                  Not added yet
                 </span>
               </span>
               <span className="cp ok sm">
@@ -105,9 +108,7 @@ export default function SqAccountsM() {
                   Counts minutes for listening quests
                 </span>
               </span>
-              <button type="button" className="bt xs line">
-                Disconnect
-              </button>
+              <ConnectButton manage k="music" on={isConnected(a.connections, "music")} />
             </div>
             <div className="lr">
               <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#d4ff3a" }}>
@@ -124,9 +125,7 @@ export default function SqAccountsM() {
                   Counts kilometres for movement quests
                 </span>
               </span>
-              <button type="button" className="bt xs line">
-                Disconnect
-              </button>
+              <ConnectButton manage k="activity" on={isConnected(a.connections, "activity")} />
             </div>
             <div className="lr">
               <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#ffc83a" }}>
@@ -139,12 +138,10 @@ export default function SqAccountsM() {
                   Ticket account
                 </span>
                 <span className="mut f13">
-                  Aurora, 3 day pass, 9 to 11 July
+                  Links the tickets you already bought
                 </span>
               </span>
-              <button type="button" className="bt xs line">
-                Disconnect
-              </button>
+              <ConnectButton manage k="tickets" on={isConnected(a.connections, "tickets")} />
             </div>
             <div className="lr">
               <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#ff5b3a" }}>
@@ -160,9 +157,7 @@ export default function SqAccountsM() {
                   Confirms a purchase without a receipt code
                 </span>
               </span>
-              <Link className="bt xs" href="/connect">
-                Connect
-              </Link>
+              <ConnectButton manage k="payments" on={isConnected(a.connections, "payments")} />
             </div>
           </div>
         </div>
@@ -182,30 +177,12 @@ export default function SqAccountsM() {
                   This phone
                 </span>
                 <span className="mut f13">
-                  Bucharest, active now
+                  {a.city ? `${a.city}, active now` : "Active now"}
                 </span>
               </span>
               <span className="cp sm">
                 This device
               </span>
-            </div>
-            <div className="lr">
-              <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#f7f3ea" }}>
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3 5h18v12H3zM8 21h8M12 17v4" />
-                </svg>
-              </span>
-              <span className="col f1">
-                <span className="b">
-                  Laptop browser
-                </span>
-                <span className="mut f13">
-                  Bucharest, 2 days ago
-                </span>
-              </span>
-              <button type="button" className="bt xs line">
-                Sign out
-              </button>
             </div>
           </div>
         </div>

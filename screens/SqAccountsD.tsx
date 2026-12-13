@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { FanSidebar } from "@/components/shell/FanSidebar";
 
+import type { Account } from "@/features/auth/queries";
+import { ConnectButton } from "@/features/auth/ui";
+import { isConnected } from "@/features/auth/config";
 // Design: design-ref/SqAccountsD.dc.html (desktop, 1440)
-export default function SqAccountsD() {
+export default function SqAccountsD({ a }: { a: Account }) {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", minHeight: "900px" }}>
       <div className="dsh" style={{ minHeight: "900px" }}>
@@ -23,11 +26,11 @@ export default function SqAccountsD() {
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d4ff3a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22c4 0 7-2.8 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4.2 3 7 7 7z" />
               </svg>
-              6
+              {a.streak}
             </Link>
             <Link className="cp lg sur mono" href="/shop">
               <span className="lime">
-                640
+                {a.pointsText}
               </span>
               {" pts"}
             </Link>
@@ -110,7 +113,7 @@ export default function SqAccountsD() {
                           Email code
                         </span>
                         <span className="mut f13">
-                          ana@example.com
+                          {a.email}
                         </span>
                       </span>
                       <span className="cp ok sm">
@@ -131,7 +134,7 @@ export default function SqAccountsD() {
                           Phone number
                         </span>
                         <span className="mut f13">
-                          Ends in 214
+                          Not added yet
                         </span>
                       </span>
                       <span className="cp ok sm">
@@ -183,9 +186,7 @@ export default function SqAccountsD() {
                           Counts minutes for listening quests
                         </span>
                       </span>
-                      <button type="button" className="bt xs line">
-                        Disconnect
-                      </button>
+                      <ConnectButton manage k="music" on={isConnected(a.connections, "music")} />
                     </div>
                     <div className="lr">
                       <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#d4ff3a" }}>
@@ -202,9 +203,7 @@ export default function SqAccountsD() {
                           Counts kilometres for movement quests
                         </span>
                       </span>
-                      <button type="button" className="bt xs line">
-                        Disconnect
-                      </button>
+                      <ConnectButton manage k="activity" on={isConnected(a.connections, "activity")} />
                     </div>
                     <div className="lr">
                       <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#ffc83a" }}>
@@ -217,12 +216,10 @@ export default function SqAccountsD() {
                           Ticket account
                         </span>
                         <span className="mut f13">
-                          Aurora, 3 day pass, 9 to 11 July
+                          Links the tickets you already bought
                         </span>
                       </span>
-                      <button type="button" className="bt xs line">
-                        Disconnect
-                      </button>
+                      <ConnectButton manage k="tickets" on={isConnected(a.connections, "tickets")} />
                     </div>
                     <div className="lr">
                       <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#ff5b3a" }}>
@@ -238,9 +235,7 @@ export default function SqAccountsD() {
                           Confirms a purchase without a receipt code
                         </span>
                       </span>
-                      <Link className="bt xs" href="/connect">
-                        Connect
-                      </Link>
+                      <ConnectButton manage k="payments" on={isConnected(a.connections, "payments")} />
                     </div>
                   </div>
                 </div>
@@ -260,30 +255,12 @@ export default function SqAccountsD() {
                           This phone
                         </span>
                         <span className="mut f13">
-                          Bucharest, active now
+                          {a.city ? `${a.city}, active now` : "Active now"}
                         </span>
                       </span>
                       <span className="cp sm">
                         This device
                       </span>
-                    </div>
-                    <div className="lr">
-                      <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#f7f3ea" }}>
-                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M3 5h18v12H3zM8 21h8M12 17v4" />
-                        </svg>
-                      </span>
-                      <span className="col f1">
-                        <span className="b">
-                          Laptop browser
-                        </span>
-                        <span className="mut f13">
-                          Bucharest, 2 days ago
-                        </span>
-                      </span>
-                      <button type="button" className="bt xs line">
-                        Sign out
-                      </button>
                     </div>
                   </div>
                 </div>

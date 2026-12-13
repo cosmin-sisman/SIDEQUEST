@@ -2,8 +2,9 @@ import Link from "next/link";
 import { media } from "@/lib/media";
 import { FanSidebar } from "@/components/shell/FanSidebar";
 
+import type { Account } from "@/features/auth/queries";
 // Design: design-ref/SqProfileD.dc.html (desktop, 1440)
-export default function SqProfileD() {
+export default function SqProfileD({ a }: { a: Account }) {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", minHeight: "900px" }}>
       <div className="dsh" style={{ minHeight: "900px" }}>
@@ -19,11 +20,11 @@ export default function SqProfileD() {
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d4ff3a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22c4 0 7-2.8 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4.2 3 7 7 7z" />
               </svg>
-              6
+              {a.streak}
             </Link>
             <Link className="cp lg sur mono" href="/shop">
               <span className="lime">
-                640
+                {a.pointsText}
               </span>
               {" pts"}
             </Link>
@@ -38,15 +39,15 @@ export default function SqProfileD() {
               <div className="col g24" style={{ minWidth: "0" }}>
                 <div className="card" style={{ padding: "24px" }}>
                   <div className="rw g20">
-                    <span className="av" aria-hidden="true" style={{ width: "96px", height: "96px", background: "#d4ff3a", fontSize: "40px" }}>
-                      A
+                    <span className="av" aria-hidden="true" style={{ width: "96px", height: "96px", background: a.colour, fontSize: "40px" }}>
+                      {a.letter}
                     </span>
                     <div className="col g8 f1">
                       <h1 className="dsp f44">
-                        Ana
+                        {a.firstName}
                       </h1>
                       <span className="mut f14">
-                        Bucharest, playing since March
+                        {a.tagline}
                       </span>
                       <div className="rw g8 wr ">
                         <span className="cp">
@@ -54,19 +55,19 @@ export default function SqProfileD() {
                             <circle cx="12" cy="15" r="5" />
                             <path d="M9 10L6 3h4l2 4 2-4h4l-3 7" />
                           </svg>
-                          Silver
+                          {a.level.name}
                         </span>
                         <span className="cp">
                           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M12 22c4 0 7-2.8 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4.2 3 7 7 7z" />
                           </svg>
-                          6 days
+                          {a.streakText}
                         </span>
                         <span className="cp vio">
                           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8" />
                           </svg>
-                          Season tier 2
+                          {`${a.seasonXpText} season XP`}
                         </span>
                       </div>
                     </div>
@@ -81,7 +82,7 @@ export default function SqProfileD() {
                 <div className="gr c3" style={{ gap: "10px" }}>
                   <Link className="card col ac" href="/history" style={{ padding: "14px 6px", borderRadius: "18px" }}>
                     <span className="mono f30">
-                      63
+                      {a.questsDone}
                     </span>
                     <span className="mut f12">
                       quests done
@@ -89,7 +90,7 @@ export default function SqProfileD() {
                   </Link>
                   <Link className="card col ac" href="/levels" style={{ padding: "14px 6px", borderRadius: "18px" }}>
                     <span className="mono f30">
-                      2,180
+                      {a.xpText}
                     </span>
                     <span className="mut f12">
                       total XP
@@ -97,7 +98,7 @@ export default function SqProfileD() {
                   </Link>
                   <Link className="card col ac" href="/badges" style={{ padding: "14px 6px", borderRadius: "18px" }}>
                     <span className="mono f30">
-                      4
+                      {a.badgeCount}
                     </span>
                     <span className="mut f12">
                       badges
@@ -110,57 +111,25 @@ export default function SqProfileD() {
                       Badges
                     </span>
                     <Link className="sb f14 lime rw g4" href="/badges">
-                      All 9
+                      {`All ${a.badgeTotal}`}
                       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M9 5l7 7-7 7" />
                       </svg>
                     </Link>
                   </div>
                   <div className="rw g12" style={{ marginTop: "14px" }}>
-                    <span className="col ac g6" style={{ width: "92px" }}>
-                      <span className="it" style={{ width: "60px", height: "60px", borderRadius: "99px", background: "#d99a6c", color: "#100c24" }}>
-                        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <circle cx="12" cy="15" r="5" />
-                          <path d="M9 10L6 3h4l2 4 2-4h4l-3 7" />
-                        </svg>
+                    {a.badges.length === 0 ? <span className="mut f14">No badges yet. Finish a quest to earn the first one.</span> : null}
+                    {a.badges.slice(0, 4).map((b) => (
+                      <span key={b.id} className="col ac g6" style={{ width: "92px" }}>
+                        <span className="it" style={{ width: "60px", height: "60px", borderRadius: "99px", background: b.colour, color: "#100c24" }}>
+                          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="12" cy="15" r="5" />
+                            <path d="M9 10L6 3h4l2 4 2-4h4l-3 7" />
+                          </svg>
+                        </span>
+                        <span className="f12 sb tc">{b.name}</span>
                       </span>
-                      <span className="f12 sb tc">
-                        City murals
-                      </span>
-                    </span>
-                    <span className="col ac g6" style={{ width: "92px" }}>
-                      <span className="it" style={{ width: "60px", height: "60px", borderRadius: "99px", background: "#d4ff3a", color: "#100c24" }}>
-                        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M12 22c4 0 7-2.8 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4.2 3 7 7 7z" />
-                        </svg>
-                      </span>
-                      <span className="f12 sb tc">
-                        One full week
-                      </span>
-                    </span>
-                    <span className="col ac g6" style={{ width: "92px" }}>
-                      <span className="it" style={{ width: "60px", height: "60px", borderRadius: "99px", background: "#4cd3ff", color: "#100c24" }}>
-                        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M9 18V5l11-2v13" />
-                          <circle cx="6" cy="18" r="3" />
-                          <circle cx="17" cy="16" r="3" />
-                        </svg>
-                      </span>
-                      <span className="f12 sb tc">
-                        Front row ears
-                      </span>
-                    </span>
-                    <span className="col ac g6" style={{ width: "92px" }}>
-                      <span className="it" style={{ width: "60px", height: "60px", borderRadius: "99px", background: "#ff5b3a", color: "#100c24" }}>
-                        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <circle cx="9" cy="8" r="3.5" />
-                          <path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.700 1.900 6.500 5.500M16 4.500a3.500 3.500 0 0 1 0 7M18 14.800c1.900.700 3.100 2.500 3.500 5.200" />
-                        </svg>
-                      </span>
-                      <span className="f12 sb tc">
-                        Good company
-                      </span>
-                    </span>
+                    ))}
                   </div>
                 </div>
                 <div className="card" style={{ padding: "18px 18px 6px" }}>
@@ -175,48 +144,16 @@ export default function SqProfileD() {
                       </svg>
                     </Link>
                   </div>
-                  <div className="rw g12" style={{ padding: "12px 0" }}>
-                    <img className="th" src={media("d46991bacc99889529115c308c554aa2.jpg")} alt="" style={{ width: "44px", height: "44px", borderRadius: "12px", objectPosition: "center" }} />
-                    <span className="col f1">
-                      <span className="b f14">
-                        Mural photo approved
+                  {a.lately.length === 0 ? <p className="mut f14" style={{ padding: "12px 0" }}>Nothing yet. Finish a quest and it shows up here.</p> : null}
+                  {a.lately.map((l, n) => (
+                    <div key={l.id} className="rw g12" style={{ padding: "12px 0", borderTop: n ? "1px solid #3a3368" : undefined }}>
+                      <span className="col f1">
+                        <span className="b f14">{l.title}</span>
+                        <span className="mut f12">{l.when}</span>
                       </span>
-                      <span className="mut f12">
-                        City murals, today
-                      </span>
-                    </span>
-                    <span className="mono lime f14">
-                      +50 XP
-                    </span>
-                  </div>
-                  <div className="rw g12" style={{ padding: "12px 0", borderTop: "1px solid #3a3368" }}>
-                    <img className="th" src={media("e9575a3c5d443b1db0065f1e03603cd6.jpg")} alt="" style={{ width: "44px", height: "44px", borderRadius: "12px", objectPosition: "center" }} />
-                    <span className="col f1">
-                      <span className="b f14">
-                        The code on the receipt
-                      </span>
-                      <span className="mut f12">
-                        Măr Café, today
-                      </span>
-                    </span>
-                    <span className="mono lime f14">
-                      +30 XP
-                    </span>
-                  </div>
-                  <div className="rw g12" style={{ padding: "12px 0", borderTop: "1px solid #3a3368" }}>
-                    <img className="th" src={media("0a249733c62124dc2cb38eea6ecbf6ef.jpg")} alt="" style={{ width: "44px", height: "44px", borderRadius: "12px", objectPosition: "center" }} />
-                    <span className="col f1">
-                      <span className="b f14">
-                        10 km with Nord
-                      </span>
-                      <span className="mut f12">
-                        6.4 km so far
-                      </span>
-                    </span>
-                    <span className="mono lime f14">
-                      in progress
-                    </span>
-                  </div>
+                      <span className="mono lime f14">{l.amount}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
               <div className="col g16" style={{ minWidth: "0" }}>
@@ -230,28 +167,21 @@ export default function SqProfileD() {
                     Your level
                   </span>
                   <span className="dsp f40">
-                    Silver
+                    {a.level.name}
                   </span>
                   <div className="rw g4">
-                    <span className="f1 tc f12 sb" style={{ padding: "7px 0", borderRadius: "8px", background: "rgba(16,12,36,.14)", color: "#100c24" }}>
-                      Bronze
-                    </span>
-                    <span className="f1 tc f12 sb" style={{ padding: "7px 0", borderRadius: "8px", background: "#100c24", color: "#f7f3ea" }}>
-                      Silver
-                    </span>
-                    <span className="f1 tc f12 sb" style={{ padding: "7px 0", borderRadius: "8px", background: "rgba(16,12,36,.14)", color: "#100c24" }}>
-                      Gold
-                    </span>
-                    <span className="f1 tc f12 sb" style={{ padding: "7px 0", borderRadius: "8px", background: "rgba(16,12,36,.14)", color: "#100c24" }}>
-                      Platinum
-                    </span>
+                    {a.levels.map((l) => (
+                      <span key={l.name} className="f1 tc f12 sb" style={{ padding: "7px 0", borderRadius: "8px", background: l.current ? "#100c24" : "rgba(16,12,36,.14)", color: l.current ? "#f7f3ea" : "#100c24" }}>
+                        {l.name}
+                      </span>
+                    ))}
                   </div>
                   <div className="rw jb f13 sb">
                     <span>
-                      To Gold
+                      {a.nextLabel}
                     </span>
                     <span className="mono">
-                      820 XP
+                      {a.toNextText}
                     </span>
                   </div>
                 </Link>
@@ -268,7 +198,7 @@ export default function SqProfileD() {
                         Friends
                       </span>
                       <span className="mut f13">
-                        4 friends, 3 at Aurora
+                        {`${a.friendCount} ${a.friendCount === 1 ? "friend" : "friends"}`}
                       </span>
                     </span>
                     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f6a94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -287,7 +217,7 @@ export default function SqProfileD() {
                         Badges
                       </span>
                       <span className="mut f13">
-                        4 of 9
+                        {`${a.badgeCount} of ${a.badgeTotal}`}
                       </span>
                     </span>
                     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f6a94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -339,7 +269,7 @@ export default function SqProfileD() {
                         Your tastes
                       </span>
                       <span className="mut f13">
-                        Indie, street art, coffee and 4 more
+                        {a.tastesText}
                       </span>
                     </span>
                     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f6a94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

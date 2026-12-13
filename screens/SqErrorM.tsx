@@ -1,7 +1,8 @@
+import { StateButton } from "@/features/states/clients";
 import Link from "next/link";
 
 // Design: design-ref/SqErrorM.dc.html (phone, 390)
-export default function SqErrorM() {
+export default function SqErrorM({ onRetry, digest }: { onRetry?: () => void; digest?: string }) {
   return (
     <div className="sqa sqm" style={{ width: "390px", minHeight: "844px", height: "844px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "132px" }}>
       <div className="mhd">
@@ -16,7 +17,7 @@ export default function SqErrorM() {
           </span>
         </span>
       </div>
-      <div className="col jc" style={{ height: "600px", padding: "0 28px" }}>
+      <div className="col jc" style={{ minHeight: "calc(100dvh - 262px)", padding: "0 28px" }}>
         <div className="col ac tc g16">
           <span className="it glow" style={{ width: "96px", height: "96px", borderRadius: "99px", background: "#ff5b3a" }}>
             <svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#100c24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -29,18 +30,29 @@ export default function SqErrorM() {
           <p className="mut f16" style={{ maxWidth: "310px" }}>
             Something broke on our side. Your progress is safe, nothing was lost. Try again in a moment.
           </p>
-          <span className="cp mono" style={{ alignSelf: "center" }}>
-            ref SQ-5F21
-          </span>
+          {digest ? (
+            <span className="cp mono" style={{ alignSelf: "center" }}>
+              ref {digest}
+            </span>
+          ) : null}
         </div>
       </div>
       <div className="mfoot colf">
-        <Link className="bt full" href="/today">
+        {onRetry ? (
+          <button type="button" className="bt full" onClick={onRetry}>
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M20 11a8 8 0 0 0-14.500-4.500L4 8M4 4v4h4M4 13a8 8 0 0 0 14.500 4.500L20 16M20 20v-4h-4" />
           </svg>
           Try again
-        </Link>
+        </button>
+        ) : (
+          <StateButton className="bt full">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20 11a8 8 0 0 0-14.500-4.500L4 8M4 4v4h4M4 13a8 8 0 0 0 14.500 4.500L20 16M20 20v-4h-4" />
+          </svg>
+          Try again
+        </StateButton>
+        )}
         <Link className="bt full sec" href="/help">
           Report it
         </Link>

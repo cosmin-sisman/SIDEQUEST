@@ -1,3 +1,4 @@
+import { StateButton } from "@/features/states/clients";
 import Link from "next/link";
 
 // Design: design-ref/SqNoPermD.dc.html (desktop, 1440)
@@ -18,7 +19,7 @@ export default function SqNoPermD() {
           </span>
         </Link>
       </div>
-      <div style={{ minHeight: "900px", display: "flex", alignItems: "center", justifyContent: "center", padding: "96px 40px 64px" }}>
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "88px 40px 40px" }}>
         <div style={{ width: "100%", maxWidth: "620px" }}>
           <div className="col ac tc g16">
             <span className="it glow" style={{ width: "112px", height: "112px", borderRadius: "99px", background: "#4cd3ff" }}>
@@ -71,12 +72,12 @@ export default function SqNoPermD() {
             </div>
           </div>
           <div className="rw jc g12" style={{ marginTop: "28px" }}>
-            <button type="button" className="bt md">
+            <StateButton kind="permission" className="bt md">
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9" />
               </svg>
               Open phone settings
-            </button>
+            </StateButton>
             <Link className="bt md sec" href="/today">
               Not now
             </Link>

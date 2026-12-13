@@ -1,8 +1,10 @@
+import { SplashGo } from "@/features/auth/client";
 // Design: design-ref/SqSplashM.dc.html (phone, 390)
 export default function SqSplashM() {
   return (
     <div className="sqa sqm" style={{ width: "390px", minHeight: "844px", overflow: "hidden", background: "#d4ff3a", color: "#100c24", paddingBottom: "0px" }}>
       <div className="col ac jc g20" style={{ minHeight: "844px", position: "relative" }}>
+        <SplashGo to="/welcome" />
         <div aria-hidden="true" style={{ position: "absolute", left: "0", top: "0", width: "390px", height: "844px", pointerEvents: "none" }}>
           <span style={{ position: "absolute", left: "326px", top: "267px", width: "6px", height: "6px", borderRadius: "99px", background: "#100c24" }} />
           <span style={{ position: "absolute", left: "191px", top: "820px", width: "12px", height: "4px", borderRadius: "2px", background: "#ff5b3a", transform: "rotate(9deg)" }} />

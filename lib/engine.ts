@@ -162,8 +162,11 @@ async function verify(step: Step, quest: Quest, fan: Fan, proof: Proof): Promise
     case "adaptive_ai":
       return proof.choice ? { status: "passed" } : { status: "failed", reason: "not_verified" };
     case "team": {
-      const members: unknown[] = Array.isArray(proof.members) ? proof.members : [];
-      return members.length + 1 >= Number(cfg.size ?? 2) ? { status: "passed" } : { status: "failed", reason: "team_incomplete" };
+      // Teammates must be the fan's friends.
+      const ids = [...new Set((Array.isArray(proof.members) ? proof.members : []).map(String))].filter((id) => id !== fan.id);
+      if (!ids.length) return { status: "failed", reason: "team_incomplete" };
+      const { data: friends } = await db().from("friendships").select("friend_id").eq("fan_id", fan.id).in("friend_id", ids);
+      return (friends?.length ?? 0) + 1 >= Number(cfg.size ?? 2) ? { status: "passed" } : { status: "failed", reason: "team_incomplete" };
     }
     case "meet_someone": {
       const code = String(proof.code ?? "").trim();
@@ -251,6 +254,8 @@ async function settle(fan: Fan, quest: Quest, step: Step, period: string) {
     db().from("quest_steps").select("id").eq("quest_id", quest.id),
     db().from("completions").select("step_id").eq("fan_id", fan.id).eq("quest_id", quest.id).eq("period", period).eq("status", "passed"),
   ]);
+  // A season runs on XP tiers until it ends: its milestone steps pay XP but never close it.
+  if (quest.form === "season") return out;
   const need = Number(obj(quest.requires).steps ?? steps?.length ?? 1);
   const have = new Set((passed ?? []).map((c) => c.step_id)).size;
   if (have < need) return out;

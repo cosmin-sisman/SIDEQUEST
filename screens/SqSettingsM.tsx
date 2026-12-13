@@ -1,7 +1,11 @@
 import Link from "next/link";
 
+import type { Account } from "@/features/auth/queries";
+import { SettingToggle } from "@/features/auth/ui";
+import { SettingChoice } from "@/features/auth/client";
+import { setSetting } from "@/features/auth/actions";
 // Design: design-ref/SqSettingsM.dc.html (phone, 390)
-export default function SqSettingsM() {
+export default function SqSettingsM({ a }: { a: Account }) {
   return (
     <div className="sqa sqm" style={{ width: "390px", minHeight: "1269px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "36px" }}>
       <div className="mhd" style={{  }}>
@@ -33,7 +37,7 @@ export default function SqSettingsM() {
                   Edit profile
                 </span>
                 <span className="mut f13">
-                  Ana, Bucharest
+                  {[a.firstName, a.city].filter(Boolean).join(", ")}
                 </span>
               </span>
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f6a94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -51,7 +55,7 @@ export default function SqSettingsM() {
                   Notifications
                 </span>
                 <span className="mut f13">
-                  Push on, email weekly
+                  {a.notifSummary}
                 </span>
               </span>
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f6a94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -69,7 +73,7 @@ export default function SqSettingsM() {
                   Connected accounts
                 </span>
                 <span className="mut f13">
-                  3 connected
+                  {`${a.connectedCount} connected`}
                 </span>
               </span>
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f6a94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -126,9 +130,7 @@ export default function SqSettingsM() {
                   Language
                 </span>
               </span>
-              <span className="mut f14">
-                English
-              </span>
+              <SettingChoice action={setSetting} path="general.language" value={a.set("general.language", "English")} options={["English", "Romanian"]} />
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f6a94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 5l7 7-7 7" />
               </svg>
@@ -144,9 +146,7 @@ export default function SqSettingsM() {
                   Appearance
                 </span>
               </span>
-              <span className="mut f14">
-                Night
-              </span>
+              <SettingChoice action={setSetting} path="general.appearance" value={a.set("general.appearance", "Night")} options={["Night", "Day"]} />
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f6a94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 5l7 7-7 7" />
               </svg>
@@ -163,9 +163,7 @@ export default function SqSettingsM() {
                   Distance
                 </span>
               </span>
-              <span className="mut f14">
-                Kilometres
-              </span>
+              <SettingChoice action={setSetting} path="general.distance" value={a.set("general.distance", "Kilometres")} options={["Kilometres", "Miles"]} />
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f6a94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 5l7 7-7 7" />
               </svg>
@@ -184,9 +182,7 @@ export default function SqSettingsM() {
                   A tap when a quest is confirmed
                 </span>
               </span>
-              <span className="tg on" role="switch" aria-checked="true">
-                <i />
-              </span>
+              <SettingToggle path="general.sound" on={a.set("general.sound", true)} />
             </div>
             <div className="lr">
               <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#f7f3ea" }}>
@@ -202,9 +198,7 @@ export default function SqSettingsM() {
                   Smaller photos on mobile data
                 </span>
               </span>
-              <span className="tg" role="switch" aria-checked="false">
-                <i />
-              </span>
+              <SettingToggle path="general.save_data" on={a.set("general.save_data", false)} />
             </div>
           </div>
         </div>

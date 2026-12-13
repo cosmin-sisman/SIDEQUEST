@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { media } from "@/lib/media";
 
+import { PermissionButton } from "@/features/auth/client";
+import { FinishButton } from "@/features/auth/ui";
+import { togglePermission } from "@/features/auth/actions";
 // Design: design-ref/SqPermsD.dc.html (desktop, 1440)
-export default function SqPermsD() {
+export default function SqPermsD({ permissions }: { permissions: Record<string, any> }) {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", minHeight: "980px", background: "#100c24", color: "#f7f3ea" }}>
       <div className="fsh" style={{ minHeight: "900px" }}>
@@ -72,12 +75,7 @@ export default function SqPermsD() {
                     Checks that you reached the place. Never tracked in the background.
                   </span>
                 </div>
-                <span className="cp ok">
-                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M5 12.5l4.5 4.5L19 7.5" />
-                  </svg>
-                  Allowed
-                </span>
+                <PermissionButton k="location" on={!!permissions.location} action={togglePermission} />
               </div>
               <div className="card p rw g14">
                 <span className="it" style={{ width: "48px", height: "48px", borderRadius: "16px", background: "#4cd3ff", color: "#100c24" }}>
@@ -94,9 +92,7 @@ export default function SqPermsD() {
                     For QR codes and photo proofs. AI checks them, nothing is posted.
                   </span>
                 </div>
-                <button type="button" className="bt sm">
-                  Allow
-                </button>
+                <PermissionButton k="camera" on={!!permissions.camera} action={togglePermission} />
               </div>
               <div className="card p rw g14">
                 <span className="it" style={{ width: "48px", height: "48px", borderRadius: "16px", background: "#ffc83a", color: "#100c24" }}>
@@ -112,9 +108,7 @@ export default function SqPermsD() {
                     Live moments last minutes. We tell you when one starts near you.
                   </span>
                 </div>
-                <button type="button" className="bt sm sec">
-                  Allow
-                </button>
+                <PermissionButton k="notifications" on={!!permissions.notifications} action={togglePermission} />
               </div>
             </div>
             <p className="mut f13 rw g8" style={{ marginTop: "16px" }}>
@@ -125,9 +119,7 @@ export default function SqPermsD() {
               Change these any time in Settings, under Privacy.
             </p>
             <div style={{ marginTop: "26px" }}>
-              <Link className="bt full" href="/today">
-                Start playing
-              </Link>
+              <FinishButton />
             </div>
           </div>
         </div>

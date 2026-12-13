@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { FanSidebar } from "@/components/shell/FanSidebar";
 
+import type { Account } from "@/features/auth/queries";
 // Design: design-ref/SqDelete1D.dc.html (desktop, 1440)
-export default function SqDelete1D() {
+export default function SqDelete1D({ a }: { a: Account }) {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", minHeight: "900px" }}>
       <div className="dsh" style={{ minHeight: "900px" }}>
@@ -23,11 +24,11 @@ export default function SqDelete1D() {
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d4ff3a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22c4 0 7-2.8 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4.2 3 7 7 7z" />
               </svg>
-              6
+              {a.streak}
             </Link>
             <Link className="cp lg sur mono" href="/shop">
               <span className="lime">
-                640
+                {a.pointsText}
               </span>
               {" pts"}
             </Link>
@@ -118,7 +119,7 @@ export default function SqDelete1D() {
                       </span>
                       <span className="col f1">
                         <span className="b">
-                          2,180 XP and your Silver level
+                          {`${a.xpText} XP and your ${a.level.name} level`}
                         </span>
                         <span className="mut f13">
                           Levels cannot be restored later
@@ -133,10 +134,10 @@ export default function SqDelete1D() {
                       </span>
                       <span className="col f1">
                         <span className="b">
-                          640 points and 3 unused prizes
+                          {`${a.pointsText} points and ${a.prizeCount} unused ${a.prizeCount === 1 ? "prize" : "prizes"}`}
                         </span>
                         <span className="mut f13">
-                          A free espresso, a Brisa can, 15% off at Nord
+                          {a.prizesText}
                         </span>
                       </span>
                     </div>
@@ -148,7 +149,7 @@ export default function SqDelete1D() {
                       </span>
                       <span className="col f1">
                         <span className="b">
-                          A 6 day streak and 4 badges
+                          {`A ${a.streak} day streak and ${a.badgeCount} badges`}
                         </span>
                       </span>
                     </div>
@@ -161,7 +162,7 @@ export default function SqDelete1D() {
                       </span>
                       <span className="col f1">
                         <span className="b">
-                          4 friends and your place on the leaderboard
+                          {`${a.friendCount} ${a.friendCount === 1 ? "friend" : "friends"} and your place on the leaderboard`}
                         </span>
                       </span>
                     </div>

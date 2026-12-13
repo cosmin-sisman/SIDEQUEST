@@ -1,10 +1,23 @@
 import Link from "next/link";
 import { media } from "@/lib/media";
+import { initials } from "@/lib/levels";
+import { shellData, fmtRange } from "@/features/console/queries";
+import { signOut } from "@/features/console/actions";
+
+const ROLE: Record<string, string> = { owner: "Owner", organizer: "Organizer", moderator: "Moderator", brand: "Brand partner", artist: "Artist", crew_lead: "Crew lead", crew: "Crew" };
+const Badge = ({ n }: { n: number }) =>
+  n > 0 ? (
+    <span className="cp sm" style={{ marginLeft: "auto", background: "#262050" }}>
+      {n}
+    </span>
+  ) : null;
 
 // Generated from the design (cside). `active` is the label of the current nav item.
-export function ConsoleSidebar({ active }: { active?: string }) {
+export async function ConsoleSidebar({ active }: { active?: string }) {
+  const { staff, event, pending, review, flags } = await shellData();
+  const [first, last] = (staff?.name ?? "").split(" ");
   return (
-    <aside className="cside">
+    <aside className="cside" style={{ position: "sticky", top: 0, height: "100dvh", overflowY: "auto", alignSelf: "start" }}>
       <span style={{ padding: "6px 10px 16px", display: "block" }}>
         <span className="rw g10">
           <span className="it" style={{ width: "28px", height: "28px", borderRadius: "8px", background: "#d4ff3a" }}>
@@ -18,13 +31,13 @@ export function ConsoleSidebar({ active }: { active?: string }) {
         </span>
       </span>
       <Link className="rw g10" href="/console/events" style={{ padding: "8px 10px", borderRadius: "14px", background: "#1b1638", border: "1px solid #3a3368", marginBottom: "6px" }}>
-        <img className="th" src={media("efc9028b23b228ad7b7f5589abdc6095.jpg")} alt="" style={{ width: "34px", height: "34px", borderRadius: "10px", objectPosition: "center 80%" }} />
+        <img className="th" src={media(event?.img)} alt="" style={{ width: "34px", height: "34px", borderRadius: "10px", objectPosition: "center 80%", background: "#262050" }} />
         <span className="col f1">
           <span className="b f14 el">
-            Aurora Summer
+            {event?.name ?? "No event yet"}
           </span>
           <span className="mut f12">
-            9 to 11 July
+            {event ? fmtRange(event.starts_at, event.ends_at) : "Create your first event"}
           </span>
         </span>
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a9a3c9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -56,6 +69,7 @@ export function ConsoleSidebar({ active }: { active?: string }) {
           <path d="M15.500 8.500l-2 5-5 2 2-5z" />
         </svg>
         Quests
+        <Badge n={pending} />
       </Link>
       <Link href="/console/season" className={"cnav" + (active === "Seasons" ? " on" : "")}>
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -85,27 +99,21 @@ export function ConsoleSidebar({ active }: { active?: string }) {
           <circle cx="12" cy="12" r="3" />
         </svg>
         Moderation
-        <span className="cp sm" style={{ marginLeft: "auto", background: "#262050" }}>
-          12
-        </span>
+        <Badge n={review} />
       </Link>
       <Link href="/console/fraud" className={"cnav" + (active === "Fraud" ? " on" : "")}>
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z" />
         </svg>
         Fraud
-        <span className="cp sm" style={{ marginLeft: "auto", background: "#262050" }}>
-          3
-        </span>
+        <Badge n={flags} />
       </Link>
       <Link href="/console/partners" className={"cnav" + (active === "Partners" ? " on" : "")}>
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M4 9l1.500-5h13L20 9M4 9v11h16V9M4 9c0 3 4 3 4 0 0 3 4 3 4 0 0 3 4 3 4 0 0 3 4 3 4 0M10 20v-6h4v6" />
         </svg>
         Partners
-        <span className="cp sm" style={{ marginLeft: "auto", background: "#262050" }}>
-          2
-        </span>
+        <Badge n={pending} />
       </Link>
       <span className="cnavl">
         Grow
@@ -146,22 +154,26 @@ export function ConsoleSidebar({ active }: { active?: string }) {
         </svg>
         Integrations
       </Link>
-      <span className="f1" />
+      <span className="f1" style={{ minHeight: "8px" }} />
       <span className="rw g10" style={{ padding: "10px" }}>
         <span className="av" aria-hidden="true" style={{ width: "32px", height: "32px", background: "#4cd3ff", fontSize: "13px" }}>
-          R
+          {initials(first, last)}
         </span>
         <span className="col f1">
-          <span className="b f13">
-            Radu Pop
+          <span className="b f13 el">
+            {staff?.name ?? "Not signed in"}
           </span>
-          <span className="mut f12">
-            Organizer, owner
+          <span className="mut f12 el">
+            {staff ? [ROLE[staff.role] ?? staff.role, staff.org].filter(Boolean).join(", ") : "Sign in to continue"}
           </span>
         </span>
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a9a3c9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M10 4H5v16h5M15 8l4 4-4 4M9 12h10" />
-        </svg>
+        <form action={signOut}>
+          <button type="submit" aria-label="Sign out" title="Sign out" style={{ background: "transparent", border: 0, padding: "4px", display: "flex", color: "#a9a3c9" }}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10 4H5v16h5M15 8l4 4-4 4M9 12h10" />
+            </svg>
+          </button>
+        </form>
       </span>
     </aside>
   );

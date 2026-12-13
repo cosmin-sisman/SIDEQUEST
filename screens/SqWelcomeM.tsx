@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { media } from "@/lib/media";
 
+
 // Design: design-ref/SqWelcomeM.dc.html (phone, 390)
-export default function SqWelcomeM() {
+export default function SqWelcomeM({ quests }: { quests: { id: string; title: string; xp: number; img: string }[] }) {
   return (
     <div className="sqa sqm" style={{ width: "390px", minHeight: "844px", height: "844px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "0px" }}>
       <div className="px" style={{ paddingTop: "28px" }}>
@@ -19,33 +20,33 @@ export default function SqWelcomeM() {
       </div>
       <div aria-hidden="true" style={{ position: "relative", height: "336px", margin: "18px 24px 0" }}>
         <div style={{ position: "absolute", left: "0px", top: "0px", width: "210px", height: "150px", borderRadius: "22px", overflow: "hidden", transform: "rotate(-7deg)", border: "3px solid #100c24" }}>
-          <img src={media("e9575a3c5d443b1db0065f1e03603cd6.jpg")} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          <img src={media(quests[0]?.img ?? "e9575a3c5d443b1db0065f1e03603cd6.jpg")} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           <div className="scr" />
           <span className="cp lime mono" style={{ position: "absolute", right: "10px", top: "10px", padding: "5px 10px" }}>
-            +50
+            {quests[0] ? `+${quests[0].xp}` : ""}
           </span>
           <span className="dsp" style={{ position: "absolute", left: "14px", bottom: "12px", width: "117px", fontSize: "19px", lineHeight: "1.05" }}>
-            A coffee in Cotroceni
+            {quests[0]?.title ?? ""}
           </span>
         </div>
         <div style={{ position: "absolute", left: "132px", top: "88px", width: "210px", height: "150px", borderRadius: "22px", overflow: "hidden", transform: "rotate(5deg)", border: "3px solid #100c24" }}>
-          <img src={media("6bb9691d570bf979febfff993d731286.jpg")} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          <img src={media(quests[1]?.img ?? "6bb9691d570bf979febfff993d731286.jpg")} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           <div className="scr" />
           <span className="cp lime mono" style={{ position: "absolute", right: "10px", top: "10px", padding: "5px 10px" }}>
-            +80
+            {quests[1] ? `+${quests[1].xp}` : ""}
           </span>
           <span className="dsp" style={{ position: "absolute", right: "14px", textAlign: "right", bottom: "12px", width: "117px", fontSize: "19px", lineHeight: "1.05" }}>
-            Small Stage, 21:30
+            {quests[1]?.title ?? ""}
           </span>
         </div>
         <div style={{ position: "absolute", left: "0px", top: "170px", width: "210px", height: "150px", borderRadius: "22px", overflow: "hidden", transform: "rotate(-3deg)", border: "3px solid #100c24" }}>
-          <img src={media("d46991bacc99889529115c308c554aa2.jpg")} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          <img src={media(quests[2]?.img ?? "d46991bacc99889529115c308c554aa2.jpg")} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           <div className="scr" />
           <span className="cp lime mono" style={{ position: "absolute", right: "10px", top: "10px", padding: "5px 10px" }}>
-            +40
+            {quests[2] ? `+${quests[2].xp}` : ""}
           </span>
           <span className="dsp" style={{ position: "absolute", left: "14px", bottom: "12px", width: "117px", fontSize: "19px", lineHeight: "1.05" }}>
-            The mural on the corner
+            {quests[2]?.title ?? ""}
           </span>
         </div>
       </div>

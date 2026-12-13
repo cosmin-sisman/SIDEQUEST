@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 // Design: design-ref/SqBlockedD.dc.html (desktop, 1440)
-export default function SqBlockedD() {
+export default function SqBlockedD({ flag, children }: { flag: { when: string; detail: string }; children?: React.ReactNode }) {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", minHeight: "900px", background: "#100c24", color: "#f7f3ea" }}>
       <div className="abs" style={{ left: "40px", top: "28px" }}>
@@ -18,7 +18,7 @@ export default function SqBlockedD() {
           </span>
         </Link>
       </div>
-      <div style={{ minHeight: "900px", display: "flex", alignItems: "center", justifyContent: "center", padding: "96px 40px 64px" }}>
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "88px 40px 40px" }}>
         <div style={{ width: "100%", maxWidth: "620px" }}>
           <div className="col ac tc g16">
             <span className="it glow" style={{ width: "112px", height: "112px", borderRadius: "99px", background: "#ffb020" }}>
@@ -42,10 +42,10 @@ export default function SqBlockedD() {
                 </span>
                 <span className="col">
                   <span className="b">
-                    Flagged at 21:14
+                    Flagged {flag.when}
                   </span>
                   <span className="mut f13">
-                    3 check-ins, 40 km apart, in 2 minutes
+                    {flag.detail}
                   </span>
                 </span>
               </div>
@@ -82,9 +82,10 @@ export default function SqBlockedD() {
                 </span>
               </div>
             </div>
+          {children}
           </div>
           <div className="rw jc g12" style={{ marginTop: "28px" }}>
-            <Link className="bt md" href="/help">
+            <Link className="bt md" href="#reply">
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M4 5h16v11H9l-5 4z" />
               </svg>

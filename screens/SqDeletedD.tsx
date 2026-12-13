@@ -1,7 +1,8 @@
 import Link from "next/link";
 
+
 // Design: design-ref/SqDeletedD.dc.html (desktop, 1440)
-export default function SqDeletedD() {
+export default function SqDeletedD({ date, days }: { date: string; days: number }) {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", minHeight: "900px", background: "#100c24", color: "#f7f3ea" }}>
       <div className="abs" style={{ left: "40px", top: "28px" }}>
@@ -38,7 +39,7 @@ export default function SqDeletedD() {
                   Erased for good on
                 </span>
                 <span className="dsp f22">
-                  9 August
+                  {date}
                 </span>
               </span>
               <span className="rel" style={{ width: "56px", height: "56px", display: "block", flexShrink: "0" }}>
@@ -48,7 +49,7 @@ export default function SqDeletedD() {
                 </svg>
                 <span style={{ position: "absolute", inset: "0", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
                   <span className="mono f13">
-                    30d
+                    {`${days}d`}
                   </span>
                 </span>
               </span>

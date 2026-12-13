@@ -1,3 +1,4 @@
+import { StateButton } from "@/features/states/clients";
 // Design: design-ref/SqUpdateM.dc.html (phone, 390)
 export default function SqUpdateM() {
   return (
@@ -14,7 +15,7 @@ export default function SqUpdateM() {
           </span>
         </span>
       </div>
-      <div className="col jc" style={{ height: "600px", padding: "0 28px" }}>
+      <div className="col jc" style={{ minHeight: "calc(100dvh - 262px)", padding: "0 28px" }}>
         <div className="col ac tc g16">
           <span className="it glow" style={{ width: "96px", height: "96px", borderRadius: "99px", background: "#d4ff3a" }}>
             <svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#100c24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -59,12 +60,12 @@ export default function SqUpdateM() {
         </div>
       </div>
       <div className="mfoot colf">
-        <button type="button" className="bt full">
+        <StateButton className="bt full">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
           </svg>
           Update now
-        </button>
+        </StateButton>
       </div>
     </div>
   );

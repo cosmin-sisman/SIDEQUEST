@@ -16,7 +16,7 @@ export default function SqExpiredM() {
           </span>
         </span>
       </div>
-      <div className="col jc" style={{ height: "600px", padding: "0 28px" }}>
+      <div className="col jc" style={{ minHeight: "calc(100dvh - 262px)", padding: "0 28px" }}>
         <div className="col ac tc g16">
           <span className="it glow" style={{ width: "96px", height: "96px", borderRadius: "99px", background: "#ffc83a" }}>
             <svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#100c24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -35,8 +35,8 @@ export default function SqExpiredM() {
         <Link className="bt full" href="/login">
           Log in again
         </Link>
-        <Link className="bt full sec" href="/help">
-          Get help
+        <Link className="bt full sec" href="/rewards">
+          Your rewards
         </Link>
       </div>
     </div>

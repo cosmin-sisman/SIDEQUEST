@@ -1,7 +1,9 @@
 import Link from "next/link";
 
+import type { Account } from "@/features/auth/queries";
+import { SettingToggle } from "@/features/auth/ui";
 // Design: design-ref/SqPrivacyM.dc.html (phone, 390)
-export default function SqPrivacyM() {
+export default function SqPrivacyM({ a }: { a: Account }) {
   return (
     <div className="sqa sqm" style={{ width: "390px", minHeight: "1055px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "36px" }}>
       <div className="mhd" style={{  }}>
@@ -36,9 +38,7 @@ export default function SqPrivacyM() {
                   Never in the background
                 </span>
               </span>
-              <span className="tg on" role="switch" aria-checked="true">
-                <i />
-              </span>
+              <SettingToggle path="privacy.location_quest_only" on={a.set("privacy.location_quest_only", true)} />
             </div>
             <div className="lr">
               <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#d4ff3a" }}>
@@ -98,9 +98,7 @@ export default function SqPrivacyM() {
                   First name and colour only
                 </span>
               </span>
-              <span className="tg on" role="switch" aria-checked="true">
-                <i />
-              </span>
+              <SettingToggle path="privacy.leaderboard" on={a.set("privacy.leaderboard", true)} />
             </div>
             <div className="lr">
               <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#ff5b3a" }}>
@@ -117,9 +115,7 @@ export default function SqPrivacyM() {
                   Only inside the event area
                 </span>
               </span>
-              <span className="tg on" role="switch" aria-checked="true">
-                <i />
-              </span>
+              <SettingToggle path="privacy.friends_see_activity" on={a.set("privacy.friends_see_activity", true)} />
             </div>
             <div className="lr">
               <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#d4ff3a" }}>
@@ -135,9 +131,7 @@ export default function SqPrivacyM() {
                   Uses your tastes and the places you checked in
                 </span>
               </span>
-              <span className="tg on" role="switch" aria-checked="true">
-                <i />
-              </span>
+              <SettingToggle path="privacy.personalised" on={a.set("privacy.personalised", true)} />
             </div>
             <div className="lr">
               <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#4cd3ff" }}>
@@ -153,9 +147,7 @@ export default function SqPrivacyM() {
                   Off means they see totals only, never you
                 </span>
               </span>
-              <span className="tg" role="switch" aria-checked="false">
-                <i />
-              </span>
+              <SettingToggle path="privacy.partners" on={a.set("privacy.partners", false)} />
             </div>
           </div>
         </div>

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { FanSidebar } from "@/components/shell/FanSidebar";
 
+import type { Account } from "@/features/auth/queries";
+import { SettingToggle } from "@/features/auth/ui";
 // Design: design-ref/SqPrivacyD.dc.html (desktop, 1440)
-export default function SqPrivacyD() {
+export default function SqPrivacyD({ a }: { a: Account }) {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", minHeight: "938px" }}>
       <div className="dsh" style={{ minHeight: "900px" }}>
@@ -23,11 +25,11 @@ export default function SqPrivacyD() {
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d4ff3a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22c4 0 7-2.8 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4.2 3 7 7 7z" />
               </svg>
-              6
+              {a.streak}
             </Link>
             <Link className="cp lg sur mono" href="/shop">
               <span className="lime">
-                640
+                {a.pointsText}
               </span>
               {" pts"}
             </Link>
@@ -114,9 +116,7 @@ export default function SqPrivacyD() {
                           Never in the background
                         </span>
                       </span>
-                      <span className="tg on" role="switch" aria-checked="true">
-                        <i />
-                      </span>
+                      <SettingToggle path="privacy.location_quest_only" on={a.set("privacy.location_quest_only", true)} />
                     </div>
                     <div className="lr">
                       <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#d4ff3a" }}>
@@ -176,9 +176,7 @@ export default function SqPrivacyD() {
                           First name and colour only
                         </span>
                       </span>
-                      <span className="tg on" role="switch" aria-checked="true">
-                        <i />
-                      </span>
+                      <SettingToggle path="privacy.leaderboard" on={a.set("privacy.leaderboard", true)} />
                     </div>
                     <div className="lr">
                       <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#ff5b3a" }}>
@@ -195,9 +193,7 @@ export default function SqPrivacyD() {
                           Only inside the event area
                         </span>
                       </span>
-                      <span className="tg on" role="switch" aria-checked="true">
-                        <i />
-                      </span>
+                      <SettingToggle path="privacy.friends_see_activity" on={a.set("privacy.friends_see_activity", true)} />
                     </div>
                     <div className="lr">
                       <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#d4ff3a" }}>
@@ -213,9 +209,7 @@ export default function SqPrivacyD() {
                           Uses your tastes and the places you checked in
                         </span>
                       </span>
-                      <span className="tg on" role="switch" aria-checked="true">
-                        <i />
-                      </span>
+                      <SettingToggle path="privacy.personalised" on={a.set("privacy.personalised", true)} />
                     </div>
                     <div className="lr">
                       <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#4cd3ff" }}>
@@ -231,9 +225,7 @@ export default function SqPrivacyD() {
                           Off means they see totals only, never you
                         </span>
                       </span>
-                      <span className="tg" role="switch" aria-checked="false">
-                        <i />
-                      </span>
+                      <SettingToggle path="privacy.partners" on={a.set("privacy.partners", false)} />
                     </div>
                   </div>
                 </div>

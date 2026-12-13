@@ -1,7 +1,9 @@
 import Link from "next/link";
 
+import { ConnectButton } from "@/features/auth/ui";
+import { isConnected } from "@/features/auth/config";
 // Design: design-ref/SqConnectM.dc.html (phone, 390)
-export default function SqConnectM() {
+export default function SqConnectM({ connections }: { connections: Record<string, any> }) {
   return (
     <div className="sqa sqm" style={{ width: "390px", minHeight: "962px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "170px" }}>
       <div className="px" style={{ paddingTop: "20px" }}>
@@ -49,12 +51,7 @@ export default function SqConnectM() {
                   Quests around the artists you play
                 </span>
               </div>
-              <span className="cp lime">
-                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M5 12.5l4.5 4.5L19 7.5" />
-                </svg>
-                Connected
-              </span>
+              <ConnectButton k="music" on={isConnected(connections, "music")} />
             </div>
             <div className="rw g6 wr">
               <span className="cp sm line">
@@ -81,9 +78,7 @@ export default function SqConnectM() {
                   Count your runs and walks
                 </span>
               </div>
-              <button type="button" className="bt sm sec">
-                Connect
-              </button>
+              <ConnectButton k="activity" on={isConnected(connections, "activity")} />
             </div>
             <div className="rw g6 wr">
               <span className="cp sm line">
@@ -109,9 +104,7 @@ export default function SqConnectM() {
                   Link the tickets you already bought
                 </span>
               </div>
-              <button type="button" className="bt sm sec">
-                Connect
-              </button>
+              <ConnectButton k="tickets" on={isConnected(connections, "tickets")} />
             </div>
             <div className="rw g6 wr">
               <span className="cp sm line">
@@ -137,9 +130,7 @@ export default function SqConnectM() {
                   Receipts from partner cafes and shops
                 </span>
               </div>
-              <button type="button" className="bt sm sec">
-                Connect
-              </button>
+              <ConnectButton k="payments" on={isConnected(connections, "payments")} />
             </div>
             <div className="rw g6 wr">
               <span className="cp sm line">

@@ -10,6 +10,8 @@ export function publicConfig(step: Step): Record<string, any> {
   const { code, tag, place_id, demo_score, questions, track, ...rest } = obj(step.config);
   const out: Record<string, any> = { ...rest };
   if (Array.isArray(questions)) out.questions = questions.map((q: any) => ({ q: q.q, options: q.options }));
+  // The track is the answer only for audio matching; a listening step tells the fan what to play.
+  if (track && step.proof_type !== "audio_match") out.track = String(track);
   if (DEMO) {
     out.demo = true;
     if (code) out.demoCode = String(code);

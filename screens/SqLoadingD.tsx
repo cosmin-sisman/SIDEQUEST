@@ -5,7 +5,7 @@ import { FanSidebar } from "@/components/shell/FanSidebar";
 export default function SqLoadingD() {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", minHeight: "962px" }}>
-      <div className="dsh" style={{ minHeight: "900px" }}>
+      <div className="dsh" style={{ minHeight: "100vh" }}>
         <FanSidebar active="Today" />
         <div style={{ minWidth: "0" }}>
           <header className="dtop">

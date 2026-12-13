@@ -5,7 +5,7 @@ import { FanSidebar } from "@/components/shell/FanSidebar";
 export default function SqEmptyD() {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", minHeight: "963px" }}>
-      <div className="dsh" style={{ minHeight: "900px" }}>
+      <div className="dsh" style={{ minHeight: "100vh" }}>
         <FanSidebar active="Quests" />
         <div style={{ minWidth: "0" }}>
           <header className="dtop">

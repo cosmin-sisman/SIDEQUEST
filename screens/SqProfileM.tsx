@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { FanTabBar } from "@/components/shell/FanTabBar";
 
+import type { Account } from "@/features/auth/queries";
 // Design: design-ref/SqProfileM.dc.html (phone, 390)
-export default function SqProfileM() {
+export default function SqProfileM({ a }: { a: Account }) {
   return (
     <div className="sqa sqm" style={{ width: "390px", minHeight: "1096px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "112px" }}>
       <div className="mhd">
@@ -18,15 +19,15 @@ export default function SqProfileM() {
       </div>
       <div className="px col g16" style={{ paddingTop: "14px" }}>
         <div className="col ac tc g10">
-          <span className="av" aria-hidden="true" style={{ width: "88px", height: "88px", background: "#d4ff3a", fontSize: "36px" }}>
-            A
+          <span className="av" aria-hidden="true" style={{ width: "88px", height: "88px", background: a.colour, fontSize: "36px" }}>
+            {a.letter}
           </span>
           <div className="col g8 ac">
             <h1 className="dsp f36">
-              Ana
+              {a.firstName}
             </h1>
             <span className="mut f14">
-              Bucharest, playing since March
+              {a.tagline}
             </span>
             <div className="rw g8 wr jc">
               <span className="cp">
@@ -34,19 +35,19 @@ export default function SqProfileM() {
                   <circle cx="12" cy="15" r="5" />
                   <path d="M9 10L6 3h4l2 4 2-4h4l-3 7" />
                 </svg>
-                Silver
+                {a.level.name}
               </span>
               <span className="cp">
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 22c4 0 7-2.8 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4.2 3 7 7 7z" />
                 </svg>
-                6 days
+                {a.streakText}
               </span>
               <span className="cp vio">
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8" />
                 </svg>
-                Season tier 2
+                {`${a.seasonXpText} season XP`}
               </span>
             </div>
           </div>
@@ -54,7 +55,7 @@ export default function SqProfileM() {
         <div className="gr c3" style={{ gap: "10px" }}>
           <Link className="card col ac" href="/history" style={{ padding: "14px 6px", borderRadius: "18px" }}>
             <span className="mono f24">
-              63
+              {a.questsDone}
             </span>
             <span className="mut f12">
               quests done
@@ -62,7 +63,7 @@ export default function SqProfileM() {
           </Link>
           <Link className="card col ac" href="/levels" style={{ padding: "14px 6px", borderRadius: "18px" }}>
             <span className="mono f24">
-              2,180
+              {a.xpText}
             </span>
             <span className="mut f12">
               total XP
@@ -70,7 +71,7 @@ export default function SqProfileM() {
           </Link>
           <Link className="card col ac" href="/badges" style={{ padding: "14px 6px", borderRadius: "18px" }}>
             <span className="mono f24">
-              4
+              {a.badgeCount}
             </span>
             <span className="mut f12">
               badges
@@ -87,28 +88,21 @@ export default function SqProfileM() {
             Your level
           </span>
           <span className="dsp f40">
-            Silver
+            {a.level.name}
           </span>
           <div className="rw g4">
-            <span className="f1 tc f12 sb" style={{ padding: "7px 0", borderRadius: "8px", background: "rgba(16,12,36,.14)", color: "#100c24" }}>
-              Bronze
-            </span>
-            <span className="f1 tc f12 sb" style={{ padding: "7px 0", borderRadius: "8px", background: "#100c24", color: "#f7f3ea" }}>
-              Silver
-            </span>
-            <span className="f1 tc f12 sb" style={{ padding: "7px 0", borderRadius: "8px", background: "rgba(16,12,36,.14)", color: "#100c24" }}>
-              Gold
-            </span>
-            <span className="f1 tc f12 sb" style={{ padding: "7px 0", borderRadius: "8px", background: "rgba(16,12,36,.14)", color: "#100c24" }}>
-              Platinum
-            </span>
+            {a.levels.map((l) => (
+              <span key={l.name} className="f1 tc f12 sb" style={{ padding: "7px 0", borderRadius: "8px", background: l.current ? "#100c24" : "rgba(16,12,36,.14)", color: l.current ? "#f7f3ea" : "#100c24" }}>
+                {l.name}
+              </span>
+            ))}
           </div>
           <div className="rw jb f13 sb">
             <span>
-              To Gold
+              {a.nextLabel}
             </span>
             <span className="mono">
-              820 XP
+              {a.toNextText}
             </span>
           </div>
         </Link>
@@ -125,7 +119,7 @@ export default function SqProfileM() {
                 Friends
               </span>
               <span className="mut f13">
-                4 friends, 3 at Aurora
+                {`${a.friendCount} ${a.friendCount === 1 ? "friend" : "friends"}`}
               </span>
             </span>
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f6a94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -144,7 +138,7 @@ export default function SqProfileM() {
                 Badges
               </span>
               <span className="mut f13">
-                4 of 9
+                {`${a.badgeCount} of ${a.badgeTotal}`}
               </span>
             </span>
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f6a94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -196,7 +190,7 @@ export default function SqProfileM() {
                 Your tastes
               </span>
               <span className="mut f13">
-                Indie, street art, coffee and 4 more
+                {a.tastesText}
               </span>
             </span>
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f6a94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

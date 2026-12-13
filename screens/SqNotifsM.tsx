@@ -1,7 +1,9 @@
 import Link from "next/link";
 
+import type { Account } from "@/features/auth/queries";
+import { SettingToggle } from "@/features/auth/ui";
 // Design: design-ref/SqNotifsM.dc.html (phone, 390)
-export default function SqNotifsM() {
+export default function SqNotifsM({ a }: { a: Account }) {
   return (
     <div className="sqa sqm" style={{ width: "390px", minHeight: "1196px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "36px" }}>
       <div className="mhd" style={{  }}>
@@ -26,9 +28,7 @@ export default function SqNotifsM() {
                 Nothing between 23:00 and 08:00, except live moments you opted into.
               </span>
             </span>
-            <span className="tg on" role="switch" aria-checked="true">
-              <i />
-            </span>
+            <SettingToggle path="notifications.quiet_hours" on={a.set("notifications.quiet_hours", true)} />
           </div>
         </div>
         <div className="col g8">
@@ -51,9 +51,7 @@ export default function SqNotifsM() {
                   At most two a day
                 </span>
               </span>
-              <span className="tg on" role="switch" aria-checked="true">
-                <i />
-              </span>
+              <SettingToggle path="notifications.new_quest" on={a.set("notifications.new_quest", true)} />
             </div>
             <div className="lr">
               <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#ffc83a" }}>
@@ -70,9 +68,7 @@ export default function SqNotifsM() {
                   At 18:00 if you have not played
                 </span>
               </span>
-              <span className="tg on" role="switch" aria-checked="true">
-                <i />
-              </span>
+              <SettingToggle path="notifications.daily_reminder" on={a.set("notifications.daily_reminder", true)} />
             </div>
             <div className="lr">
               <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#ff5b3a" }}>
@@ -88,9 +84,7 @@ export default function SqNotifsM() {
                   Two hours before midnight
                 </span>
               </span>
-              <span className="tg on" role="switch" aria-checked="true">
-                <i />
-              </span>
+              <SettingToggle path="notifications.streak_ending" on={a.set("notifications.streak_ending", true)} />
             </div>
           </div>
         </div>
@@ -113,9 +107,7 @@ export default function SqNotifsM() {
                   They last a few minutes, so we ping right away
                 </span>
               </span>
-              <span className="tg on" role="switch" aria-checked="true">
-                <i />
-              </span>
+              <SettingToggle path="notifications.live_moments" on={a.set("notifications.live_moments", true)} />
             </div>
             <div className="lr">
               <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#ffc83a" }}>
@@ -131,9 +123,7 @@ export default function SqNotifsM() {
                   When a drop opens and when stock runs low
                 </span>
               </span>
-              <span className="tg on" role="switch" aria-checked="true">
-                <i />
-              </span>
+              <SettingToggle path="notifications.limited_drops" on={a.set("notifications.limited_drops", true)} />
             </div>
             <div className="lr">
               <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#4cd3ff" }}>
@@ -149,9 +139,7 @@ export default function SqNotifsM() {
                   Only for artists you saved
                 </span>
               </span>
-              <span className="tg on" role="switch" aria-checked="true">
-                <i />
-              </span>
+              <SettingToggle path="notifications.schedule_changes" on={a.set("notifications.schedule_changes", true)} />
             </div>
           </div>
         </div>
@@ -172,9 +160,7 @@ export default function SqNotifsM() {
                   Friend challenges and invites
                 </span>
               </span>
-              <span className="tg on" role="switch" aria-checked="true">
-                <i />
-              </span>
+              <SettingToggle path="notifications.friend_challenges" on={a.set("notifications.friend_challenges", true)} />
             </div>
             <div className="lr">
               <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#8c6bff" }}>
@@ -188,9 +174,7 @@ export default function SqNotifsM() {
                   A friend arrived at the event
                 </span>
               </span>
-              <span className="tg" role="switch" aria-checked="false">
-                <i />
-              </span>
+              <SettingToggle path="notifications.friend_arrived" on={a.set("notifications.friend_arrived", false)} />
             </div>
             <div className="lr">
               <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#ff5b3a" }}>
@@ -206,9 +190,7 @@ export default function SqNotifsM() {
                   Brisa, Nord
                 </span>
               </span>
-              <span className="tg" role="switch" aria-checked="false">
-                <i />
-              </span>
+              <SettingToggle path="notifications.partner_offers" on={a.set("notifications.partner_offers", false)} />
             </div>
           </div>
         </div>
@@ -231,9 +213,7 @@ export default function SqNotifsM() {
                   Sent on Mondays
                 </span>
               </span>
-              <span className="tg on" role="switch" aria-checked="true">
-                <i />
-              </span>
+              <SettingToggle path="notifications.email_weekly" on={a.set("notifications.email_weekly", true)} />
             </div>
             <div className="lr">
               <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#f7f3ea" }}>
@@ -249,9 +229,7 @@ export default function SqNotifsM() {
                   One email for every prize you claim
                 </span>
               </span>
-              <span className="tg on" role="switch" aria-checked="true">
-                <i />
-              </span>
+              <SettingToggle path="notifications.email_receipts" on={a.set("notifications.email_receipts", true)} />
             </div>
           </div>
         </div>

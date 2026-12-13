@@ -1,3 +1,4 @@
+import { StateButton, OnlineWatcher } from "@/features/states/clients";
 import Link from "next/link";
 import { media } from "@/lib/media";
 import { FanSidebar } from "@/components/shell/FanSidebar";
@@ -6,7 +7,7 @@ import { FanSidebar } from "@/components/shell/FanSidebar";
 export default function SqOfflineD() {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", minHeight: "900px" }}>
-      <div className="dsh" style={{ minHeight: "900px" }}>
+      <div className="dsh" style={{ minHeight: "100vh" }}>
         <FanSidebar active="Today" />
         <div style={{ minWidth: "0" }}>
           <header className="dtop">
@@ -54,16 +55,14 @@ export default function SqOfflineD() {
                     <span className="b">
                       You are offline
                     </span>
-                    <span className="mut f13">
-                      Showing what we saved at 21:04
-                    </span>
+                    <OnlineWatcher />
                   </span>
-                  <button type="button" className="bt xs sec">
+                  <StateButton className="bt xs sec">
                     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M20 11a8 8 0 0 0-14.500-4.500L4 8M4 4v4h4M4 13a8 8 0 0 0 14.500 4.500L20 16M20 20v-4h-4" />
                     </svg>
                     Retry
-                  </button>
+                  </StateButton>
                 </div>
                 <div className="col g12">
                   <div className="rw jb" style={{ alignItems: "flex-end" }}>

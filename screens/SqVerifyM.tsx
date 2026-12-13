@@ -1,7 +1,9 @@
 import Link from "next/link";
 
+import { OtpForm, OtpSubmit } from "@/features/auth/client";
+import { verifyCode, resendCode } from "@/features/auth/actions";
 // Design: design-ref/SqVerifyM.dc.html (phone, 390)
-export default function SqVerifyM() {
+export default function SqVerifyM({ email, demoCode, length }: { email: string; demoCode?: string; length: number }) {
   return (
     <div className="sqa sqm" style={{ width: "390px", minHeight: "844px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "132px" }}>
       <div className="mhd" style={{  }}>
@@ -17,40 +19,14 @@ export default function SqVerifyM() {
             Check your email
           </h1>
           <p className="mut f16">
-            {"We sent a 6-digit code to "}
+            {`We sent a ${length}-digit code to `}
             <span className="txt sb">
-              ana@example.com
+              {email}
             </span>
             . It works for 10 minutes.
           </p>
         </div>
-        <div className="rw jb" style={{ marginTop: "28px" }}>
-          <span className="otp mono">
-            4
-          </span>
-          <span className="otp mono">
-            8
-          </span>
-          <span className="otp mono">
-            1
-          </span>
-          <span className="otp mono">
-            9
-          </span>
-          <span className="otp mono on" />
-          <span className="otp mono" />
-        </div>
-        <div className="rw jb" style={{ marginTop: "18px" }}>
-          <span className="mut f14">
-            {"Send a new code in "}
-            <span className="mono txt">
-              0:24
-            </span>
-          </span>
-          <Link className="sb f14 u" href="/signup">
-            Use another email
-          </Link>
-        </div>
+        <OtpForm email={email} demoCode={demoCode} length={length} verify={verifyCode} resend={resendCode} formId="otp-m" />
         <div className="card p rw g12" style={{ marginTop: "22px" }}>
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4cd3ff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="9" />
@@ -62,9 +38,7 @@ export default function SqVerifyM() {
         </div>
       </div>
       <div className="mfoot">
-        <Link className="bt full off" href="/setup">
-          Verify and continue
-        </Link>
+        <OtpSubmit formId="otp-m" />
       </div>
     </div>
   );

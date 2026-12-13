@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { FanSidebar } from "@/components/shell/FanSidebar";
 
+import type { Account } from "@/features/auth/queries";
+import { SettingToggle } from "@/features/auth/ui";
+import { SettingChoice } from "@/features/auth/client";
+import { setSetting } from "@/features/auth/actions";
 // Design: design-ref/SqSettingsD.dc.html (desktop, 1440)
-export default function SqSettingsD() {
+export default function SqSettingsD({ a }: { a: Account }) {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", minHeight: "900px" }}>
       <div className="dsh" style={{ minHeight: "900px" }}>
@@ -23,11 +27,11 @@ export default function SqSettingsD() {
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d4ff3a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22c4 0 7-2.8 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4.2 3 7 7 7z" />
               </svg>
-              6
+              {a.streak}
             </Link>
             <Link className="cp lg sur mono" href="/shop">
               <span className="lime">
-                640
+                {a.pointsText}
               </span>
               {" pts"}
             </Link>
@@ -111,9 +115,7 @@ export default function SqSettingsD() {
                           Language
                         </span>
                       </span>
-                      <span className="mut f14">
-                        English
-                      </span>
+                      <SettingChoice action={setSetting} path="general.language" value={a.set("general.language", "English")} options={["English", "Romanian"]} />
                       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f6a94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M9 5l7 7-7 7" />
                       </svg>
@@ -129,9 +131,7 @@ export default function SqSettingsD() {
                           Appearance
                         </span>
                       </span>
-                      <span className="mut f14">
-                        Night
-                      </span>
+                      <SettingChoice action={setSetting} path="general.appearance" value={a.set("general.appearance", "Night")} options={["Night", "Day"]} />
                       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f6a94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M9 5l7 7-7 7" />
                       </svg>
@@ -148,9 +148,7 @@ export default function SqSettingsD() {
                           Distance
                         </span>
                       </span>
-                      <span className="mut f14">
-                        Kilometres
-                      </span>
+                      <SettingChoice action={setSetting} path="general.distance" value={a.set("general.distance", "Kilometres")} options={["Kilometres", "Miles"]} />
                       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f6a94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M9 5l7 7-7 7" />
                       </svg>
@@ -169,9 +167,7 @@ export default function SqSettingsD() {
                           A tap when a quest is confirmed
                         </span>
                       </span>
-                      <span className="tg on" role="switch" aria-checked="true">
-                        <i />
-                      </span>
+                      <SettingToggle path="general.sound" on={a.set("general.sound", true)} />
                     </div>
                     <div className="lr">
                       <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#f7f3ea" }}>
@@ -187,9 +183,7 @@ export default function SqSettingsD() {
                           Smaller photos on mobile data
                         </span>
                       </span>
-                      <span className="tg" role="switch" aria-checked="false">
-                        <i />
-                      </span>
+                      <SettingToggle path="general.save_data" on={a.set("general.save_data", false)} />
                     </div>
                   </div>
                 </div>

@@ -1,7 +1,8 @@
 import Link from "next/link";
 
+import type { Account } from "@/features/auth/queries";
 // Design: design-ref/SqHelpM.dc.html (phone, 390)
-export default function SqHelpM() {
+export default function SqHelpM({ a }: { a: Account }) {
   return (
     <div className="sqa sqm" style={{ width: "390px", minHeight: "1201px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "36px" }}>
       <div className="mhd" style={{  }}>
@@ -168,9 +169,9 @@ export default function SqHelpM() {
                 Replies in about 5 minutes during events
               </span>
             </span>
-            <button type="button" className="bt sm">
+            <Link className="bt sm" href="/states/feedback">
               Start a chat
-            </button>
+            </Link>
           </div>
           <div className="hr" style={{ margin: "14px 0" }} />
           <div className="rw g12">

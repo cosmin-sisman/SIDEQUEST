@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { FanSidebar } from "@/components/shell/FanSidebar";
 
+import type { Account } from "@/features/auth/queries";
 // Design: design-ref/SqHelpD.dc.html (desktop, 1440)
-export default function SqHelpD() {
+export default function SqHelpD({ a }: { a: Account }) {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", minHeight: "990px" }}>
       <div className="dsh" style={{ minHeight: "900px" }}>
@@ -23,11 +24,11 @@ export default function SqHelpD() {
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d4ff3a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22c4 0 7-2.8 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4.2 3 7 7 7z" />
               </svg>
-              6
+              {a.streak}
             </Link>
             <Link className="cp lg sur mono" href="/shop">
               <span className="lime">
-                640
+                {a.pointsText}
               </span>
               {" pts"}
             </Link>
@@ -246,9 +247,9 @@ export default function SqHelpD() {
                         Replies in about 5 minutes during events
                       </span>
                     </span>
-                    <button type="button" className="bt sm">
+                    <Link className="bt sm" href="/states/feedback">
                       Start a chat
-                    </button>
+                    </Link>
                   </div>
                   <div className="hr" style={{ margin: "14px 0" }} />
                   <div className="rw g12">
