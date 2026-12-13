@@ -46,10 +46,10 @@ export function useAccess() {
   })
 }
 
-/** What the signed-in role opens. Without an account everything the key reaches is open. */
+/** What the signed-in role opens. Without an account everything the key reaches is open; the detailed reports need an account. */
 export function useCan(): (permission: Permission) => boolean {
   const { data } = useAccess()
-  return (permission) => (data === undefined ? false : data === null || data.permissions.includes(permission))
+  return (permission) => (data === undefined ? false : data === null ? !permission.startsWith('report_') : data.permissions.includes(permission))
 }
 
 /** The screen a role starts on. */

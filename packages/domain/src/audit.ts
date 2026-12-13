@@ -56,6 +56,12 @@ export function auditEntry(event: StoredEvent, access: AccessState, content: Fes
       const { role, module, action, allowed } = payloadOf(event, 'permission_set')!;
       return { module: 'roles', text: `${role}: ${module}.${action}`, key: `${role}:${module}.${action}`, after: yesNo(allowed), start: yesNo(BASE[role][module]?.includes(action) ?? false) };
     }
+    case 'fan_file_opened':
+      return { module: 'report_people', text: `Opened the file of fan ${payloadOf(event, 'fan_file_opened')!.fanId}` };
+    case 'report_exported': {
+      const { report, block, rows } = payloadOf(event, 'report_exported')!;
+      return { module: `report_${report}`, text: `Downloaded “${block}” (${rows} rows)` };
+    }
     case 'support_started': {
       const { accountId, reason } = payloadOf(event, 'support_started')!;
       return { module: 'support', text: `Looked as ${account(accountId)?.name ?? accountId}: “${reason}”` };

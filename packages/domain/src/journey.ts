@@ -153,7 +153,7 @@ function requireOrganizer(actor: Actor): void {
 }
 
 /** Midnight at the festival (its offset is in every concert's time) of the first day, and the last concert's end. */
-function edges(ctx: Ctx): { first: number; last: number } {
+function edges(ctx: ReduceCtx): { first: number; last: number } {
   const starts = ctx.content.concerts.map((c) => c.start).sort();
   const offset = starts[0]!.slice(19);
   return {
@@ -162,10 +162,15 @@ function edges(ctx: Ctx): { first: number; last: number } {
   };
 }
 
-export function phaseOf(ctx: Ctx): { phase: JourneyPhase; daysToGo: number } {
+/** The part of the road a festival time falls in. */
+export function partAt(ctx: ReduceCtx, atMs: number): JourneyPhase {
   const { first, last } = edges(ctx);
-  if (ctx.festivalNowMs < first) return { phase: 'before', daysToGo: Math.ceil((first - ctx.festivalNowMs) / DAY) };
-  return { phase: ctx.festivalNowMs < last ? 'live' : 'after', daysToGo: 0 };
+  return atMs < first ? 'before' : atMs < last ? 'live' : 'after';
+}
+
+export function phaseOf(ctx: Ctx): { phase: JourneyPhase; daysToGo: number } {
+  const phase = partAt(ctx, ctx.festivalNowMs);
+  return { phase, daysToGo: phase === 'before' ? Math.ceil((edges(ctx).first - ctx.festivalNowMs) / DAY) : 0 };
 }
 
 const artistOf = (ctx: Ctx, id: string) => ctx.content.artists.find((a) => a.id === id);
@@ -218,7 +223,7 @@ function foundArtists(state: State, ctx: Ctx, fanId: string, profile: fan.FanPro
   return [...found.values()].sort((a, b) => Number(b.how === 'seen') - Number(a.how === 'seen'));
 }
 
-function taste(state: State, ctx: Ctx, fanId: string, profile: fan.FanProfile) {
+export function taste(state: State, ctx: Ctx, fanId: string, profile: fan.FanProfile) {
   const artists = foundArtists(state, ctx, fanId, profile);
   const foundGenres = [...new Set(artists.flatMap((a) => a.genres))].filter((g) => !profile.genres.includes(g));
   return { cameFor: profile.genres, foundGenres, foundArtists: artists };
@@ -530,7 +535,7 @@ const simulateCrowd: Command<void, { added: number; simulated: number }> = (stat
   const now = PARTS.indexOf(phaseOf(ctx).phase);
   const parts = PARTS.filter((part, i) => i <= now && !state.journey.crowdParts.includes(part));
   const before = state.journey.simulated.length;
-  const crowd = crowdEvents(ctx.content);
+  const crowd = crowdEvents(ctx.content, { ...edges(ctx), nowMs: ctx.festivalNowMs });
   const simulated = parts.length > 0 ? crowd.fanIds.length : before;
   return { events: parts.flatMap((part) => crowd.parts[part]), result: { added: simulated - before, simulated } };
 };
@@ -551,3 +556,9 @@ export const tick: Command<void, void> = (state, ctx) => {
 
 /** The demo crowd's fan ids: they never take a real fan's place or invitation. */
 export const simulatedIds = (state: State): ReadonlySet<string> => new Set(state.journey.simulated);
+
+/** The nickname of the person this fan met, or null. */
+export function pairedWith(state: State, fanId: string): string | null {
+  const view = mateView(state, fanId);
+  return view.status === 'met' ? view.nickname : null;
+}

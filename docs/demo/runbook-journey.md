@@ -37,6 +37,8 @@ The 60 fans around them are simulated and every staff screen says so. Mara, Andr
 | **Pulse** tab (Live): **Boosts → Ask for it**. **Brands** tab: **Open**, **Approve** | The brand asks, the festival decides. Mara's "Show us your smoothie" now pays 2× |
 | **Pulse** tab: the other tabs | Results, quests to ask for (by form or from an objective), the crowd at the stand, photos from fans who agreed, the brand's page, messages, its team |
 | **Platform** tab → **Roles and permissions → Moderator**: untick Moderation, See. Then the **Photos** tab | The moderator's screen closes. The server refuses the call too, not only the menu |
+| **Platform** tab → **Reports**: **Fans**, **Fan by fan**, **Behaviour**, **Festival** | Groups, hours, every quest, zone, artist and brand; each block says what it means and downloads as a table. Opening one fan leaves a line in the audit log |
+| **Roles and permissions → Analyst**: tick **Report: fans, in groups**, See. Then sign in as Sonia | The report appears in Sonia's menu. Until then only the super admin has it |
 | **Platform** tab → **Aurora 2027 → Open**: turn **People** off | Both phones lose that part at once; the **Audit log** says who did it |
 | **Platform** tab → **Accounts**: **See what they see** next to Bea, with a reason | Irina looks at Bea's panel, read only, for 30 minutes, and the log keeps the reason |
 | `/login`: **Create an account**, then the code from the demo mailbox | A fan with an email. Sign out, then come back with the password, a code, or a demo Google or Apple account |
@@ -57,6 +59,7 @@ The first search and the first photo need a few seconds and a connection: about 
 - The photo AI recognises the kind of object (a cup, a bottle), never a brand or a person. The photo is read on the phone.
 - How full each zone is, the people walking, the ride companions, the wallet pass, the music account and the wristband payment are simulated, and the screens say so.
 - Signing in is real logic: codes that expire, a lock after wrong passwords, sessions that end, hashes only. What stands in for something else is marked: emails land in the demo mailbox (`/mail`), and the Google and Apple accounts are invented. A real email provider and real Google and Apple keys are the owner's step.
+- The reports count the simulated fans unless you pick **Real fans**; the hours and days of the simulated ones are simulated too. Groups under 10 people are left out, and the report says how many.
 - The staff people are invented. Messages to fans do not leave by email or SMS either: both need a provider.
 - Phone notifications show while the app is open behind another one. Reaching a closed app needs a push server, which the demo does not have; the app is ready to receive from one. On iPhone they need the app on the Home Screen. Tested in desktop Chrome, not yet on a physical phone.
 - Of the festivals on the platform only Aurora runs; the others are marked as samples.

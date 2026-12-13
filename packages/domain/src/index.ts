@@ -6,6 +6,7 @@ export * as access from './access';
 export * as partners from './partners';
 export * as notify from './notify';
 export * as org from './org';
+export * as reports from './reports';
 export * as session from './session';
 export * as signin from './signin';
 export * as fan from './fan';

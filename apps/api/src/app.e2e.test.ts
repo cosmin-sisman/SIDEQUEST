@@ -91,6 +91,16 @@ describe('the API host', () => {
     expect((await nest.inject({ method: 'GET', url: '/api/me', headers: bearer(token) })).statusCode).toBe(401);
   });
 
+  test('the detailed reports refuse a fan, a shared key and a report that does not exist', async () => {
+    const { token } = await join();
+    const codes = await Promise.all(
+      [token, ORGANIZER_KEY].flatMap((key) => ['fans?who=real', 'people'].map((r) => nest.inject({ method: 'GET', url: `/api/reports/${r}`, headers: bearer(key) }))),
+    );
+    expect(codes.map((r) => r.statusCode)).toEqual([403, 403, 403, 403]);
+    const wrong = await nest.inject({ method: 'POST', url: '/api/reports/salaries/export', headers: bearer(ORGANIZER_KEY), payload: { block: 'x' } });
+    expect(wrong.statusCode).toBe(404);
+  });
+
   test('without a credential a fan route is 401, with the wrong role 403', async () => {
     const { token } = await join();
 

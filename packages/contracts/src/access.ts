@@ -49,9 +49,13 @@ export const PermissionModule = z.enum([
   'brand_team',
   'artist_panel',
   'artist_notifications',
+  'report_fans',
+  'report_behaviour',
+  'report_festival',
+  'report_people',
 ]);
 export type PermissionModule = z.infer<typeof PermissionModule>;
-export const PermissionAction = z.enum(['view', 'create', 'edit', 'approve', 'delete']);
+export const PermissionAction = z.enum(['view', 'create', 'edit', 'approve', 'delete', 'export']);
 export type PermissionAction = z.infer<typeof PermissionAction>;
 export type Permission = `${PermissionModule}.${PermissionAction}`;
 

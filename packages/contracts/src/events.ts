@@ -3,6 +3,7 @@ import { Genre, Id, IsoDateTime, PhotoSeen, Quest, TimeWindow, UgcKind } from '.
 import { JourneyPhase, MoodWord } from './journey';
 import { AccountStatus, Boost, BrandPage, BrandPolicy, FestivalAdmin, Invitation, PatchFestivalRequest, PatchSettingsRequest, PermissionAction, PermissionModule, RoleId } from './access';
 import { BroadcastDraft, BroadcastSender, NotifyTopic } from './notify';
+import { ReportName } from './reports';
 import { CodePurpose, SocialProvider } from './signin';
 import { CampaignProposal, FraudDecision, FraudFlag, ZoneSource } from './api';
 
@@ -213,8 +214,11 @@ export const MomentLaunched = event('moment_launched', { momentId: Id, title: z.
 export const MomentJoined = event('moment_joined', { momentId: Id, fanIds: z.array(Id).min(1) });
 export const MoodShared = event('mood_shared', { fanId: Id, words: z.array(MoodWord).min(1).max(3) });
 export const ChapterPicked = event('chapter_picked', { fanId: Id, chapterId: Id });
-/** Demo crowd: these fans are simulated, and they just lived this part of the road. Every screen that counts them says so. */
-export const CrowdSimulated = event('crowd_simulated', { fanIds: z.array(Id).min(1), part: JourneyPhase });
+/**
+ * Demo crowd: these fans are simulated, and they just lived this part of the road. Every screen that counts them says so.
+ * `times`: the festival time each of them started it, so the reports can spread them over the days; the log's own time is one instant.
+ */
+export const CrowdSimulated = event('crowd_simulated', { fanIds: z.array(Id).min(1), part: JourneyPhase, times: z.record(Id, IsoDateTime).optional() });
 
 // ─── Accounts, roles, festivals and brands (F19, F20) ───────────────────────
 
@@ -254,6 +258,11 @@ export const BroadcastStopped = event('broadcast_stopped', { broadcastId: Id });
 export const BroadcastOpened = event('broadcast_opened', { broadcastId: Id, fanId: Id });
 export const NotificationsRead = event('notifications_read', { fanId: Id, itemIds: z.array(Id) });
 export const NotificationPrefsSet = event('notification_prefs_set', { fanId: Id, off: z.array(NotifyTopic), push: z.boolean() });
+
+// ─── Reports: who looked at one person, and who took data out ───────────────
+
+export const FanFileOpened = event('fan_file_opened', { fanId: Id });
+export const ReportExported = event('report_exported', { report: ReportName, block: z.string(), rows: z.number().int().nonnegative() });
 
 // ─── Signing in: only hashes are recorded, never an address, a password or a code ───
 
@@ -311,6 +320,8 @@ export const DomainEvent = z.discriminatedUnion('type', [
   MoodShared,
   ChapterPicked,
   CrowdSimulated,
+  FanFileOpened,
+  ReportExported,
   AccountInvited,
   InvitationRevoked,
   InvitationAccepted,

@@ -11,6 +11,7 @@ import { fraud } from '@/copy/fraud'
 import { map } from '@/copy/map'
 import { messagesCopy } from '@/copy/notify'
 import { questsAdmin } from '@/copy/quests-admin'
+import { reportsCopy } from '@/copy/reports'
 import { simulator } from '@/copy/simulator'
 import { ugc } from '@/copy/ugc'
 
@@ -48,6 +49,15 @@ export const GROUPS: { title: string | null; level?: 'platform' | 'festival'; sc
     ],
   },
   { title: controlCopy.groups.after, screens: [screen(fanRecapCopy.nav, 'stats.view', '/fan-recap')] },
+  {
+    title: reportsCopy.nav,
+    screens: [
+      screen(reportsCopy.names.fans, 'report_fans.view', '/reports/fans'),
+      screen(reportsCopy.names.people, 'report_people.view', '/reports/people'),
+      screen(reportsCopy.names.behaviour, 'report_behaviour.view', '/reports/behaviour'),
+      screen(reportsCopy.names.festival, 'report_festival.view', '/reports/festival'),
+    ],
+  },
   {
     title: access.nav.festival,
     level: 'festival',

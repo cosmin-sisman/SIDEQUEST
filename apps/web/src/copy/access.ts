@@ -145,7 +145,7 @@ export const access = {
     locked: 'Grey cells are rules of the product. Nobody can change them, not even a super admin.',
     readOnly: 'Your role can look, not change.',
     people: (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`,
-    actions: { view: 'See', create: 'Create', edit: 'Change', approve: 'Decide', delete: 'Delete' } satisfies Record<PermissionAction, string>,
+    actions: { view: 'See', create: 'Create', edit: 'Change', approve: 'Decide', delete: 'Delete', export: 'Download' } satisfies Record<PermissionAction, string>,
     modules: {
       festivals: 'Festivals and modules',
       accounts: 'All accounts',
@@ -172,6 +172,10 @@ export const access = {
       brand_team: "A brand's team",
       artist_panel: 'Artist panel',
       artist_notifications: "An artist's messages to fans",
+      report_fans: 'Report: fans, in groups',
+      report_behaviour: 'Report: behaviour',
+      report_festival: 'Report: festival',
+      report_people: 'Report: fan by fan',
     } satisfies Record<PermissionModule, string>,
   },
   settings: {

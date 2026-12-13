@@ -46,6 +46,10 @@ export const MODULE_ACTIONS: Record<PermissionModule, Actions> = {
   brand_team: ['view', 'create', 'edit'],
   artist_panel: ['view'],
   artist_notifications: ['view', 'create'],
+  report_fans: ['view', 'export'],
+  report_behaviour: ['view', 'export'],
+  report_festival: ['view', 'export'],
+  report_people: ['view', 'export'],
 };
 export const MODULES = Object.keys(MODULE_ACTIONS) as PermissionModule[];
 
@@ -57,7 +61,7 @@ type Grants = Partial<Record<PermissionModule, Actions>>;
 const all = (...modules: PermissionModule[]): Grants => Object.fromEntries(modules.map((m) => [m, MODULE_ACTIONS[m]]));
 const view = (...modules: PermissionModule[]): Grants => Object.fromEntries(modules.map((m) => [m, ['view'] as const]));
 
-/** What a role holds before the super admin changes anything. */
+/** What a role holds before the super admin changes anything. The detailed reports (`report_*`) start with the super admin only: the others get them when they are given. */
 export const BASE: Record<RoleId, Grants> = {
   super_admin: all(...MODULES),
   platform_support: {
@@ -177,6 +181,13 @@ export const CALLS: Record<string, Need> = {
   'access.patchSettings': 'defaults.edit',
   'access.overview': 'festivals.view',
   'access.audit': 'audit.view',
+  'reports.fans': 'report_fans.view',
+  'reports.behaviour': 'report_behaviour.view',
+  'reports.festival': 'report_festival.view',
+  'reports.people': 'report_people.view',
+  // They write to the audit log under the caller's own name, so a support visit cannot make them.
+  'reports.openFan': 'own:write',
+  'reports.exportReport': 'own:write',
   'access.startSupport': 'support.create',
   'access.endSupport': 'open',
   // Public: anyone may call them, so an account may too.
