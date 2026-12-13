@@ -19,6 +19,612 @@ export interface Flow {
   steps: { step: number; title: string; role: string; slug: string }[]
 }
 
+/** The shared part a view stands next to (see ./chrome), and the item of it that is on. */
+export interface Chrome {
+  part: keyof typeof import('./chrome').PARTS
+  /** A desktop frame of menu + page (the fan's .dsh, the console's .csh), or a phone's tab bar. */
+  layout: 'dsh' | 'csh' | 'tabs'
+  at: number
+  /** The height the design drew the screen at. */
+  height: string
+}
+export const CHROME: Record<string, Chrome> = {
+  "SqTodayM": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 0,
+    "height": "1452px"
+  },
+  "SqQuestsM": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 1,
+    "height": "1848px"
+  },
+  "SqMapM": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 2,
+    "height": "844px"
+  },
+  "SqEventM": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 0,
+    "height": "1109px"
+  },
+  "SqScheduleM": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 0,
+    "height": "844px"
+  },
+  "SqInboxM": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 0,
+    "height": "856px"
+  },
+  "SqSeasonM": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 1,
+    "height": "1273px"
+  },
+  "SqStreakM": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 1,
+    "height": "1505px"
+  },
+  "SqWalletM": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 3,
+    "height": "1287px"
+  },
+  "SqShopM": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 3,
+    "height": "977px"
+  },
+  "SqFriendsM": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 4,
+    "height": "927px"
+  },
+  "SqProfileM": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 4,
+    "height": "1096px"
+  },
+  "SqLoadingM": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 0,
+    "height": "844px"
+  },
+  "SqEmptyM": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 1,
+    "height": "1236px"
+  },
+  "SqOfflineM": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 0,
+    "height": "844px"
+  },
+  "SqF01s09": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 0,
+    "height": "1452px"
+  },
+  "SqF02s01": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 0,
+    "height": "1109px"
+  },
+  "SqF07s01": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 4,
+    "height": "927px"
+  },
+  "SqF08s01": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 3,
+    "height": "1287px"
+  },
+  "SqF09s03": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 0,
+    "height": "1109px"
+  },
+  "SqF10s01": {
+    "part": "FanTabs",
+    "layout": "tabs",
+    "at": 4,
+    "height": "1096px"
+  },
+  "SqTodayD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 0,
+    "height": "1211px"
+  },
+  "SqQuestsD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 1,
+    "height": "1348px"
+  },
+  "SqSearchD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 1,
+    "height": "900px"
+  },
+  "SqMapD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 2,
+    "height": "900px"
+  },
+  "SqEventD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 6,
+    "height": "978px"
+  },
+  "SqScheduleD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 6,
+    "height": "900px"
+  },
+  "SqInboxD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 0,
+    "height": "900px"
+  },
+  "SqQuestDailyD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 1,
+    "height": "900px"
+  },
+  "SqQuestWeeklyD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 1,
+    "height": "900px"
+  },
+  "SqQuestChainD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 6,
+    "height": "1035px"
+  },
+  "SqQuestCollectionD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 1,
+    "height": "900px"
+  },
+  "SqSeasonD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 5,
+    "height": "900px"
+  },
+  "SqStreakD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 5,
+    "height": "900px"
+  },
+  "SqQuestTeamD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 5,
+    "height": "900px"
+  },
+  "SqWalletD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 3,
+    "height": "900px"
+  },
+  "SqPrizeD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 3,
+    "height": "900px"
+  },
+  "SqShopD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 3,
+    "height": "900px"
+  },
+  "SqShopItemD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 3,
+    "height": "900px"
+  },
+  "SqLevelsD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 3,
+    "height": "900px"
+  },
+  "SqBadgesD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 3,
+    "height": "900px"
+  },
+  "SqHistoryD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 3,
+    "height": "900px"
+  },
+  "SqFriendsD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 4,
+    "height": "900px"
+  },
+  "SqInviteD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 4,
+    "height": "900px"
+  },
+  "SqFriendD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 4,
+    "height": "900px"
+  },
+  "SqRecapD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 4,
+    "height": "900px"
+  },
+  "SqProfileD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": -1,
+    "height": "900px"
+  },
+  "SqSettingsD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": -1,
+    "height": "900px"
+  },
+  "SqEditProfileD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": -1,
+    "height": "900px"
+  },
+  "SqNotifsD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": -1,
+    "height": "1139px"
+  },
+  "SqAccountsD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": -1,
+    "height": "900px"
+  },
+  "SqPrivacyD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": -1,
+    "height": "938px"
+  },
+  "SqHelpD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": -1,
+    "height": "990px"
+  },
+  "SqDelete1D": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": -1,
+    "height": "900px"
+  },
+  "SqDelete2D": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": -1,
+    "height": "900px"
+  },
+  "SqLoadingD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 0,
+    "height": "962px"
+  },
+  "SqEmptyD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 1,
+    "height": "963px"
+  },
+  "SqOfflineD": {
+    "part": "FanMenu",
+    "layout": "dsh",
+    "at": 0,
+    "height": "900px"
+  },
+  "SqKScanM": {
+    "part": "CrewTabs",
+    "layout": "tabs",
+    "at": 0,
+    "height": "844px"
+  },
+  "SqStationM": {
+    "part": "CrewTabs",
+    "layout": "tabs",
+    "at": 1,
+    "height": "1275px"
+  },
+  "SqF02s10": {
+    "part": "CrewTabs",
+    "layout": "tabs",
+    "at": 0,
+    "height": "844px"
+  },
+  "SqF08s05": {
+    "part": "CrewTabs",
+    "layout": "tabs",
+    "at": 0,
+    "height": "844px"
+  },
+  "SqCOverviewM": {
+    "part": "ConsoleTabs",
+    "layout": "tabs",
+    "at": 0,
+    "height": "2274px"
+  },
+  "SqCLiveM": {
+    "part": "ConsoleTabs",
+    "layout": "tabs",
+    "at": 1,
+    "height": "1822px"
+  },
+  "SqCQuestsM": {
+    "part": "ConsoleTabs",
+    "layout": "tabs",
+    "at": 2,
+    "height": "1410px"
+  },
+  "SqCSeasonM": {
+    "part": "ConsoleTabs",
+    "layout": "tabs",
+    "at": 4,
+    "height": "1923px"
+  },
+  "SqCPlacesM": {
+    "part": "ConsoleTabs",
+    "layout": "tabs",
+    "at": 4,
+    "height": "1353px"
+  },
+  "SqCInventoryM": {
+    "part": "ConsoleTabs",
+    "layout": "tabs",
+    "at": 4,
+    "height": "1942px"
+  },
+  "SqCPartnersM": {
+    "part": "ConsoleTabs",
+    "layout": "tabs",
+    "at": 3,
+    "height": "1893px"
+  },
+  "SqCModerationM": {
+    "part": "ConsoleTabs",
+    "layout": "tabs",
+    "at": 3,
+    "height": "1509px"
+  },
+  "SqCFraudM": {
+    "part": "ConsoleTabs",
+    "layout": "tabs",
+    "at": 3,
+    "height": "1624px"
+  },
+  "SqCAnalyticsM": {
+    "part": "ConsoleTabs",
+    "layout": "tabs",
+    "at": 4,
+    "height": "2190px"
+  },
+  "SqCFansM": {
+    "part": "ConsoleTabs",
+    "layout": "tabs",
+    "at": 4,
+    "height": "1641px"
+  },
+  "SqCPushM": {
+    "part": "ConsoleTabs",
+    "layout": "tabs",
+    "at": 4,
+    "height": "1997px"
+  },
+  "SqCTeamM": {
+    "part": "ConsoleTabs",
+    "layout": "tabs",
+    "at": 4,
+    "height": "1611px"
+  },
+  "SqCIntegrationsM": {
+    "part": "ConsoleTabs",
+    "layout": "tabs",
+    "at": 4,
+    "height": "1295px"
+  },
+  "SqCOverviewD": {
+    "part": "ConsoleMenu",
+    "layout": "csh",
+    "at": 0,
+    "height": "1129px"
+  },
+  "SqCLiveD": {
+    "part": "ConsoleMenu",
+    "layout": "csh",
+    "at": 1,
+    "height": "1113px"
+  },
+  "SqCQuestsD": {
+    "part": "ConsoleMenu",
+    "layout": "csh",
+    "at": 2,
+    "height": "1006px"
+  },
+  "SqCSeasonD": {
+    "part": "ConsoleMenu",
+    "layout": "csh",
+    "at": 3,
+    "height": "949px"
+  },
+  "SqCPlacesD": {
+    "part": "ConsoleMenu",
+    "layout": "csh",
+    "at": 4,
+    "height": "1139px"
+  },
+  "SqCInventoryD": {
+    "part": "ConsoleMenu",
+    "layout": "csh",
+    "at": 5,
+    "height": "949px"
+  },
+  "SqCPartnersD": {
+    "part": "ConsoleMenu",
+    "layout": "csh",
+    "at": 8,
+    "height": "949px"
+  },
+  "SqCModerationD": {
+    "part": "ConsoleMenu",
+    "layout": "csh",
+    "at": 6,
+    "height": "949px"
+  },
+  "SqCFraudD": {
+    "part": "ConsoleMenu",
+    "layout": "csh",
+    "at": 7,
+    "height": "949px"
+  },
+  "SqCAnalyticsD": {
+    "part": "ConsoleMenu",
+    "layout": "csh",
+    "at": 9,
+    "height": "1205px"
+  },
+  "SqCFansD": {
+    "part": "ConsoleMenu",
+    "layout": "csh",
+    "at": 10,
+    "height": "949px"
+  },
+  "SqCPushD": {
+    "part": "ConsoleMenu",
+    "layout": "csh",
+    "at": 11,
+    "height": "1079px"
+  },
+  "SqCTeamD": {
+    "part": "ConsoleMenu",
+    "layout": "csh",
+    "at": 12,
+    "height": "1166px"
+  },
+  "SqCIntegrationsD": {
+    "part": "ConsoleMenu",
+    "layout": "csh",
+    "at": 13,
+    "height": "949px"
+  },
+  "SqF05s03": {
+    "part": "ConsoleMenu",
+    "layout": "csh",
+    "at": 6,
+    "height": "949px"
+  },
+  "SqF06s01": {
+    "part": "ConsoleMenu",
+    "layout": "csh",
+    "at": 7,
+    "height": "949px"
+  },
+  "SqF06s04": {
+    "part": "ConsoleMenu",
+    "layout": "csh",
+    "at": 10,
+    "height": "949px"
+  },
+  "SqF09s02": {
+    "part": "ConsoleMenu",
+    "layout": "csh",
+    "at": 1,
+    "height": "1160px"
+  },
+  "SqBHomeM": {
+    "part": "BrandTabs",
+    "layout": "tabs",
+    "at": 0,
+    "height": "1459px"
+  },
+  "SqBReportM": {
+    "part": "BrandTabs",
+    "layout": "tabs",
+    "at": 2,
+    "height": "1634px"
+  },
+  "SqBHomeD": {
+    "part": "BrandMenu",
+    "layout": "csh",
+    "at": 0,
+    "height": "959px"
+  },
+  "SqBReportD": {
+    "part": "BrandMenu",
+    "layout": "csh",
+    "at": 2,
+    "height": "900px"
+  },
+  "SqF03s09": {
+    "part": "BrandMenu",
+    "layout": "csh",
+    "at": 2,
+    "height": "900px"
+  }
+}
+
 export const SCREENS: Screen[] = [
   {
     "slug": "",

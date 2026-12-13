@@ -22,8 +22,16 @@ html:has(.sq-stage) body {
   --sq-room: calc((100dvh - var(--sq-top)) / var(--sq-zoom, 1));
   zoom: var(--sq-zoom, 1);
 }
-.sq-stage .sqa {
+.sq-stage .sqa,
+.sq-stage--desk .dsh,
+.sq-stage--desk .csh {
   min-height: max(var(--h, 0px), var(--sq-room, 0px));
+}
+/* The frame around a shared tab bar gives the bar its classes and takes no room. */
+.sq-stage .sqa.sq-chrome {
+  position: static;
+  min-height: 0;
+  background: none;
 }
 
 /* Phone: one column, as wide as the phone, centred on a wider window. */
@@ -37,6 +45,7 @@ html:has(.sq-stage) body {
 /* The design pins the tab bar, the action bar and the sheet to the bottom of the artboard. On a
    phone they stay on the bottom edge of the screen while the page scrolls under them. */
 .sq-stage--phone .sqm > .tabbar,
+.sq-stage--phone .sq-chrome > .tabbar,
 .sq-stage--phone .sqm > .mfoot,
 .sq-stage--phone .sqm > .sheet {
   position: fixed;
@@ -45,7 +54,8 @@ html:has(.sq-stage) body {
   z-index: 20;
   transform: translateX(-50%);
 }
-.sq-stage--phone .sqm > .tabbar {
+.sq-stage--phone .sqm > .tabbar,
+.sq-stage--phone .sq-chrome > .tabbar {
   bottom: calc(20px + env(safe-area-inset-bottom));
   width: min(calc(100vw - 32px), 398px);
 }

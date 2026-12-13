@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore, type ComponentType, type CSSProperties, type LazyExoticComponent, type MouseEvent } from 'react'
 import { full as copy } from '@/copy/full'
 import { press } from './behaviors'
+import { PARTS } from './chrome'
 import { ScreenLink } from './link'
-import { FLOWS, SCREENS } from './registry'
+import { CHROME, FLOWS, SCREENS } from './registry'
 import LoadingDesktop from './views/SqLoadingD'
 import LoadingPhone from './views/SqLoadingM'
 import './full.css'
@@ -37,8 +38,9 @@ const useWindowWidth = () => useSyncExternalStore(onResize, () => window.innerWi
 /**
  * One screen of the Full app design at /app/<slug>: the phone view in a phone-wide column, the
  * desktop view as wide as the window. A step of a flow that a fan takes on a phone has a phone
- * view only, and shows it on every window. An address the design does not have shows its "Page not found" screen, and
- * a view that is still on its way shows the design's "Loading" screen.
+ * view only, and shows it on every window. A side menu or a tab bar that screens share (./chrome)
+ * is drawn here, once, with the item of the open screen on. An address the design does not have
+ * shows its "Page not found" screen, and a view on its way shows the design's "Loading" screen.
  */
 export function Stage({ slug }: { slug: string }) {
   const width = useWindowWidth()
@@ -47,6 +49,9 @@ export function Stage({ slug }: { slug: string }) {
   if (!screen || !name) throw new Error(`No view for /app/${slug}`)
   const phone = name === screen.m
   const View = viewOf(name)
+  // The menu or tab bar the view stands next to, when it shares one with other screens.
+  const chrome = CHROME[name]
+  const Part = chrome && PARTS[chrome.part]
   const flow = /^flow\/(\d+)\/(\d+)$/.exec(screen.slug)
 
   useEffect(() => {
@@ -74,9 +79,29 @@ export function Stage({ slug }: { slug: string }) {
     <div className={`sq-stage ${phone ? 'sq-stage--phone' : 'sq-stage--desk'}${flow ? ' sq-stage--flow' : ''}`}>
       {flow && <FlowBar n={Number(flow[1])} step={Number(flow[2])} />}
       <div className="sq-stage__view" style={{ '--sq-zoom': zoom } as CSSProperties} onClickCapture={onPress}>
-        <Suspense fallback={phone ? <LoadingPhone /> : <LoadingDesktop />}>
-          <View />
-        </Suspense>
+        {Part && chrome.layout !== 'tabs' ? (
+          // A desktop frame: the menu stays from one screen to the next, the page beside it changes.
+          <div className="sqa sqd" style={{ width: '100%', minWidth: DESKTOP_WIDTH, '--h': chrome.height } as CSSProperties}>
+            <div className={chrome.layout}>
+              <Part at={chrome.at} />
+              <Suspense fallback={<LoadingDesktop />}>
+                <View />
+              </Suspense>
+            </div>
+          </div>
+        ) : (
+          <>
+            <Suspense fallback={phone ? <LoadingPhone /> : null}>
+              <View />
+            </Suspense>
+            {Part && (
+              // A phone's tab bar: it stays on the bottom edge while the screens above it change.
+              <div className="sqa sq-chrome">
+                <Part at={chrome.at} />
+              </div>
+            )}
+          </>
+        )}
       </div>
       {said?.slug === slug && (
         <p className="sq-toast" role="status">

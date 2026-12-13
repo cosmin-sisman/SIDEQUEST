@@ -8,6 +8,7 @@
 // <id>.<ext>. The script writes:
 //
 //   apps/web/src/full/views/<Name>.tsx   one component per artboard
+//   apps/web/src/full/chrome/<Name>.tsx  the side menus and tab bars that screens share
 //   apps/web/src/full/full.css           every rule the artboards share, on the design-system tokens
 //   apps/web/src/full/registry.ts        the screens, their addresses, the zones and the flows
 //   apps/web/public/full/<id>.<ext>      the photos
@@ -266,7 +267,13 @@ function jsx(node, depth, uses, frame = false) {
       const declarations = styleDeclarations(value)
       if (frame) frameStyle(declarations, attrs.get('class').split(/\s+/).includes('sqm'))
       // The frame's style holds a custom property (--h), which the style type has no name for.
+      if (frame) uses.add('CSSProperties')
       if (declarations.size) out.push(`style={${styleObject(declarations)}${frame ? ' as CSSProperties' : ''}}`)
+      continue
+    }
+    if (key === 'class' && node.item !== undefined) {
+      const base = classesOf(node).filter((c) => c !== 'on').join(' ')
+      out.push(`className={at === ${node.item} ? ${str(`${base} on`)} : ${str(base)}}`)
       continue
     }
     out.push(`${attrName(key)}=${/["\\\n{}]/.test(value) ? `{${str(value)}}` : `"${value}"`}`)
@@ -356,7 +363,14 @@ function mergeOrdered(lists) {
 // ---------------------------------------------------------------------------------------------
 // One artboard
 // ---------------------------------------------------------------------------------------------
-function convert(file, name) {
+/** The lines of JSX, with the line that keeps a place's Romanian name marked for scripts/check-english.mjs. */
+const allowNames = (markup) =>
+  markup
+    .split('\n')
+    .map((line) => (ROMANIAN.test(line) ? `${line}{/* english-check: allow — a proper name keeps its Romanian spelling */}` : line))
+    .join('\n')
+
+function read(file) {
   currentFile = file
   const html = readFileSync(join(designDir, file), 'utf8')
   const open = html.indexOf('<x-dc>')
@@ -368,24 +382,68 @@ function convert(file, name) {
   const helmet = tree.children.find((node) => !isText(node) && node.tag.toLowerCase() === 'helmet')
   const rules = (helmet?.children ?? []).filter((node) => !isText(node) && node.tag.toLowerCase() === 'style').flatMap((node) => cssRules(node.children[0]?.text ?? ''))
   const frames = tree.children.filter((node) => node !== helmet && !isBlank(node))
-  if (frames.length !== 1 || isText(frames[0]) || !/\bsqa\b/.test(new Map(frames[0].attrs).get('class') ?? '')) stop('the artboard is not one .sqa frame')
-  const title = decode(/<title>([\s\S]*?)<\/title>/.exec(html)?.[1] ?? name)
-  const uses = new Set()
+  if (frames.length !== 1 || isText(frames[0]) || !classesOf(frames[0]).includes('sqa')) stop('the artboard is not one .sqa frame')
   markFields(frames[0], '', false)
-  // A place keeps its Romanian name (the cafe in the daily quest), which scripts/check-english.mjs
-  // lets through on a line that says so.
-  const markup = jsx(frames[0], 2, uses, true)
-    .split('\n')
-    .map((line) => (ROMANIAN.test(line) ? `${line}{/* english-check: allow — a proper name keeps its Romanian spelling */}` : line))
-    .join('\n')
-  const lines = [`// ${title}. Made from the design by scripts/design-to-views.mjs; start the file with "// hand-edited" to keep changes.`]
-  lines.push("import type { CSSProperties } from 'react'")
-  if (uses.has('A')) lines.push("import { A } from '../link'")
-  lines.push('')
-  lines.push(`export default function ${name}() {`, '  return (', `    ${markup}`, '  )', '}')
   // What the artboard is made of, whatever its links lead to: a step of a flow is a copy of a view.
   const pieces = new Set(html.slice(open, close).replace(/<helmet>[\s\S]*?<\/helmet>/, '').replace(/ href="[^"]*"/g, '').split(/[<>]/).filter((piece) => piece.length > 12))
-  return { code: lines.join('\n') + '\n', rules, pieces }
+  return { frame: frames[0], rules, pieces, title: decode(/<title>([\s\S]*?)<\/title>/.exec(html)?.[1] ?? file) }
+}
+
+/**
+ * The part of a frame that many screens share: the side menu of a desktop frame laid out as
+ * menu + page (.dsh, .csh), or the tab bar that ends a phone frame. Its items (.dnav, .cnav, .tab)
+ * are numbered, and `at` is the one that is on (-1 for none).
+ */
+function chromeOf(frame) {
+  const elements = (node) => node.children.filter((child) => !isText(child))
+  let found = null
+  if (classesOf(frame).includes('sqd')) {
+    const [shell, ...others] = elements(frame)
+    const layout = ['dsh', 'csh'].find((c) => shell && classesOf(shell).includes(c))
+    const [menu, page, ...more] = shell ? elements(shell) : []
+    const plain = shell && [...styleDeclarations(new Map(shell.attrs).get('style') ?? '').keys()].every((key) => key === 'minHeight')
+    if (layout && plain && !others.length && menu?.tag === 'aside' && page && !more.length) found = { layout, node: menu, page }
+  } else {
+    const last = elements(frame).at(-1)
+    if (last?.tag === 'nav' && classesOf(last).includes('tabbar')) found = { layout: 'tabs', node: last }
+  }
+  if (!found) return null
+  const items = []
+  const number = (node) => {
+    if (isText(node)) return
+    if (classesOf(node).some((c) => ['dnav', 'cnav', 'tab'].includes(c))) items.push(node)
+    node.children.forEach(number)
+  }
+  number(found.node)
+  return { ...found, items, at: items.findIndex((item) => classesOf(item).includes('on')) }
+}
+const numberItems = (chrome, on) => chrome.items.forEach((item, index) => (on ? (item.item = index) : delete item.item))
+
+/** The name of a shared part, from whose screens it is: FanMenu, ConsoleTabs. */
+function chromeName(chrome, taken) {
+  const first = JSON.stringify(chrome.node).match(/"href","Sq([A-Za-z0-9]+)\.dc\.html"/)?.[1] ?? ''
+  const whose = /^(Today|Quests)/.test(first) ? 'Fan' : /^C[A-Z]/.test(first) ? 'Console' : /^B(Home|Builder|Report)/.test(first) ? 'Brand' : /^K[A-Z]/.test(first) ? 'Crew' : /^AHome/.test(first) ? 'Artist' : 'Shared'
+  const base = whose + (chrome.layout === 'tabs' ? 'Tabs' : 'Menu')
+  let name = base
+  for (let n = 2; taken.has(name); n++) name = base + n
+  taken.add(name)
+  return name
+}
+
+/** The file of one view. A view with a shared part leaves it to the stage and holds the page only. */
+function view(name, title, frame, chrome) {
+  currentFile = name
+  const uses = new Set()
+  let node = frame
+  if (chrome?.layout === 'tabs') frame.children = frame.children.filter((child) => child !== chrome.node)
+  else if (chrome) node = chrome.page
+  const markup = allowNames(jsx(node, 2, uses, node === frame))
+  const lines = [`// ${title}. Made from the design by scripts/design-to-views.mjs; start the file with "// hand-edited" to keep changes.`]
+  if (uses.has('CSSProperties')) lines.push("import type { CSSProperties } from 'react'")
+  if (uses.has('A')) lines.push("import { A } from '../link'")
+  if (lines.length > 1) lines.push('')
+  lines.push(`export default function ${name}() {`, '  return (', `    ${markup}`, '  )', '}')
+  return lines.join('\n') + '\n'
 }
 /** How much two artboards share, from 0 to 1. */
 function alike(a, b) {
@@ -442,18 +500,71 @@ if (photosDir) for (const f of readdirSync(photosDir)) {
 }
 
 mkdirSync(join(outDir, 'views'), { recursive: true })
+mkdirSync(join(outDir, 'chrome'), { recursive: true })
 const ruleLists = []
 const piecesOf = new Map()
+const sheets = boards.map((board) => ({ board, ...read(board.file) }))
+for (const sheet of sheets) {
+  ruleLists.push(sheet.rules)
+  piecesOf.set(sheet.board.name, sheet.pieces)
+}
+
+// A menu or a tab bar that two or more screens draw the same way becomes one component, shown by
+// the stage next to the screen. One that a single artboard draws (a step with its own links) stays in its view.
+const shared = new Map()
+for (const sheet of sheets) {
+  const chrome = chromeOf(sheet.frame)
+  if (!chrome) continue
+  currentFile = sheet.board.file
+  numberItems(chrome, true)
+  const markup = jsx(chrome.node, 2, new Set())
+  numberItems(chrome, false)
+  if (!shared.has(markup)) shared.set(markup, [])
+  shared.get(markup).push({ sheet, chrome })
+}
+const chromeOfView = {}
+const parts = []
+const taken = new Set()
+for (const [markup, users] of shared) {
+  if (users.length < 2) continue
+  const name = chromeName(users[0].chrome, taken)
+  const what = users[0].chrome.layout === 'tabs' ? 'tab bar' : 'side menu'
+  parts.push(name)
+  writeFileSync(
+    join(outDir, 'chrome', `${name}.tsx`),
+    `// The ${what} that ${users.length} screens share. Made from the design by scripts/design-to-views.mjs.
+import { A } from '../link'
+
+/** \`at\` is the place of the item that is on, counted from 0; -1 when none is. */
+export default function ${name}({ at }: { at: number }) {
+  return (
+    ${allowNames(markup)}
+  )
+}
+`,
+  )
+  for (const { sheet, chrome } of users) {
+    const height = styleDeclarations(new Map(sheet.frame.attrs).get('style') ?? '').get('minHeight') ?? '0px'
+    chromeOfView[sheet.board.name] = { part: name, layout: chrome.layout, at: chrome.at, height }
+    sheet.chrome = chrome
+  }
+}
+writeFileSync(
+  join(outDir, 'chrome', 'index.ts'),
+  `// The parts that screens share. Made from the design by scripts/design-to-views.mjs.
+${parts.map((name) => `import ${name} from './${name}'`).join('\n')}
+
+export const PARTS = { ${parts.join(', ')} }
+`,
+)
+
 let written = 0
 let kept = 0
-for (const board of boards) {
-  const { code, rules, pieces } = convert(board.file, board.name)
-  ruleLists.push(rules)
-  piecesOf.set(board.name, pieces)
-  const target = join(outDir, 'views', `${board.name}.tsx`)
+for (const sheet of sheets) {
+  const target = join(outDir, 'views', `${sheet.board.name}.tsx`)
   if (existsSync(target) && readFileSync(target, 'utf8').startsWith('// hand-edited')) kept++
   else {
-    writeFileSync(target, code)
+    writeFileSync(target, view(sheet.board.name, sheet.title, sheet.frame, sheet.chrome))
     written++
   }
 }
@@ -540,6 +651,17 @@ export interface Flow {
   steps: { step: number; title: string; role: string; slug: string }[]
 }
 
+/** The shared part a view stands next to (see ./chrome), and the item of it that is on. */
+export interface Chrome {
+  part: keyof typeof import('./chrome').PARTS
+  /** A desktop frame of menu + page (the fan's .dsh, the console's .csh), or a phone's tab bar. */
+  layout: 'dsh' | 'csh' | 'tabs'
+  at: number
+  /** The height the design drew the screen at. */
+  height: string
+}
+export const CHROME: Record<string, Chrome> = ${json(chromeOfView)}
+
 export const SCREENS: Screen[] = ${json([...screens.values()])}
 
 /** The address of the screen a view belongs to. */
@@ -557,4 +679,4 @@ if (photosDir) {
   for (const id of usedPhotos) copyFileSync(join(photosDir, `${id}.${photoExt.get(id)}`), join(publicDir, `${id}.${photoExt.get(id)}`))
 }
 
-console.log(`${written} views written, ${kept} hand-edited views kept, ${merged.length} css rules, ${screens.size} screens, ${flows.size} flows, ${usedPhotos.size} photos`)
+console.log(`${written} views written, ${kept} hand-edited views kept, ${parts.length} shared parts (${parts.join(', ')}), ${merged.length} css rules, ${screens.size} screens, ${flows.size} flows, ${usedPhotos.size} photos`)
