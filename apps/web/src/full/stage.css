@@ -208,3 +208,220 @@ html:has(.sq-stage) body {
   padding: var(--space-12) var(--space-16);
   border-radius: var(--radius-md);
 }
+
+/* ---------------------------------------------------------------------------------------------
+   The frame of an app: on a desktop the side menu and the top bar stay while the page scrolls
+   under them; on a phone a row that is wider than the screen is swiped sideways.
+   --------------------------------------------------------------------------------------------- */
+.sq-stage--desk .dside,
+.sq-stage--desk .cside {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: var(--sq-room);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.sq-stage--desk .dtop,
+.sq-stage--desk .ctop {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--color-night-bg) 94%, transparent);
+  backdrop-filter: blur(14px);
+}
+.sq-stage--desk .dtop {
+  padding-bottom: 16px;
+}
+.sq-stage .hs,
+.sq-stage--phone .rw[style*='overflow: hidden'],
+.sq-stage--phone .ctabs {
+  overflow-x: auto !important;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: 24px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.sq-stage .hs::-webkit-scrollbar,
+.sq-stage--phone .rw[style*='overflow: hidden']::-webkit-scrollbar,
+.sq-stage--phone .ctabs::-webkit-scrollbar,
+.sq-stage--desk .dside::-webkit-scrollbar,
+.sq-stage--desk .cside::-webkit-scrollbar {
+  display: none;
+}
+.sq-stage .hs > * {
+  scroll-snap-align: start;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Motion. A screen comes in from a little below, part by part; what can be pressed answers the
+   pointer and the finger; a bar fills, a sheet rises, a live dot beats. None of it for a person
+   who asked their device for less motion.
+   --------------------------------------------------------------------------------------------- */
+@keyframes sq-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes sq-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sq-sheet {
+  from {
+    transform: translate(-50%, 100%);
+  }
+}
+@keyframes sq-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes sq-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+}
+@keyframes sq-beat {
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes sq-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes sq-toast {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The parts of a phone screen, one after another; the bars on its edge only fade in. */
+  .sq-stage--phone .sqm > :not(.tabbar, .mfoot, .sheet, [aria-hidden='true']) {
+    animation: sq-rise 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .sq-stage--phone .sqm > :nth-child(2) {
+    animation-delay: 0.04s;
+  }
+  .sq-stage--phone .sqm > :nth-child(3) {
+    animation-delay: 0.08s;
+  }
+  .sq-stage--phone .sqm > :nth-child(4) {
+    animation-delay: 0.12s;
+  }
+  .sq-stage--phone .sqm > :nth-child(n + 5) {
+    animation-delay: 0.16s;
+  }
+  .sq-stage--phone .sqm > .mfoot {
+    animation: sq-fade 0.3s 0.12s both;
+  }
+  .sq-stage--phone .sqm > .sheet {
+    animation: sq-sheet 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  /* On a desktop the menu stays and the page next to it comes in. */
+  .sq-stage--desk .dsh > :not(.dside),
+  .sq-stage--desk .csh > :not(.cside),
+  .sq-stage--desk .fsh > *,
+  .sq-stage--desk .sqd > :not(.dsh, .csh, .fsh) {
+    animation: sq-rise 0.34s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .sq-stage .sqa .modal {
+    animation: sq-pop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  /* What can be pressed. */
+  .sq-stage .sqa a,
+  .sq-stage .sqa button,
+  .sq-stage .sqa .card,
+  .sq-stage .sqa .cp,
+  .sq-stage .sqa .sg > span {
+    transition:
+      transform 0.14s ease,
+      filter 0.14s ease,
+      background-color 0.16s ease,
+      border-color 0.16s ease,
+      color 0.16s ease,
+      box-shadow 0.2s ease;
+  }
+  .sq-stage .sqa .bt:active,
+  .sq-stage .sqa .ib:active,
+  .sq-stage .sqa .tab:active,
+  .sq-stage .sqa a.card:active,
+  .sq-stage .sqa a.ph:active,
+  .sq-stage .sqa .cp:active {
+    transform: scale(0.96);
+  }
+  .sq-stage .sqa a.ph > img {
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* What moves by itself. */
+  .sq-stage .sqa .pb > i {
+    transform-origin: left;
+    animation: sq-fill 0.9s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .sq-stage .sqa .live {
+    animation: sq-beat 1.6s ease-in-out infinite;
+  }
+  .sq-stage .sqa .sk.sh {
+    background-size: 200% 100%;
+    animation: sq-shimmer 1.3s linear infinite;
+  }
+  .sq-stage .sqa .ring,
+  .sq-stage .sqa .glow {
+    animation: sq-pop 0.5s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .sq-toast {
+    animation: sq-toast 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+/* A pointer that hovers (a mouse, not a finger). */
+@media (hover: hover) {
+  .sq-stage .sqa .bt:hover,
+  .sq-stage .sqa .ib:hover {
+    filter: brightness(1.08);
+  }
+  .sq-stage .sqa .bt.sec:hover,
+  .sq-stage .sqa .bt.line:hover,
+  .sq-stage .sqa .ib:hover {
+    filter: brightness(1.25);
+  }
+  .sq-stage .sqa a.card:hover,
+  .sq-stage .sqa a.lr:hover {
+    border-color: #5a51a0;
+    background-color: #211b45;
+  }
+  .sq-stage .sqa a.ph:hover > img {
+    transform: scale(1.04);
+  }
+  .sq-stage .sqa .dnav:hover,
+  .sq-stage .sqa .cnav:hover {
+    color: var(--color-night-text);
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+  .sq-stage .sqa .tab:hover,
+  .sq-stage .sqa .ctab:hover {
+    color: var(--color-night-text);
+  }
+  .sq-stage .sqa a.u:hover,
+  .sq-stage .sqa a.lime:hover {
+    filter: brightness(1.15);
+  }
+}
+.sq-stage .sqa a:focus-visible,
+.sq-stage .sqa button:focus-visible,
+.sq-flowbar a:focus-visible {
+  outline: 2px solid var(--color-accent-lime);
+  outline-offset: 3px;
+}
