@@ -5,6 +5,7 @@ export const full = {
   /** The name of the field behind the boxes of a code. */
   code: 'Code',
   copied: 'Link copied',
+  copiedText: 'Copied',
   /** What a button shows once pressed, for the buttons with one clear outcome. Nothing leaves the browser. */
   done: {
     Allow: 'Allowed',

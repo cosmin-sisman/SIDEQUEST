@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqShopItemM() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "132px", "--h": "928px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "132px" } as CSSProperties}>
       <div className="rel">
         <div className="ph" style={{ height: "340px", borderRadius: "0" }}>
           <img src="/full/2fbc80903338b6710bf74943e92a5fc0.jpg" alt="A slim drink can with a wavy pattern" style={{ objectPosition: "center" }} />

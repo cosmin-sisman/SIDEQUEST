@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqNotifsM() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "36px", "--h": "1196px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "36px" } as CSSProperties}>
       <div className="mhd">
         <A to="SqSettingsM" className="ib" aria-label="Back">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

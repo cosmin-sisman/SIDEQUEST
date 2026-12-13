@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqKInvalidD() {
   return (
-    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "905px" } as CSSProperties}>
+    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea" } as CSSProperties}>
       <div className="ftop">
         <span className="rw g14">
           <span className="rw g10">
@@ -50,7 +50,7 @@ export default function SqKInvalidD() {
           <span className="av" aria-hidden="true" style={{ width: "36px", height: "36px", background: "#ffc83a", fontSize: "15px" }}>{"T"}</span>
         </span>
       </div>
-      <div style={{ minHeight: "var(--sq-room)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "28px", background: "#2a0f1c" }}>
+      <div style={{ minHeight: "calc(var(--sq-room) - 86px)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "28px", background: "#2a0f1c" }}>
         <div className="col ac tc g14">
           <span className="it" style={{ width: "120px", height: "120px", borderRadius: "99px", background: "#ff5a5a" }}>
             <svg aria-hidden="true" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#100c24" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">

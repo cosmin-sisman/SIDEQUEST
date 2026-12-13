@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 
 export default function SqFeedbackM() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "36px", "--h": "1231px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "36px" } as CSSProperties}>
       <div className="px" style={{ paddingTop: "24px" }}>
         <div className="rw jb g12">
           <h1 className="dsp f32">{"Feedback"}</h1>

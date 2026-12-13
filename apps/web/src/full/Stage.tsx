@@ -5,6 +5,8 @@ import { press, runCountdowns } from './behaviors'
 import { PARTS } from './chrome'
 import { ScreenLink } from './link'
 import { CHROME, FLOWS, ONE_WINDOW, SCREENS } from './registry'
+import ErrorDesktop from './views/SqErrorD'
+import ErrorPhone from './views/SqErrorM'
 import LoadingDesktop from './views/SqLoadingD'
 import LoadingPhone from './views/SqLoadingM'
 import './full.css'
@@ -28,12 +30,22 @@ const FLOW_BAR = 44
 
 const files = import.meta.glob<{ default: ComponentType }>('./views/*.tsx')
 const loaded = new Map<string, LazyExoticComponent<ComponentType>>()
-function viewOf(name: string) {
+/** The views that have to show without the network: what stands in while a view is on its way, and what says that one did not arrive. */
+const AT_HAND: Record<string, ComponentType> = { SqErrorD: ErrorDesktop, SqErrorM: ErrorPhone, SqLoadingD: LoadingDesktop, SqLoadingM: LoadingPhone }
+function viewOf(name: string): ComponentType {
+  const atHand = AT_HAND[name]
+  if (atHand) return atHand
   let view = loaded.get(name)
   if (!view) {
     const file = files[`./views/${name}.tsx`]
     if (!file) throw new Error(`The view ${name} has no file`)
-    view = lazy(file)
+    // A view whose file did not arrive (the connection dropped) is asked for again the next time it is opened.
+    view = lazy(() =>
+      file().catch((error: unknown) => {
+        loaded.delete(name)
+        throw error
+      }),
+    )
     loaded.set(name, view)
   }
   return view
@@ -45,23 +57,26 @@ function onResize(notify: () => void) {
   window.addEventListener('resize', notify)
   return () => window.removeEventListener('resize', notify)
 }
-const useWindowWidth = () => useSyncExternalStore(onResize, () => window.innerWidth)
+// The width a page is laid out in: the window without its scrollbar (stage.css keeps the
+// scrollbar's room on every page, so the width is the same whether a page scrolls or not).
+const useWindowWidth = () => useSyncExternalStore(onResize, () => document.documentElement.clientWidth || window.innerWidth)
 const useWindowHeight = () => useSyncExternalStore(onResize, () => window.innerHeight)
 
 /**
- * The height of the window when the browser's own bars are all shown (100svh). A phone browser
- * hides its bars as a page scrolls, and a scale that followed the window would jump then.
+ * The height a screen can count on: the window when the browser's own bars are all shown (100svh),
+ * less the strip under the status bar of an installed app. A phone browser hides its bars as a
+ * page scrolls, and a scale that followed the window would jump then.
  */
 let probe: HTMLElement | undefined
-function smallestWindowHeight() {
+function steadyHeight() {
   if (!probe) {
     probe = document.createElement('div')
-    probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none'
+    probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100svh;padding-top:env(safe-area-inset-top);box-sizing:border-box;visibility:hidden;pointer-events:none'
     document.body.append(probe)
   }
-  return probe.offsetHeight || window.innerHeight
+  return (probe.offsetHeight || window.innerHeight) - (parseFloat(getComputedStyle(probe).paddingTop) || 0)
 }
-const useSmallestWindowHeight = () => useSyncExternalStore(onResize, smallestWindowHeight)
+const useSteadyHeight = () => useSyncExternalStore(onResize, steadyHeight)
 
 /**
  * One screen of the Full app design at /app/<slug>: the phone view in a phone-wide column, the
@@ -112,21 +127,25 @@ export function Stage({ slug }: { slug: string }) {
   // desktop page is full size in a 1280 x 800 window and a phone screen in one 844 px tall; a
   // smaller window shows all of them smaller by the same measure, and a longer page scrolls.
   const height = useWindowHeight()
-  const steady = useSmallestWindowHeight()
+  const steady = useSteadyHeight()
   const bar = flow ? FLOW_BAR : 0
   const zoom = phone
     ? Math.max(SMALLEST_PHONE, Math.min(1, (steady - bar) / PHONE_HEIGHT))
     : Math.max(SMALLEST_DESKTOP, Math.min(1, width / DESKTOP_WIDTH, (height - bar) / DESKTOP_HEIGHT))
   // A phone screen drawn for one window that fits whole keeps its action bar where the design
   // put it, at the bottom of the frame; any other page scrolls under a bar on the screen's edge.
-  const oneWindow = phone && ONE_WINDOW[name] !== undefined && PHONE_HEIGHT * zoom <= height - bar + 1
+  const oneWindow = phone && ONE_WINDOW[name] !== undefined && PHONE_HEIGHT * zoom <= steady - bar + 1
+  // The window's size goes to the stylesheet in px. Inside the scaled view a px is scaled in every
+  // browser; a viewport unit (vh, vw) is not in Safari before 26.4, where a screen would come out
+  // taller than the window and a bar wider.
+  const lengths = { '--sq-top': `${bar}px`, '--sq-zoom': zoom, '--sq-vh': `${height}px`, '--sq-vw': `${width}px` } as CSSProperties
   return (
-    <div className={`sq-stage ${phone ? 'sq-stage--phone' : 'sq-stage--desk'}${oneWindow ? ' sq-stage--one' : ''}`} style={{ '--sq-top': `${bar}px`, '--sq-zoom': zoom } as CSSProperties}>
+    <div className={`sq-stage ${phone ? 'sq-stage--phone' : 'sq-stage--desk'}${oneWindow ? ' sq-stage--one' : ''}`} style={lengths}>
       {flow && <FlowBar n={Number(flow[1])} step={Number(flow[2])} />}
       <div ref={viewRef} className="sq-stage__view" onClickCapture={onPress}>
         {Part && chrome.layout !== 'tabs' ? (
           // A desktop frame: the menu stays from one screen to the next, the page beside it changes.
-          <div className="sqa sqd" style={{ width: '100%', minWidth: DESKTOP_WIDTH, '--h': chrome.height } as CSSProperties}>
+          <div className="sqa sqd" style={{ width: '100%', minWidth: DESKTOP_WIDTH }}>
             <div className={chrome.layout}>
               <Part at={chrome.at} />
               <Suspense fallback={<LoadingDesktop />}>

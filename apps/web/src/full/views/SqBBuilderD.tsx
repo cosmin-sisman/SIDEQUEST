@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqBBuilderD() {
   return (
-    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "1063px" } as CSSProperties}>
+    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea" } as CSSProperties}>
       <div className="ftop">
         <span className="rw g12">
           <A to="SqBHomeD" className="ib sm line" aria-label="Close">
@@ -251,7 +251,7 @@ export default function SqBBuilderD() {
         </div>
         <div className="col ac g12">
           <div className="phn" style={{ width: "252px", height: "524px", borderRadius: "35px" }}>
-            <div style={{ width: "390px", height: "var(--sq-room)", transform: "scale(0.6)", transformOrigin: "0 0", overflow: "hidden", borderRadius: "0px" }}>
+            <div style={{ width: "390px", height: "844px", transform: "scale(0.6)", transformOrigin: "0 0", overflow: "hidden", borderRadius: "0px" }}>
               <div className="sqa sqm" style={{ width: "390px", minHeight: "844px", height: "844px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "0px" }}>
                 <img src="/full/5c18b59d7037565d226a890512a7f3ce.jpg" alt="" style={{ position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center" }} />
                 <div className="scr dk" />

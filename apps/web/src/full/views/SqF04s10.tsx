@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqF04s10() {
   return (
-    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "1050px" } as CSSProperties}>
+    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea" } as CSSProperties}>
       <div className="ftop">
         <span className="rw g12">
           <A to="SqF04s11" className="ib sm line" aria-label="Close">
@@ -210,19 +210,19 @@ export default function SqF04s10() {
               </button>
             </div>
             <div className="code" style={{ fontSize: "12px" }}>
-              {"{ "}
+              {"{\n  "}
               <span className="sky">{"\"id\""}</span>
               {": "}
               <span className="lime">{"\"chain_lumen_backstage\""}</span>
-              {", "}
+              {",\n  "}
               <span className="sky">{"\"cadence\""}</span>
               {": "}
               <span className="lime">{"\"chain\""}</span>
-              {", "}
+              {",\n  "}
               <span className="sky">{"\"sponsor\""}</span>
               {": "}
               <span className="lime">{"\"lumen\""}</span>
-              {", "}
+              {",\n  "}
               <span className="sky">{"\"window\""}</span>
               {": { "}
               <span className="sky">{"\"from\""}</span>
@@ -232,9 +232,9 @@ export default function SqF04s10() {
               <span className="sky">{"\"to\""}</span>
               {": "}
               <span className="lime">{"\"2027-07-11T23:59\""}</span>
-              {" }, "}
+              {" },\n  "}
               <span className="sky">{"\"steps\""}</span>
-              {": [ { "}
+              {": [\n    { "}
               <span className="sky">{"\"proof\""}</span>
               {": "}
               <span className="lime">{"\"photo_clue\""}</span>
@@ -242,7 +242,7 @@ export default function SqF04s10() {
               <span className="sky">{"\"place\""}</span>
               {": "}
               <span className="lime">{"\"lumen\""}</span>
-              {" }, { "}
+              {" },\n    { "}
               <span className="sky">{"\"proof\""}</span>
               {": "}
               <span className="lime">{"\"nfc_tap\""}</span>
@@ -250,7 +250,7 @@ export default function SqF04s10() {
               <span className="sky">{"\"place\""}</span>
               {": "}
               <span className="lime">{"\"lumen_post_1\""}</span>
-              {" }, { "}
+              {" },\n    { "}
               <span className="sky">{"\"proof\""}</span>
               {": "}
               <span className="lime">{"\"live_moment\""}</span>
@@ -260,7 +260,7 @@ export default function SqF04s10() {
               <span className="lime">{"\"23:00\""}</span>
               {", "}
               <span className="sky">{"\"seconds\""}</span>
-              {": 60 }, { "}
+              {": 60 },\n    { "}
               <span className="sky">{"\"proof\""}</span>
               {": "}
               <span className="lime">{"\"video_ai\""}</span>
@@ -268,7 +268,7 @@ export default function SqF04s10() {
               <span className="sky">{"\"seconds\""}</span>
               {": 10, "}
               <span className="sky">{"\"min_score\""}</span>
-              {": 0.8 }, { "}
+              {": 0.8 },\n    { "}
               <span className="sky">{"\"proof\""}</span>
               {": "}
               <span className="lime">{"\"ugc_post\""}</span>
@@ -276,13 +276,13 @@ export default function SqF04s10() {
               <span className="sky">{"\"tag\""}</span>
               {": "}
               <span className="lime">{"\"#LumenAurora\""}</span>
-              {" } ], "}
+              {" }\n  ],\n  "}
               <span className="sky">{"\"rewards\""}</span>
               {": { "}
               <span className="sky">{"\"xp\""}</span>
               {": 300, "}
               <span className="sky">{"\"points\""}</span>
-              {": 150 }, "}
+              {": 150 },\n  "}
               <span className="sky">{"\"final_reward\""}</span>
               {": { "}
               <span className="sky">{"\"id\""}</span>
@@ -294,17 +294,17 @@ export default function SqF04s10() {
               <span className="sky">{"\"fallback\""}</span>
               {": { "}
               <span className="sky">{"\"points\""}</span>
-              {": 150 } }, "}
+              {": 150 } },\n  "}
               <span className="sky">{"\"requires\""}</span>
               {": ["}
               <span className="lime">{"\"ticket_scan\""}</span>
-              {"], "}
+              {"],\n  "}
               <span className="sky">{"\"counts_for\""}</span>
               {": ["}
               <span className="lime">{"\"season_aurora_summer\""}</span>
               {", "}
               <span className="lime">{"\"streak\""}</span>
-              {"], "}
+              {"],\n  "}
               <span className="sky">{"\"anti_cheat\""}</span>
               {": { "}
               <span className="sky">{"\"radius_m\""}</span>
@@ -312,7 +312,7 @@ export default function SqF04s10() {
               <span className="sky">{"\"min_dwell_s\""}</span>
               {": 120, "}
               <span className="sky">{"\"dedupe_photo\""}</span>
-              {": true }, "}
+              {": true },\n  "}
               <span className="sky">{"\"on_fail\""}</span>
               {": { "}
               <span className="sky">{"\"retries\""}</span>
@@ -320,7 +320,7 @@ export default function SqF04s10() {
               <span className="sky">{"\"then\""}</span>
               {": "}
               <span className="lime">{"\"manual_review\""}</span>
-              {" } }"}
+              {" }\n}"}
             </div>
           </section>
         </div>

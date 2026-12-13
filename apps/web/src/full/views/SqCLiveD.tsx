@@ -63,7 +63,7 @@ export default function SqCLiveD() {
           <div className="col g20">
             <div className="rel">
               <div className="rel hid" style={{ height: "470px", borderRadius: "22px", border: "1px solid #3a3368" }}>
-                <svg aria-hidden="true" viewBox="0 0 720 470" preserveAspectRatio="xMidYMid slice" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
+                <svg aria-hidden="true" viewBox="0 0 720 470" preserveAspectRatio="none" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
                   <rect width="720" height="470" fill="#151031" />
                   <path d="M-10 141 C216 122 360 235 730 216" stroke="#221c47" strokeWidth="22" fill="none" />
                   <path d="M259 -10 C288 188 216 329 302 480" stroke="#221c47" strokeWidth="17" fill="none" />

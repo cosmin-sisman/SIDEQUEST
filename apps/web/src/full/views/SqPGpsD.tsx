@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqPGpsD() {
   return (
-    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "900px" } as CSSProperties}>
+    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea" } as CSSProperties}>
       <div className="ftop">
         <A to="SqTodayD">
           <span className="rw g10">
@@ -81,7 +81,7 @@ export default function SqPGpsD() {
         </div>
         <div className="modal rw g32" style={{ alignItems: "center" }}>
           <div className="phn" style={{ width: "213px", height: "440px", borderRadius: "31px" }}>
-            <div style={{ width: "390px", height: "var(--sq-room)", transform: "scale(0.5)", transformOrigin: "0 0", overflow: "hidden", borderRadius: "0px" }}>
+            <div style={{ width: "390px", height: "844px", transform: "scale(0.5)", transformOrigin: "0 0", overflow: "hidden", borderRadius: "0px" }}>
               <div className="sqa sqm" style={{ width: "390px", minHeight: "844px", height: "844px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "132px" }}>
                 <div className="mhd">
                   <A to="SqQuestDailyM" className="ib" aria-label="Close">
@@ -98,7 +98,7 @@ export default function SqPGpsD() {
                 <div className="px" style={{ paddingTop: "20px" }}>
                   <div className="col g12">
                     <div className="rel hid" style={{ height: "300px", borderRadius: "26px" }}>
-                      <svg aria-hidden="true" viewBox="0 0 342 300" preserveAspectRatio="xMidYMid slice" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
+                      <svg aria-hidden="true" viewBox="0 0 342 300" preserveAspectRatio="none" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
                         <rect width="342" height="300" fill="#151031" />
                         <path d="M212 0 C239 54 335 48 342 102 L342 0 Z" fill="#1a2552" />
                         <path d="M-10 90 C103 78 171 150 352 138" stroke="#221c47" strokeWidth="10" fill="none" />

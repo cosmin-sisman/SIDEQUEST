@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqQuestTeamM() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "132px", "--h": "1359px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "132px" } as CSSProperties}>
       <div className="rel">
         <div className="ph" style={{ height: "300px", borderRadius: "0" }}>
           <img src="/full/35a5529041035d0d7150d3ef3da71a12.jpg" alt="Cherry blossoms and tulips in a city garden" style={{ objectPosition: "center" }} />

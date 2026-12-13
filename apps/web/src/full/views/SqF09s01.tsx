@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqF09s01() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "36px", "--h": "1105px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "36px" } as CSSProperties}>
       <div className="cmtop">
         <img className="th" src="/full/e01756abdc9db142b2eb2148fd27e6a7.jpg" alt="" style={{ width: "36px", height: "36px", borderRadius: "11px", objectPosition: "center" }} />
         <div className="col f1">

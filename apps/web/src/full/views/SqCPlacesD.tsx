@@ -23,7 +23,7 @@ export default function SqCPlacesD() {
       <div className="ccont col g20">
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 340px", gap: "20px", alignItems: "start" }}>
           <div className="rel hid" style={{ height: "430px", borderRadius: "22px", border: "1px solid #3a3368" }}>
-            <svg aria-hidden="true" viewBox="0 0 700 430" preserveAspectRatio="xMidYMid slice" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
+            <svg aria-hidden="true" viewBox="0 0 700 430" preserveAspectRatio="none" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
               <rect width="700" height="430" fill="#151031" />
               <path d="M-10 129 C210 112 350 215 710 198" stroke="#221c47" strokeWidth="21" fill="none" />
               <path d="M252 -10 C280 172 210 301 294 440" stroke="#221c47" strokeWidth="17" fill="none" />

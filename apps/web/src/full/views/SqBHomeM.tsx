@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqBHomeM() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "112px", "--h": "1459px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "112px" } as CSSProperties}>
       <div className="cmtop">
         <span className="it dsp f16" style={{ width: "36px", height: "36px", borderRadius: "11px", background: "#ff5b3a", color: "#100c24" }}>{"b"}</span>
         <div className="col f1">

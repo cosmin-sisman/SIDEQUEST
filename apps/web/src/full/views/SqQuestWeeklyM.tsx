@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqQuestWeeklyM() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "132px", "--h": "1382px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "132px" } as CSSProperties}>
       <div className="rel">
         <div className="ph" style={{ height: "372px", borderRadius: "0" }}>
           <img src="/full/0a249733c62124dc2cb38eea6ecbf6ef.jpg" alt="Two runners on a lakeside path at sunrise" style={{ objectPosition: "center" }} />

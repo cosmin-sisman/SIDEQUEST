@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 
 export default function SqSplashM() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#d4ff3a", color: "#100c24", paddingBottom: "0px", "--h": "844px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#d4ff3a", color: "#100c24", paddingBottom: "0px", "--h": "844px", "--ground": "#d4ff3a" } as CSSProperties}>
       <div className="col ac jc g20" style={{ minHeight: "844px", position: "relative" }}>
         <div aria-hidden="true" style={{ position: "absolute", left: "calc(50% - 195px)", top: "0", width: "390px", height: "844px", pointerEvents: "none" }}>
           <span style={{ position: "absolute", left: "326px", top: "267px", width: "6px", height: "6px", borderRadius: "99px", background: "#100c24" }} />

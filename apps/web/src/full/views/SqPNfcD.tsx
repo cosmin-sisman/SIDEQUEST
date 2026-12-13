@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqPNfcD() {
   return (
-    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "900px" } as CSSProperties}>
+    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea" } as CSSProperties}>
       <div className="ftop">
         <A to="SqTodayD">
           <span className="rw g10">
@@ -81,7 +81,7 @@ export default function SqPNfcD() {
         </div>
         <div className="modal rw g32" style={{ alignItems: "center" }}>
           <div className="phn" style={{ width: "213px", height: "440px", borderRadius: "31px" }}>
-            <div style={{ width: "390px", height: "var(--sq-room)", transform: "scale(0.5)", transformOrigin: "0 0", overflow: "hidden", borderRadius: "0px" }}>
+            <div style={{ width: "390px", height: "844px", transform: "scale(0.5)", transformOrigin: "0 0", overflow: "hidden", borderRadius: "0px" }}>
               <div className="sqa sqm" style={{ width: "390px", minHeight: "844px", height: "844px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "0px" }}>
                 <img src="/full/20c369b2170b2c258c77feb381a85663.jpg" alt="" style={{ position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center" }} />
                 <div className="scr dk" />

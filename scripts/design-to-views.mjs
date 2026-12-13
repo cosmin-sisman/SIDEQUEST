@@ -199,13 +199,18 @@ const photo = (value) =>
 
 /**
  * The frame of an artboard becomes the frame of a screen: a phone view is as wide as its column
- * and at least as tall as the window, a desktop view keeps its least width. The design height
- * stays as `--h`, the least height the stage gives the view (stage.css).
+ * and at least as tall as the window, a desktop view keeps its least width. The stage gives the
+ * frame its height (stage.css). A phone screen drawn for one window keeps that window's height
+ * as `--h`, the least it needs; a longer page is as tall as what is in it. A phone frame on its
+ * own ground (the lime of a reward, the maroon of a refusal) names it as `--ground`, for the
+ * fade of its action bar.
  */
 function frameStyle(declarations, phone) {
   const height = declarations.get('minHeight') ?? declarations.get('height')
   for (const key of ['minHeight', 'height', ...(phone ? ['width'] : [])]) declarations.delete(key)
-  if (height) declarations.set('--h', height)
+  if (phone && parseInt(height ?? '0', 10) === PHONE_HEIGHT) declarations.set('--h', height)
+  const ground = declarations.get('background')
+  if (phone && ground && /^#[0-9a-f]{6}$/i.test(ground) && ground.toLowerCase() !== '#100c24') declarations.set('--ground', ground)
   return declarations
 }
 
@@ -239,10 +244,14 @@ function field(node) {
 }
 
 /** The JSX of one element, or a string literal for text. */
-function jsx(node, depth, uses, frame = false) {
+function jsx(node, depth, uses, frame = false, pre = false) {
   if (isText(node)) {
     if (/\{\{[^{}]*\}\}/.test(node.text)) stop('a template hole ({{…}}): this page of the design has none, so none is handled')
-    return str(node.text.replace(/\s+/g, ' '))
+    // Text is written as the browser would lay it out: runs of white space become one space. Two
+    // things keep theirs: a block of code (.code is white-space: pre, its line breaks are the
+    // layout) and a non-breaking space (it holds an empty table cell open), written as an escape
+    // so it can be seen in the view's source.
+    return str(pre ? node.text : node.text.replace(/[ \t\r\n\f]+/g, ' ')).replace(/ /g, '\\u00a0')
   }
   if (node.field) return field(node)
   const lower = node.tag.toLowerCase()
@@ -271,6 +280,13 @@ function jsx(node, depth, uses, frame = false) {
       if (declarations.size) out.push(`style={${styleObject(declarations)}${frame ? ' as CSSProperties' : ''}}`)
       continue
     }
+    // A map is drawn in an svg that covers a box as wide as the page, with its labels placed over
+    // it by their share of the box. Cropping the drawing to cover the box moves it away from its
+    // labels on any width but the artboard's; stretching it with the box keeps them together.
+    if (key === 'preserveAspectRatio' && value === 'xMidYMid slice') {
+      out.push('preserveAspectRatio="none"')
+      continue
+    }
     if (key === 'class' && node.item !== undefined) {
       const base = classesOf(node).filter((c) => c !== 'on').join(' ')
       out.push(`className={at === ${node.item} ? ${str(`${base} on`)} : ${str(base)}}`)
@@ -281,9 +297,10 @@ function jsx(node, depth, uses, frame = false) {
   const open = `<${name}${out.length ? ' ' + out.join(' ') : ''}`
   const kids = node.children.filter((child) => !(isBlank(child) && NO_TEXT_PARENTS.has(lower)))
   if (VOID.has(lower) || !kids.length) return `${open} />`
-  if (kids.length === 1 && isText(kids[0]) && kids[0].text.length < 90) return `${open}>{${jsx(kids[0], depth, uses)}}</${name}>`
+  const code = pre || classesOf(node).includes('code')
+  if (kids.length === 1 && isText(kids[0]) && kids[0].text.length < 90) return `${open}>{${jsx(kids[0], depth, uses, false, code)}}</${name}>`
   const lines = kids.map((child) => {
-    const inner = jsx(child, depth + 1, uses)
+    const inner = jsx(child, depth + 1, uses, false, code)
     return pad(depth + 1) + (isText(child) ? `{${inner}}` : inner)
   })
   return `${open}>\n${lines.join('\n')}\n${pad(depth)}</${name}>`
@@ -370,17 +387,24 @@ const allowNames = (markup) =>
     .map((line) => (ROMANIAN.test(line) ? `${line}{/* english-check: allow — a proper name keeps its Romanian spelling */}` : line))
     .join('\n')
 
+/** The panels of a desktop artboard that are one window tall, whatever the height of the artboard. */
+const WINDOW_TALL = ['dsh', 'csh', 'fsh', 'ph']
 /**
- * A desktop artboard is drawn 900 px tall or so, and its panels carry that height. On a screen
- * they are as tall as the window instead (--sq-room, set by the stage), so a page fits the window
- * it is opened in. A phone drawn inside a desktop page keeps its own size.
+ * A desktop artboard is drawn for one window, and its panels carry that as their least height:
+ * 900 px for a panel as tall as the window, or the artboard's height less a top bar for the
+ * block under one (819 px in a 905 px artboard). On a screen they are as tall as the window
+ * instead (--sq-room, set by the stage), less the same bar, so a page fits the window it is opened
+ * in. A phone drawn inside a desktop page (.phn) keeps its own size.
  */
-function fillWindow(node, top = true) {
-  if (isText(node) || (!top && classesOf(node).includes('sqa'))) return
-  node.attrs = node.attrs.map(([key, value]) =>
-    key === 'style' && !top ? [key, value.replace(/(^|;)\s*(min-height|height)\s*:\s*(\d+)px/g, (all, before, property, px) => (Number(px) >= 800 ? `${before}${property}:var(--sq-room)` : all))] : [key, value],
-  )
-  for (const child of node.children) fillWindow(child, false)
+function fillWindow(node, artboard, top = true) {
+  if (isText(node) || (!top && classesOf(node).some((c) => c === 'sqa' || c === 'phn'))) return
+  const asWindow = (all, before, px) => {
+    if (Number(px) < 700) return all
+    const under = classesOf(node).some((c) => WINDOW_TALL.includes(c)) ? 0 : artboard - Number(px)
+    return `${before}min-height:${under > 0 ? `calc(var(--sq-room) - ${under}px)` : 'var(--sq-room)'}`
+  }
+  node.attrs = node.attrs.map(([key, value]) => (key === 'style' && !top ? [key, value.replace(/(^|;)\s*min-height\s*:\s*(\d+)px/g, asWindow)] : [key, value]))
+  for (const child of node.children) fillWindow(child, artboard, false)
 }
 
 /** The window of the phone the design is drawn for. */
@@ -393,21 +417,29 @@ const PLACES_CHILDREN = ['sqa', 'rel', 'ph', 'scr', 'abs', 'tg', 'tabbar', 'mfoo
  * wider when the stage shows the screen smaller to fit a short window, so those distances are
  * kept from the middle of the frame instead: at 390 px nothing moves.
  */
-function aroundTheMiddle(node, frame = true, top = node) {
+function aroundTheMiddle(node, frame = true, top = node, half = 195) {
   for (const child of node.children) {
     if (isText(child)) continue
     const style = new Map(child.attrs).get('style') ?? ''
     const declared = styleDeclarations(style)
     const left = /^(\d+(?:\.\d+)?)(px)?$/.exec(declared.get('left') ?? '')
     if (frame && declared.get('position') === 'absolute' && left && !declared.has('right')) {
-      child.attrs = child.attrs.map(([key, value]) => (key === 'style' ? [key, value.replace(/(^|;)\s*left\s*:\s*[\d.]+(px)?/, `$1left:calc(50% - ${195 - Number(left[1])}px)`)] : [key, value]))
+      child.attrs = child.attrs.map(([key, value]) => (key === 'style' ? [key, value.replace(/(^|;)\s*left\s*:\s*[\d.]+(px)?/, `$1left:calc(50% - ${half - Number(left[1])}px)`)] : [key, value]))
     }
-    // A block of the frame itself that is as wide as the frame (in the flow, no width of its own)
-    // places its children from the same left edge, so they are kept from the middle too.
+    // A block of the frame itself that is as wide as the frame less its side margins (in the flow,
+    // no width of its own) places its children from its own left edge, so they are kept from its
+    // middle: half of the 390 px frame less those margins.
     const asWide = node === top && declared.get('position') === 'relative' && !declared.has('width')
     const placesChildren = (declared.has('position') && !asWide) || classesOf(child).some((c) => PLACES_CHILDREN.includes(c))
-    aroundTheMiddle(child, frame && !placesChildren, top)
+    const [marginLeft, marginRight] = sideMargins(declared)
+    aroundTheMiddle(child, frame && !placesChildren, top, asWide ? (390 - marginLeft - marginRight) / 2 : half)
   }
+}
+/** The left and the right margin a style declares, in px. */
+function sideMargins(declared) {
+  const parts = (declared.get('margin') ?? '0').split(/\s+/)
+  const px = (value) => parseFloat(value) || 0
+  return [px(declared.get('marginLeft') ?? parts[3] ?? parts[1] ?? parts[0]), px(declared.get('marginRight') ?? parts[1] ?? parts[0])]
 }
 
 function read(file) {
@@ -424,9 +456,9 @@ function read(file) {
   const frames = tree.children.filter((node) => node !== helmet && !isBlank(node))
   if (frames.length !== 1 || isText(frames[0]) || !classesOf(frames[0]).includes('sqa')) stop('the artboard is not one .sqa frame')
   markFields(frames[0], '', false)
-  if (classesOf(frames[0]).includes('sqd')) fillWindow(frames[0])
-  // A phone frame as tall as the phone of the design (844 px), and no taller, is a screen drawn for one window.
   const drawn = styleDeclarations(new Map(frames[0].attrs).get('style') ?? '')
+  if (classesOf(frames[0]).includes('sqd')) fillWindow(frames[0], parseInt(drawn.get('minHeight') ?? '900', 10))
+  // A phone frame as tall as the phone of the design (844 px), and no taller, is a screen drawn for one window.
   const oneWindow = classesOf(frames[0]).includes('sqm') && parseInt(drawn.get('min-height') ?? drawn.get('minHeight') ?? '0', 10) === PHONE_HEIGHT ? PHONE_HEIGHT : 0
   if (oneWindow) aroundTheMiddle(frames[0])
   // What the artboard is made of, whatever its links lead to: a step of a flow is a copy of a view.
@@ -536,8 +568,8 @@ const stickies = notes.filter((note) => note.kind !== 'title1' && note.kind !== 
 const COLUMNS = [0, 10350, 20700, 31050]
 const columnOf = (x) => COLUMNS.reduce((found, start, index) => (x >= start - 10 ? index : found), 0)
 const headingOf = (board) => headings.filter((h) => columnOf(h.x) === columnOf(board.x) && h.y <= board.y).at(-1)
-/** The note above an artboard says what the view is for. */
-const noteOf = (board) => stickies.filter((n) => Math.abs(n.x - board.x) < 40 && n.y < board.y && board.y - n.y < 480).at(-1)?.text ?? ''
+/** The note beside a phone artboard (on its line, 340 px to its left) says what the view is for. */
+const noteOf = (board) => stickies.find((n) => Math.abs(n.y - board.y) < 40 && board.x - n.x > 0 && board.x - n.x < 400)?.text ?? ''
 
 if (photosDir) for (const f of readdirSync(photosDir)) {
   const m = /^([0-9a-f]{32})\.(\w+)$/.exec(f)
@@ -589,8 +621,7 @@ export default function ${name}({ at }: { at: number }) {
 `,
   )
   for (const { sheet, chrome } of users) {
-    const height = styleDeclarations(new Map(sheet.frame.attrs).get('style') ?? '').get('minHeight') ?? '0px'
-    chromeOfView[sheet.board.name] = { part: name, layout: chrome.layout, at: chrome.at, height }
+    chromeOfView[sheet.board.name] = { part: name, layout: chrome.layout, at: chrome.at }
     sheet.chrome = chrome
   }
 }
@@ -702,8 +733,6 @@ export interface Chrome {
   /** A desktop frame of menu + page (the fan's .dsh, the console's .csh), or a phone's tab bar. */
   layout: 'dsh' | 'csh' | 'tabs'
   at: number
-  /** The height the design drew the screen at. */
-  height: string
 }
 export const CHROME: Record<string, Chrome> = ${json(chromeOfView)}
 

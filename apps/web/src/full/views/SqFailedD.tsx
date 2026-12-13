@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqFailedD() {
   return (
-    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "957px" } as CSSProperties}>
+    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea" } as CSSProperties}>
       <div className="ftop">
         <A to="SqTodayD">
           <span className="rw g10">
@@ -98,7 +98,7 @@ export default function SqFailedD() {
               </span>
             </div>
             <div className="rel hid" style={{ height: "130px", borderRadius: "16px", marginTop: "14px" }}>
-              <svg aria-hidden="true" viewBox="0 0 342 130" preserveAspectRatio="xMidYMid slice" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
+              <svg aria-hidden="true" viewBox="0 0 342 130" preserveAspectRatio="none" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
                 <rect width="342" height="130" fill="#151031" />
                 <path d="M212 0 C239 23 335 21 342 44 L342 0 Z" fill="#1a2552" />
                 <path d="M-10 39 C103 34 171 65 352 60" stroke="#221c47" strokeWidth="10" fill="none" />

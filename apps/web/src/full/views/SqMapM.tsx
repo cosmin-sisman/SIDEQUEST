@@ -7,7 +7,7 @@ export default function SqMapM() {
     <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "0px", "--h": "844px" } as CSSProperties}>
       <div className="rel">
         <div className="rel hid" style={{ height: "844px", borderRadius: "0px" }}>
-          <svg aria-hidden="true" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
+          <svg aria-hidden="true" viewBox="0 0 390 844" preserveAspectRatio="none" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
             <rect width="390" height="844" fill="#151031" />
             <path d="M242 0 C273 152 382 135 390 287 L390 0 Z" fill="#1a2552" />
             <path d="M-10 253 C117 219 195 422 400 388" stroke="#221c47" strokeWidth="12" fill="none" />

@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqQB1D() {
   return (
-    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea", "--h": "1037px" } as CSSProperties}>
+    <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", background: "#100c24", color: "#f7f3ea" } as CSSProperties}>
       <div className="ftop">
         <span className="rw g12">
           <A to="SqCQuestsD" className="ib sm line" aria-label="Close">
@@ -281,7 +281,7 @@ export default function SqQB1D() {
         </div>
         <div className="col ac g12">
           <div className="phn" style={{ width: "252px", height: "524px", borderRadius: "35px" }}>
-            <div style={{ width: "390px", height: "var(--sq-room)", transform: "scale(0.6)", transformOrigin: "0 0", overflow: "hidden", borderRadius: "0px" }}>
+            <div style={{ width: "390px", height: "844px", transform: "scale(0.6)", transformOrigin: "0 0", overflow: "hidden", borderRadius: "0px" }}>
               <div className="sqa sqm" style={{ width: "390px", minHeight: "844px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "132px" }}>
                 <div className="rel">
                   <div className="ph" style={{ height: "372px", borderRadius: "0" }}>

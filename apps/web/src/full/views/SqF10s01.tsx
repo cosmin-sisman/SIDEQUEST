@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqF10s01() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "112px", "--h": "1096px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "112px" } as CSSProperties}>
       <div className="mhd">
         <span className="b f16">{"You"}</span>
         <A to="SqF10s02" className="ib" aria-label="Settings">

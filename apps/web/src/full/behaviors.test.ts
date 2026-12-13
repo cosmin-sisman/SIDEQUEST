@@ -181,3 +181,50 @@ describe('a door of the streak calendar and a row that opens a screen', () => {
     expect(press(at('terms'))).toEqual({ open: 'privacy' })
   })
 })
+
+describe('what the review of the controls found', () => {
+  it('tells a screen reader what a pressed switch shows', () => {
+    document.body.innerHTML = '<div class="sqa"><div class="lr"><span>Quest reminders</span><span class="tg on" role="switch" aria-checked="true"><i></i></span></div></div>'
+    const control = document.querySelector('.tg')!
+    press(control)
+    expect(control.getAttribute('aria-checked')).toBe('false')
+  })
+
+  it('answers for an underlined word in a row with a tick box, and leaves the box as it was', () => {
+    document.body.innerHTML = '<div class="sqa"><div class="rw"><span class="ck on"></span><span>I agree to the <span class="u" id="terms">Terms</span></span></div></div>'
+    expect(press(document.getElementById('terms')!)).toBe('Terms: simulated in this demo')
+    expect(document.querySelector('.ck')!.classList.contains('on')).toBe(true)
+  })
+
+  it('lets a button that showed its outcome rest', () => {
+    document.body.innerHTML = '<div class="sqa"><button type="button" class="bt sm">Allow</button></div>'
+    const button = document.querySelector('button')!
+    expect(press(button)).toBe('Allowed')
+    expect(press(button)).toBe(true)
+    expect(button.textContent).toBe('Allowed')
+  })
+
+  it('does not take the names on a grid of photos for picks', () => {
+    const tile = (name: string) => `<div class="ph"><img alt=""><span class="b f12" id="${name}">${name}</span></div>`
+    document.body.innerHTML = `<div class="sqa"><div class="gr">${['Tulip', 'Violet', 'Fern', 'Moss'].map(tile).join('')}</div></div>`
+    expect(press(document.getElementById('Violet')!)).toBe(false)
+    expect(document.getElementById('Violet')!.textContent).toBe('Violet')
+  })
+
+  it('picks a photo tile again after every tile was dropped', () => {
+    const tile = (id: string, picked: boolean) => `<div class="ph" id="${id}"><img alt=""><span class="dsp">${id}</span>${picked ? '<span></span><span class="it"></span>' : ''}</div>`
+    document.body.innerHTML = `<div class="sqa"><div class="gr">${tile('coffee', true)}${tile('art', false)}${tile('running', false)}${tile('markets', false)}</div><a class="bt" href="/app/connect">Continue with 1 picked</a></div>`
+    press(document.querySelector('#coffee img')!)
+    expect(document.querySelector('.bt')!.textContent).toBe('Continue with 0 picked')
+    press(document.querySelector('#art img')!)
+    expect(document.querySelectorAll('#art > span.it')).toHaveLength(1)
+    expect(document.querySelector('.bt')!.textContent).toBe('Continue with 1 picked')
+  })
+
+  it('leaves a card alone when its only arrow belongs to a link inside it, and says so for a link to nowhere', () => {
+    document.body.innerHTML = `<div class="sqa"><div class="card"><span id="text">Ioana finished City murals</span><a href="/app/friends">Leaderboard<svg><path d="M9 5l7 7-7 7"></path></svg></a></div>
+      <a href="#" id="all">All 88</a></div>`
+    expect(press(document.getElementById('text')!)).toBe(false)
+    expect(press(document.getElementById('all')!)).toBe('All 88: simulated in this demo')
+  })
+})

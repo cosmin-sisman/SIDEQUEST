@@ -6,17 +6,22 @@ html:has(.sq-stage) body {
   background: var(--color-night-bg);
   overscroll-behavior-y: none;
 }
+/* The room of the scrollbar is kept on every page, so a page that scrolls is as wide as one that does not. */
+html:has(.sq-stage) {
+  scrollbar-gutter: stable;
+}
 
 .sq-stage {
   --sq-top: 0px; /* the height of the bar over a step of a flow, set by the stage */
   min-height: 100dvh;
+  padding-top: env(safe-area-inset-top); /* an installed app starts under the status bar */
   background: var(--color-night-bg);
 }
 
 /* A view is at least as tall as the design drew it (--h, set on its frame) and as the window.
    Inside a view shown smaller, a length is smaller too, so the window's height is divided back. */
 .sq-stage__view {
-  --sq-room: calc((100dvh - var(--sq-top)) / var(--sq-zoom, 1));
+  --sq-room: calc((var(--sq-vh, 100dvh) - env(safe-area-inset-top, 0px) - var(--sq-top)) / var(--sq-zoom, 1));
   zoom: var(--sq-zoom, 1);
 }
 .sq-stage .sqa,
@@ -65,7 +70,7 @@ html:has(.sq-stage) body {
 }
 .sq-stage--phone .sqm > .tabbar {
   bottom: calc(20px + env(safe-area-inset-bottom));
-  width: calc(min(100vw - 32px, 398px) / var(--sq-zoom, 1));
+  width: calc(min(var(--sq-vw, 100vw) - 32px, 398px) / var(--sq-zoom, 1));
 }
 /* The shared tab bar is outside the view, at the view's scale. */
 .sq-stage--phone .sq-chrome > .tabbar {
@@ -76,7 +81,7 @@ html:has(.sq-stage) body {
 }
 .sq-stage--phone .sqm > .mfoot,
 .sq-stage--phone .sqm > .sheet {
-  width: calc(min(100vw, 430px) / var(--sq-zoom, 1));
+  width: calc(min(var(--sq-vw, 100vw), 430px) / var(--sq-zoom, 1));
   padding-bottom: calc(34px + env(safe-area-inset-bottom));
 }
 
@@ -87,6 +92,7 @@ html:has(.sq-stage) body {
   position: absolute;
   left: 0;
   right: 0;
+  z-index: auto; /* in the design's order: a step's own link over the bar stays pressable */
   width: auto;
   transform: none;
 }
@@ -167,7 +173,7 @@ html:has(.sq-stage) body {
 /* The bar over a step of a flow. */
 .sq-flowbar {
   position: sticky;
-  top: 0;
+  top: env(safe-area-inset-top, 0px);
   z-index: 30;
   display: flex;
   align-items: center;
@@ -261,7 +267,7 @@ html:has(.sq-stage) body {
 .sq-stage--desk .dside,
 .sq-stage--desk .cside {
   position: sticky;
-  top: 0;
+  top: calc(var(--sq-top) / var(--sq-zoom, 1)); /* under the bar of a flow step, when there is one */
   align-self: start;
   height: var(--sq-room);
   overflow-y: auto;
@@ -270,7 +276,7 @@ html:has(.sq-stage) body {
 .sq-stage--desk .dtop,
 .sq-stage--desk .ctop {
   position: sticky;
-  top: 0;
+  top: calc(var(--sq-top) / var(--sq-zoom, 1));
   z-index: 10;
   background: color-mix(in srgb, var(--color-night-bg) 94%, transparent);
   backdrop-filter: blur(14px);
@@ -306,7 +312,13 @@ html:has(.sq-stage) body {
 /* A row of filters that does not fit ends in a fade, not in half a chip, and gives way to what stands next to it. */
 .sq-stage .rw[style*='overflow: hidden'] {
   min-width: 0;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
   mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+/* An empty tail for the fade to fall on, so the last filter shows whole at the end of the row. */
+.sq-stage .rw[style*='overflow: hidden']::after {
+  content: '';
+  flex: 0 0 20px;
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -369,7 +381,7 @@ html:has(.sq-stage) body {
 @media (prefers-reduced-motion: no-preference) {
   /* The parts of a phone screen, one after another; the bars on its edge only fade in. */
   .sq-stage--phone .sqm > :not(.tabbar, .mfoot, .sheet, [aria-hidden='true']) {
-    animation: sq-rise 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: sq-rise 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   }
   .sq-stage--phone .sqm > :nth-child(2) {
     animation-delay: 0.04s;
@@ -384,10 +396,10 @@ html:has(.sq-stage) body {
     animation-delay: 0.16s;
   }
   .sq-stage--phone .sqm > .mfoot {
-    animation: sq-fade 0.3s 0.12s both;
+    animation: sq-fade 0.3s 0.12s backwards;
   }
   .sq-stage--phone .sqm > .sheet {
-    animation: sq-sheet 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: sq-sheet 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
   .sq-stage--phone.sq-stage--one .sqm > .sheet {
     animation-name: sq-sheet-up;
@@ -397,10 +409,10 @@ html:has(.sq-stage) body {
   .sq-stage--desk .csh > :not(.cside),
   .sq-stage--desk .fsh > *,
   .sq-stage--desk .sqd > :not(.dsh, .csh, .fsh) {
-    animation: sq-rise 0.34s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: sq-rise 0.34s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   }
   .sq-stage .sqa .modal {
-    animation: sq-pop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: sq-pop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
 
   /* What can be pressed. */
@@ -432,7 +444,7 @@ html:has(.sq-stage) body {
   /* What moves by itself. */
   .sq-stage .sqa .pb > i {
     transform-origin: left;
-    animation: sq-fill 0.9s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: sq-fill 0.9s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   }
   .sq-stage .sqa .live {
     animation: sq-beat 1.6s ease-in-out infinite;
@@ -443,10 +455,10 @@ html:has(.sq-stage) body {
   }
   .sq-stage .sqa .ring,
   .sq-stage .sqa .glow {
-    animation: sq-pop 0.5s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: sq-pop 0.5s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
   .sq-toast {
-    animation: sq-toast 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: sq-toast 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
 }
 
@@ -488,4 +500,44 @@ html:has(.sq-stage) body {
 .sq-flowbar a:focus-visible {
   outline: 2px solid var(--color-accent-lime);
   outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Details, found by looking at every screen on a 1467 x 710 desktop window and a 390 x 664 phone.
+   --------------------------------------------------------------------------------------------- */
+/* The action bar of a phone screen fades into the screen's own ground (the lime of a reward, the
+   maroon of a refusal), not always into the night. */
+.sq-stage--phone .sqm > .mfoot:not(.clear) {
+  background: linear-gradient(to top, var(--ground, var(--color-night-bg)) 62%, transparent);
+}
+/* A value longer than its field ends in an ellipsis, not in half a word. */
+.sq-stage .sqa input.sq-field {
+  text-overflow: ellipsis;
+}
+/* On a window wider than a page is drawn for, the top bar ends where the page under it ends. */
+.sq-stage--desk .dtop,
+.sq-stage--desk .ccont {
+  max-width: 1260px;
+}
+.sq-stage--desk .ctop,
+.sq-stage--desk .ctabs {
+  padding-right: max(32px, calc(100% - 1228px));
+}
+/* A label keeps clear of the switch at the end of its row. */
+.sq-stage .sqa .rw:has(> .tg) {
+  gap: 12px;
+}
+/* The line that joins the steps of a chain stops at the last step. */
+.sq-stage .sqa .stp:not(:has(~ .stp)) .ln {
+  display: none;
+}
+
+/* An iPhone zooms the page into a focused field whose text is under 16 px on the screen, and stays
+   zoomed. The view is shown smaller, so the size is divided back: 16 px on the screen, there only. */
+@supports (-webkit-touch-callout: none) {
+  .sq-stage--phone .sqa input.sq-field,
+  .sq-stage--phone .sqa textarea.sq-field,
+  .sq-stage--phone .sq-code {
+    font-size: calc(16px / var(--sq-zoom, 1));
+  }
 }

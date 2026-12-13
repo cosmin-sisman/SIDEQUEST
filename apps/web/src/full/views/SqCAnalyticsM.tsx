@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 
 export default function SqCAnalyticsM() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "112px", "--h": "2190px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "112px" } as CSSProperties}>
       <div className="cmtop">
         <img className="th" src="/full/efc9028b23b228ad7b7f5589abdc6095.jpg" alt="" style={{ width: "36px", height: "36px", borderRadius: "11px", objectPosition: "center 80%" }} />
         <div className="col f1">
@@ -358,7 +358,7 @@ export default function SqCAnalyticsM() {
               <span className="f1 tc mono f12" style={{ padding: "9px 0", borderRadius: "8px", background: "rgba(212,255,58,0.52)", color: "#100c24" }}>{"58%"}</span>
               <span className="f1 tc mono f12" style={{ padding: "9px 0", borderRadius: "8px", background: "rgba(212,255,58,0.41)", color: "#100c24" }}>{"46%"}</span>
               <span className="f1 tc mono f12" style={{ padding: "9px 0", borderRadius: "8px", background: "rgba(212,255,58,0.36)", color: "#f7f3ea" }}>{"40%"}</span>
-              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{" "}</span>
+              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{"\u00a0"}</span>
             </div>
             <div className="rw g4">
               <span className="col" style={{ width: "104px" }}>
@@ -368,8 +368,8 @@ export default function SqCAnalyticsM() {
               <span className="f1 tc mono f12" style={{ padding: "9px 0", borderRadius: "8px", background: "rgba(212,255,58,0.90)", color: "#100c24" }}>{"100%"}</span>
               <span className="f1 tc mono f12" style={{ padding: "9px 0", borderRadius: "8px", background: "rgba(212,255,58,0.58)", color: "#100c24" }}>{"64%"}</span>
               <span className="f1 tc mono f12" style={{ padding: "9px 0", borderRadius: "8px", background: "rgba(212,255,58,0.46)", color: "#100c24" }}>{"51%"}</span>
-              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{" "}</span>
-              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{" "}</span>
+              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{"\u00a0"}</span>
+              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{"\u00a0"}</span>
             </div>
             <div className="rw g4">
               <span className="col" style={{ width: "104px" }}>
@@ -378,9 +378,9 @@ export default function SqCAnalyticsM() {
               </span>
               <span className="f1 tc mono f12" style={{ padding: "9px 0", borderRadius: "8px", background: "rgba(212,255,58,0.90)", color: "#100c24" }}>{"100%"}</span>
               <span className="f1 tc mono f12" style={{ padding: "9px 0", borderRadius: "8px", background: "rgba(212,255,58,0.60)", color: "#100c24" }}>{"67%"}</span>
-              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{" "}</span>
-              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{" "}</span>
-              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{" "}</span>
+              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{"\u00a0"}</span>
+              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{"\u00a0"}</span>
+              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{"\u00a0"}</span>
             </div>
             <div className="rw g4">
               <span className="col" style={{ width: "104px" }}>
@@ -388,10 +388,10 @@ export default function SqCAnalyticsM() {
                 <span className="mut f11">{"3,120 fans"}</span>
               </span>
               <span className="f1 tc mono f12" style={{ padding: "9px 0", borderRadius: "8px", background: "rgba(212,255,58,0.90)", color: "#100c24" }}>{"100%"}</span>
-              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{" "}</span>
-              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{" "}</span>
-              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{" "}</span>
-              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{" "}</span>
+              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{"\u00a0"}</span>
+              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{"\u00a0"}</span>
+              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{"\u00a0"}</span>
+              <span className="f1" style={{ padding: "9px 0", borderRadius: "8px", background: "#262050", opacity: ".4" }}>{"\u00a0"}</span>
             </div>
           </div>
         </section>

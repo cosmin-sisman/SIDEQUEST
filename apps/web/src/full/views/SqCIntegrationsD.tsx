@@ -193,23 +193,23 @@ export default function SqCIntegrationsD() {
               <span className="cp sm">{"quest.completed"}</span>
             </div>
             <div className="code">
-              {"{ "}
+              {"{\n  "}
               <span className="sky">{"\"event\""}</span>
               {": "}
               <span className="lime">{"\"quest.completed\""}</span>
-              {", "}
+              {",\n  "}
               <span className="sky">{"\"quest_id\""}</span>
               {": "}
               <span className="lime">{"\"chain_lumen_backstage\""}</span>
-              {", "}
+              {",\n  "}
               <span className="sky">{"\"fan\""}</span>
               {": "}
               <span className="lime">{"\"f_9k2m\""}</span>
-              {", "}
+              {",\n  "}
               <span className="sky">{"\"xp\""}</span>
               {": 300, "}
               <span className="sky">{"\"points\""}</span>
-              {": 150, "}
+              {": 150,\n  "}
               <span className="sky">{"\"reward\""}</span>
               {": { "}
               <span className="sky">{"\"id\""}</span>
@@ -217,11 +217,11 @@ export default function SqCIntegrationsD() {
               <span className="lime">{"\"backstage_tour\""}</span>
               {", "}
               <span className="sky">{"\"stock_left\""}</span>
-              {": 13 }, "}
+              {": 13 },\n  "}
               <span className="sky">{"\"at\""}</span>
               {": "}
               <span className="lime">{"\"2027-07-10T22:19:04+03:00\""}</span>
-              {" }"}
+              {"\n}"}
             </div>
           </section>
         </div>

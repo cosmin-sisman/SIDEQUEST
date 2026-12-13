@@ -4,7 +4,7 @@ import { A } from '../link'
 
 export default function SqF08s01() {
   return (
-    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "112px", "--h": "1287px" } as CSSProperties}>
+    <div className="sqa sqm" style={{ overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "112px" } as CSSProperties}>
       <div className="px" style={{ paddingTop: "24px" }}>
         <div className="rw jb g12">
           <h1 className="dsp f36">{"Rewards"}</h1>
