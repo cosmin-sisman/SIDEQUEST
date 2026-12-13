@@ -1,5 +1,5 @@
 // English copy of signing in: fans (night) and staff (paper).
-import type { RoleLevel, SocialProvider } from '@sidequest/contracts'
+import type { SocialProvider } from '@sidequest/contracts'
 
 const providers: Record<SocialProvider, string> = { google: 'Google', apple: 'Apple' }
 
@@ -64,7 +64,6 @@ export const signin = {
     send: 'Send me the code',
     passwordLead: 'One account for the platform, the festival, a brand, an artist or a stand.',
     submit: 'Sign in',
-    create: 'Create an account',
     firstTime: 'First time here? Open the link from your invitation.',
     signedIn: (name: string) => `You are signed in as ${name}.`,
     signOut: 'Sign out',
@@ -81,17 +80,6 @@ export const signin = {
     submit: 'Create my account',
     next: 'Next time you sign in with a code we send to this email.',
     nextPassword: 'Next time you sign in with this email and password.',
-  },
-  signUp: {
-    title: 'Create a team account',
-    lead: 'Pick the role you want to work in. It decides which screens open.',
-    code: 'Team code',
-    codeHint: 'The person who runs SIDEQUEST gives it to you.',
-    name: 'Your name',
-    role: 'Role',
-    where: { brand: 'Which brand', artist: 'Which artist', station: 'Which stand' } as Partial<Record<RoleLevel, string>>,
-    submit: 'Create my account',
-    have: 'I have an account',
   },
   demo: {
     label: 'Demo mailbox',

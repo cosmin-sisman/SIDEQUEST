@@ -199,7 +199,6 @@ export const CALLS: Record<string, Need> = {
   'signin.sendCode': 'open',
   'signin.staffCode': 'open',
   'signin.staffPassword': 'open',
-  'signin.staffRegister': 'open',
   'signin.signOut': 'open',
 };
 

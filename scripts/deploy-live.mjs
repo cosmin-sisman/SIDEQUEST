@@ -9,7 +9,7 @@
 //
 // The public demo (`pnpm deploy:web`) is another project and stays as it is. Set up once, as
 // docs/live.md says: two projects linked in .vercel/live/<name>, a Postgres on the fan project, and
-// APP_SECRET and TEAM_CODE in its environment. Nothing secret is read or printed here.
+// APP_SECRET in its environment. Nothing secret is read or printed here.
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

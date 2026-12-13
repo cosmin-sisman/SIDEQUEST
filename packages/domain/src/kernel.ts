@@ -33,8 +33,6 @@ export type Deps = {
   /** Delivers one message. A host without it has no email: what needs it answers `not_connected`. */
   mail?: (mail: Mail) => Promise<void>;
   social?: SocialGate;
-  /** Opens staff accounts without an invitation, where there is no email. */
-  teamCode?: string;
 };
 /** The host's link to Google and Apple: it alone can tell whether a credential is real. */
 export type SocialGate = {
@@ -186,7 +184,6 @@ export function createKernel<D extends Defs>(deps: Deps, defs: D): Kernel<D> {
       newId: deps.newId,
       canMail: deps.mail !== undefined,
       ...(deps.social ? { social: deps.social } : {}),
-      ...(deps.teamCode ? { teamCode: deps.teamCode } : {}),
       nowMs,
       festivalNowMs: orgSlice.festivalNowMs(current as unknown as Pick<State, 'org'>, nowMs),
     };

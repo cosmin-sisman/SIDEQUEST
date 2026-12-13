@@ -11,9 +11,6 @@ import { payloadOf } from './kernel';
  */
 export type AuditEntry = { module: PermissionModule; text: string; key?: string; after?: string | null; start?: string | null };
 
-/** Who "invited" somebody who opened the account alone, with the team code. */
-export const TEAM_CODE = 'the team code';
-
 const yesNo = (on: boolean) => (on ? 'on' : 'off');
 const limit = (n: number | null) => (n === null ? 'no limit' : String(n));
 const words = (patch: object) =>
@@ -45,11 +42,8 @@ export function auditEntry(event: StoredEvent, access: AccessState, content: Fes
       const name = access.invitations.find((x) => x.invitation.id === invitationId)?.invitation.name;
       return { module: 'team', text: `Cancelled the invitation for ${name ?? invitationId}` };
     }
-    case 'invitation_accepted': {
-      const { invitationId } = payloadOf(event, 'invitation_accepted')!;
-      const by = access.invitations.find((x) => x.invitation.id === invitationId)?.invitation.invitedBy;
-      return { module: 'team', text: by === TEAM_CODE ? 'Opened the account with the team code' : 'Set up the account from the invitation' };
-    }
+    case 'invitation_accepted':
+      return { module: 'team', text: 'Set up the account from the invitation' };
     case 'staff_signed_in':
       return { module: 'team', text: 'Signed in' };
     case 'account_updated': {

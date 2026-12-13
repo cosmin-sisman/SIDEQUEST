@@ -5,7 +5,7 @@ Two addresses over one server and one database. What a fan does on a phone shows
 | Address | Who | What opens |
 | --- | --- | --- |
 | fan | fans | register, sign in, the whole fan app |
-| admin | the platform, the festival, brands, artists, stands | sign in, sign up with the team code, every staff screen, the stand's QR, the big screen |
+| admin | the platform, the festival, brands, artists, stands | sign in, set up an invited account, every staff screen, the stand's QR, the big screen |
 | demo (`pnpm deploy:web`) | the presenter | the demo stage; everything stays in that browser |
 
 The fans' app is at https://sidequest-fans.vercel.app and the team's at https://sidequest-team.vercel.app (both in `apps/web/live.json`). A screen opened on the wrong address sends the person to the right one.
@@ -15,14 +15,14 @@ The fans' app is at https://sidequest-fans.vercel.app and the team's at https://
 There is no email provider, so nothing is sent: an account opens with an email and a password, and the address is not confirmed. With a provider (`mail` in `createApp`) the password doors close and codes by email take over, for staff too.
 
 - **Fans** register alone.
-- **Team:** an invitation link from **Accounts**, or `/signup` with the team code, in any role. Whoever has the code can become a super admin: give it only to the team, and change `TEAM_CODE` when it leaks.
+- **Team:** only with an invitation link, which a super admin makes in **Accounts**. The link works once. The first super admin gets theirs from `node apps/api/dist/first-admin.cjs <email> <name>`, run with the server's `DATABASE_URL` and `APP_SECRET`.
 - The invented people of the demo (Irina, Ana, Bea…) are listed, but nobody can sign in as them.
 
 ## Set up once
 
 1. Two Vercel projects, linked in `.vercel/live/fan` and `.vercel/live/admin` (`vercel link`).
 2. A Postgres connected to the fan project, so `DATABASE_URL` is in its production environment.
-3. `APP_SECRET` (16+ characters) and `TEAM_CODE` (12+) in the same place. Changing `APP_SECRET` later locks every account out: addresses are recognised by a hash keyed with it.
+3. `APP_SECRET` (16+ characters) in the same place. Changing `APP_SECRET` later locks every account out: addresses are recognised by a hash keyed with it.
 
 Then `pnpm deploy:live`.
 

@@ -36,7 +36,7 @@ import type {
   SupportVisit,
 } from '@sidequest/contracts';
 import { BASE, CALL_MODULE, CALLS, fixedByRule, LEVEL, MODULE_ACTIONS, MODULES, ROLES } from './access-rules';
-import { auditEntry, TEAM_CODE } from './audit';
+import { auditEntry } from './audit';
 import * as checkin from './checkin';
 import { DomainError, newEvent, payloadOf, type Command, type Ctx, type NewEvent, type Query, type ReduceCtx } from './kernel';
 import * as fan from './fan';
@@ -521,22 +521,15 @@ const accept: Command<SetUpAccountRequest, AcceptInvitationResponse> = async (st
   return { events: [event, ...password], result: { account, token } };
 };
 
-/** An account made in one step, for somebody who proved they belong here (signin: the team code). The log keeps it as an invitation and its acceptance. */
-export async function openAccount(state: State, ctx: Ctx, input: InviteRequest): Promise<{ events: NewEvent[]; result: AcceptInvitationResponse }> {
-  const membership = checkedMembership(ctx.content, state.access, input);
-  const hash = await emailHash(ctx.secret, input.email);
-  if (await accountByEmail(state.access, ctx.secret, hash)) throw new DomainError('already_done', 'This email already has an account. Sign in with it.');
+/**
+ * The first super admin of a server: nobody is in yet to invite them. Not a call, so no request
+ * reaches it; whoever runs the server records the event (apps/api/src/first-admin.ts).
+ */
+export async function firstAdmin(ctx: Pick<Ctx, 'secret' | 'newId' | 'nowMs'>, { name, email }: { name: string; email: string }): Promise<{ event: NewEvent; token: string }> {
   const token = newToken(ctx);
-  const accountId = `a-${ctx.newId()}`;
-  const emailMasked = maskEmail(input.email);
-  const opened: Invitation = { id: `inv-${ctx.newId()}`, name: input.name, emailMasked, membership, status: 'open', expiresAt: iso(ctx.nowMs + HOUR), invitedBy: TEAM_CODE };
-  return {
-    events: [
-      newEvent('account_invited', { kind: 'system' }, { invitation: opened, tokenHash: await hashToken(newToken(ctx)), emailHash: hash }),
-      newEvent('invitation_accepted', { kind: 'account', id: accountId, accountId }, { invitationId: opened.id, accountId, sessionHash: await hashToken(token) }),
-    ],
-    result: { account: { id: accountId, name: input.name, emailMasked, membership, status: 'active', lastActionAt: null }, token },
-  };
+  const membership: Membership = { role: 'super_admin', festivalId: null, scopeIds: [] };
+  const created: Invitation = { id: `inv-${ctx.newId()}`, name, emailMasked: maskEmail(email), membership, status: 'open', expiresAt: iso(ctx.nowMs + 7 * 24 * HOUR), invitedBy: 'SIDEQUEST' };
+  return { event: newEvent('account_invited', { kind: 'system' }, { invitation: created, tokenHash: await hashToken(token), emailHash: await emailHash(ctx.secret, email) }), token };
 }
 
 /** PATCH /api/team/accounts/{id}: suspend, restore, or change the role within the same level. */

@@ -1,4 +1,4 @@
-import { EnterCodeRequest, OpenRegisterRequest, OpenSaveRequest, PasswordSignInRequest, RegisterFanRequest, SaveFanRequest, SendCodeRequest, SignOutRequest, SocialSignInRequest, StaffRegisterRequest } from '@sidequest/contracts';
+import { EnterCodeRequest, OpenRegisterRequest, OpenSaveRequest, PasswordSignInRequest, RegisterFanRequest, SaveFanRequest, SendCodeRequest, SignOutRequest, SocialSignInRequest } from '@sidequest/contracts';
 import { get, post } from './route';
 
 /** Signing in: fans by password, code or social account; staff by a code (the invitation link is in access). */
@@ -12,7 +12,6 @@ export const signinRoutes = [
   post('/api/auth/fan/social', 'public', 'signin', 'fanSocial', { body: SocialSignInRequest }),
   post('/api/auth/staff/code', 'public', 'signin', 'staffCode', { body: EnterCodeRequest }),
   post('/api/auth/staff/password', 'public', 'signin', 'staffPassword', { body: PasswordSignInRequest }),
-  post('/api/auth/staff/register', 'public', 'signin', 'staffRegister', { body: StaffRegisterRequest }),
   post('/api/auth/sign-out', 'public', 'signin', 'signOut', { body: SignOutRequest }),
   get('/api/me/account', 'fan', 'signin', 'mine'),
   post('/api/me/account', 'fan', 'signin', 'save', { body: SaveFanRequest }),

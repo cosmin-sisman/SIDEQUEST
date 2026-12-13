@@ -20,7 +20,6 @@ import type {
   SocialProvider,
   SocialSignInRequest,
   SocialSignInResponse,
-  StaffRegisterRequest,
   StaffSignedIn,
   StoredEvent,
 } from '@sidequest/contracts';
@@ -284,15 +283,6 @@ const staffPassword: Command<PasswordSignInRequest, StaffSignedIn> = async (stat
   return signStaffIn(ctx, account);
 };
 
-/** POST /api/auth/staff/register: an invitation the team code gives, accepted in the same step. */
-const staffRegister: Command<StaffRegisterRequest, StaffSignedIn> = async (state, ctx, _actor, { teamCode, password, ...asked }) => {
-  requireNoMail(ctx);
-  if (!ctx.teamCode) throw new DomainError('not_connected', 'Accounts here open with an invitation.');
-  if (!same(await hashToken(teamCode), await hashToken(ctx.teamCode))) throw new DomainError('forbidden', 'This is not the team code.');
-  const { events, result } = await access.openAccount(state, ctx, asked);
-  return { events: [...events, newEvent('staff_password_set', { kind: 'system' }, { accountId: result.account.id, passwordHash: await hashPassword(ctx, password) })], result };
-};
-
 /** POST /api/auth/sign-out: whoever holds the token ends it. */
 const signOut: Command<SignOutRequest, null> = async (_state, _ctx, _actor, { token }) => ({
   events: [newEvent('signed_out', { kind: 'system' }, { tokenHash: await hashToken(token) })],
@@ -300,7 +290,7 @@ const signOut: Command<SignOutRequest, null> = async (_state, _ctx, _actor, { to
 });
 
 /** GET /api/auth/options */
-const options: Query<void, SignInOptions> = (_state, ctx) => ({ mail: ctx.canMail, social: ctx.social?.providers ?? [], teamCode: !ctx.canMail && Boolean(ctx.teamCode) });
+const options: Query<void, SignInOptions> = (_state, ctx) => ({ mail: ctx.canMail, social: ctx.social?.providers ?? [] });
 
 export const queries = { options, mine } satisfies Record<string, Query<any, any>>;
-export const commands = { sendCode, register, registerOpen, fanCode, fanPassword, fanSocial, save, saveOpen, staffCode, staffPassword, staffRegister, signOut } satisfies Record<string, Command<any, any>>;
+export const commands = { sendCode, register, registerOpen, fanCode, fanPassword, fanSocial, save, saveOpen, staffCode, staffPassword, signOut } satisfies Record<string, Command<any, any>>;

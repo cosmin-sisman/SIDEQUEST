@@ -52,7 +52,7 @@ export function SignIn({ roleKey }: { roleKey?: RoleKey }) {
   return (
     <div className="console">
       {me && <SignedIn me={me} />}
-      {options.mail ? <ByCode /> : <ByPassword canCreate={options.teamCode} />}
+      {options.mail ? <ByCode /> : <ByPassword />}
       {apiMode === 'http' && !surface && <EnterKey roleKey={roleKey} secondary />}
     </div>
   )
@@ -123,7 +123,7 @@ function ByCode() {
   )
 }
 
-function ByPassword({ canCreate }: { canCreate: boolean }) {
+function ByPassword() {
   const enter = useEnter()
   const signIn = useStaffPassword()
   const [email, setEmail] = useState('')
@@ -146,11 +146,6 @@ function ByPassword({ canCreate }: { canCreate: boolean }) {
       <Button kind="ink" type="submit" block disabled={signIn.isPending}>
         {signin.staff.submit}
       </Button>
-      {canCreate && (
-        <Link to="/signup" className="signin__link">
-          {signin.staff.create}
-        </Link>
-      )}
       <p className="Body-S console__muted">{signin.staff.firstTime}</p>
     </form>
   )

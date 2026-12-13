@@ -14,7 +14,6 @@ import {
   type RegisterFanRequest,
   type SaveFanRequest,
   type SocialSignInRequest,
-  type StaffRegisterRequest,
 } from '@sidequest/contracts'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
@@ -35,7 +34,6 @@ export const useFanPassword = () => useMutation({ mutationFn: (body: PasswordSig
 export const useFanSocial = () => useMutation({ mutationFn: (body: SocialSignInRequest) => api.post('/api/auth/fan/social', body, SocialSignInResponse) })
 export const useStaffCode = () => useMutation({ mutationFn: (body: EnterCodeRequest) => api.post('/api/auth/staff/code', body, StaffSignedIn) })
 export const useStaffPassword = () => useMutation({ mutationFn: (body: PasswordSignInRequest) => api.post('/api/auth/staff/password', body, StaffSignedIn) })
-export const useStaffRegister = () => useMutation({ mutationFn: (body: StaffRegisterRequest) => api.post('/api/auth/staff/register', body, StaffSignedIn) })
 
 const ACCOUNT = ['me', 'account'] as const
 export const useFanAccount = () => useQuery({ queryKey: ACCOUNT, queryFn: () => api.get('/api/me/account', FanAccount) })

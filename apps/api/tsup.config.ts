@@ -9,7 +9,7 @@ const bundle: Options = { format: ["cjs"], platform: "node", target: "node24", s
 const ABSENT = "@nestjs/microservices|@nestjs/websockets|@nestjs/platform-express|@fastify/static|@fastify/view|class-transformer|class-validator|pg-native";
 
 export default defineConfig([
-  { ...bundle, entry: { main: "src/main.ts" }, noExternal: [/^@sidequest\//] },
+  { ...bundle, entry: { main: "src/main.ts", "first-admin": "src/first-admin.ts" }, noExternal: [/^@sidequest\//] },
   // The function carries its dependencies: it is uploaded without node_modules.
   { ...bundle, entry: { index: "src/vercel.ts" }, outDir: "dist/vercel", sourcemap: false, noExternal: [new RegExp(`^(?!${ABSENT})`)], external: ABSENT.split("|"), footer: { js: "module.exports = module.exports.default;" } },
 ]);
