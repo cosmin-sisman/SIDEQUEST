@@ -8,7 +8,7 @@ import { problems } from "./shared";
 export const BUILDER_ROLES = ["owner", "organizer", "moderator", "brand"];
 
 /** Everything the wizard screens need. `needQuest`: steps 2 to 5 send you back to the basics without a draft. */
-export async function loadBuilder(sp: { id?: string; step?: string }, needQuest = true) {
+export async function loadBuilder(sp: { id?: string; step?: string; pick?: string }, needQuest = true) {
   const staff = await requireStaff(BUILDER_ROLES);
   const event = await consoleEvent();
   let quest: Quest | null = null;
@@ -34,6 +34,7 @@ export async function loadBuilder(sp: { id?: string; step?: string }, needQuest 
     quest,
     steps: list,
     step: current,
+    fresh: sp.pick === "1" && !!current,
     places: places ?? [],
     rewards: rewards ?? [],
     images,

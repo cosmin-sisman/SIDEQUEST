@@ -183,7 +183,7 @@ function itemOf(r: Reward, points: number, xp: number): ShopItem {
   return {
     id: r.id, name: r.name, description: r.description, img: r.img, brand: r.brand, kind: r.kind, category: categoryOf(r), cost, left,
     affordable: points >= cost, level: need?.name ?? null, locked: !!need && xp < need.min,
-    note: left == null ? String(d.note ?? "No limit") : left === 0 ? "Sold out" : `${left} left`,
+    note: left == null ? (typeof d.note === "string" && d.note ? d.note : "Always available") : left === 0 ? "Sold out" : `${left} left`,
   };
 }
 
@@ -235,20 +235,29 @@ export async function loadLevels(fan: Fan) {
 }
 export type LevelsData = Awaited<ReturnType<typeof loadLevels>>;
 
-/** Grant badges whose row carries a rule in `data` ({quests: 5}, {xp: 1000}, {streak: 7}, {friends: 3}, {prizes: 1}). */
+/** Grant badges whose row carries a rule in `data`: {quests: n}, {xp: n}, {streak: n}, {friends: n}, {prizes: n}, {collection: "<quest id>"}. Every key present must hold. */
+const RULE_KEYS = ["quests", "xp", "streak", "friends", "prizes", "collection"];
 async function grantBadges(fan: Fan, badges: { id: string; data: unknown }[], have: Set<string>) {
-  const pending = badges.filter((b) => !have.has(b.id) && Object.keys(obj(b.data as never)).some((k) => ["quests", "xp", "streak", "friends", "prizes"].includes(k)));
+  const pending = badges.filter((b) => !have.has(b.id) && Object.keys(obj(b.data as never)).some((k) => RULE_KEYS.includes(k)));
   if (!pending.length) return false;
   const [q, f, p] = await Promise.all([
-    db().from("quest_completions").select("quest_id", { count: "exact", head: true }).eq("fan_id", fan.id),
+    db().from("quest_completions").select("quest_id").eq("fan_id", fan.id),
     db().from("friendships").select("friend_id", { count: "exact", head: true }).eq("fan_id", fan.id),
     db().from("tickets").select("id", { count: "exact", head: true }).eq("fan_id", fan.id).eq("status", "redeemed"),
   ]);
-  const stat: Record<string, number> = { quests: q.count ?? 0, xp: fan.xp, streak: fan.streak, friends: f.count ?? 0, prizes: p.count ?? 0 };
+  const done = new Set((q.data ?? []).map((r) => r.quest_id));
+  const stat: Record<string, number> = { quests: done.size, xp: fan.xp, streak: fan.streak, friends: f.count ?? 0, prizes: p.count ?? 0 };
   const earned = pending.filter((b) => {
     const rule = obj(b.data as never);
-    const keys = Object.keys(stat).filter((k) => typeof rule[k] === "number");
-    return keys.length > 0 && keys.every((k) => stat[k] >= rule[k]);
+    const keys = RULE_KEYS.filter((k) => rule[k] != null);
+    return (
+      keys.length > 0 &&
+      keys.every((k) => {
+        if (k === "collection") return [rule[k]].flat().every((id) => done.has(String(id)));
+        const need = Number(rule[k]);
+        return Number.isFinite(need) && stat[k] >= need;
+      })
+    );
   });
   if (!earned.length) return false;
   await db().from("fan_badges").upsert(earned.map((b) => ({ fan_id: fan.id, badge_id: b.id })), { onConflict: "fan_id,badge_id", ignoreDuplicates: true });

@@ -28,6 +28,14 @@ function isoWeek(d = new Date()) {
   return `${t.getUTCFullYear()}-W${String(w).padStart(2, "0")}`;
 }
 const TODAY = today();
+// a moment on the local calendar day k days back, at the given local hour (keeps period and completed_at on the same day)
+const localParts = (d) => Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(d).map((x) => [x.type, Number(x.value)]));
+const dayAt = (k, hour, minute = 0) => {
+  const p = localParts(new Date(now));
+  const midnight = now - (p.hour * 3600 + p.minute * 60 + p.second) * 1000;
+  return iso(midnight - k * DAY + hour * HOUR + minute * MIN);
+};
+const dayOf = (k) => today(new Date(now - k * DAY));
 const YESTERDAY = today(new Date(now - DAY));
 const DAY_BEFORE = today(new Date(now - 2 * DAY));
 const WEEK = isoWeek();
@@ -160,7 +168,8 @@ async function main() {
     const { steps, ...rest } = q;
     questRows.push({
       event_id: EVENT, status: "live", featured: false, sort: i + 1, points: 0, brand: null, reward_id: null, story: null,
-      starts_at: ago(DAY + 4 * HOUR), ends_at: inMs(2 * DAY),
+      // the season runs past the event (47 days left); everything else closes with the event
+      starts_at: ago(DAY + 4 * HOUR), ends_at: rest.form === "season" ? inMs(47 * DAY) : inMs(2 * DAY),
       requires: {}, anti_cheat: { zone_radius_m: 60, min_minutes_inside: 2, one_per_period: true }, on_fail: { retry: true }, data: {}, created_by: null,
       ...rest,
     });
@@ -229,7 +238,7 @@ async function main() {
   const fanByKey = Object.fromEntries(fanList.map((f) => [f.key, { ...f, id: fanIds[f.key] }]));
 
   // ---------- friendships ----------
-  const pairs = [["ana", "ioana"], ["ana", "vlad"], ["ana", "matei"], ["ana", "dan"], ["ana", "ruxi"], ["ana", "elena"], ["ioana", "vlad"], ["vlad", "matei"], ["ioana", "ruxi"], ["tudor", "irina"], ["bogdan", "mara"]];
+  const pairs = [["ana", "ioana"], ["ana", "vlad"], ["ana", "matei"], ["ana", "dan"], ["ana", "ruxi"], ["ana", "elena"], ["ioana", "vlad"], ["vlad", "matei"], ["ioana", "ruxi"], ["ruxi", "elena"], ["tudor", "irina"], ["bogdan", "mara"]];
   await insert("friendships", pairs.flatMap(([a, b]) => [
     { fan_id: fanIds[a], friend_id: fanIds[b], created_at: ago(20 * DAY) }, { fan_id: fanIds[b], friend_id: fanIds[a], created_at: ago(20 * DAY) },
   ]));
@@ -263,6 +272,8 @@ async function main() {
   }
   await upsert("staff", staffRows);
   const crewLead = staffRows.find((s) => s.stand_code === "BRISA-1");
+  // the app writes the crew member's name on a scanned ticket
+  const crewName = (stand) => (staffRows.find((s) => s.stand_code === stand) ?? crewLead).name;
   const organizer = staffRows.find((s) => s.role === "owner");
 
   // ---------- completions ----------
@@ -275,7 +286,7 @@ async function main() {
     const t = {
       id: uuid(`t:${code}`), code, fan_id: fanIds[fanKey], reward_id: rewardId, source: opts.source ?? "quest", quest_id: opts.quest ?? null, status,
       created_at: opts.at ?? ago(2 * HOUR), expires_at: opts.expires ?? inMs(3 * HOUR),
-      redeemed_at: status === "redeemed" ? (opts.redeemed ?? ago(HOUR)) : null, redeemed_by: status === "redeemed" ? crewLead.id : null, stand: status === "redeemed" ? (opts.stand ?? "BRISA-1") : null,
+      redeemed_at: status === "redeemed" ? (opts.redeemed ?? ago(HOUR)) : null, redeemed_by: status === "redeemed" ? crewName(opts.stand ?? "BRISA-1") : null, stand: status === "redeemed" ? (opts.stand ?? "BRISA-1") : null,
     };
     tickets.push(t);
     return t;
@@ -297,16 +308,24 @@ async function main() {
   passed("ana", "city-murals-1", "once", ago(18 * MIN), { score: 0.91 });
   passed("ana", "city-murals-2", "once", ago(6 * DAY), { score: 0.88 });
   passed("ana", "city-murals-3", "once", ago(9 * DAY), { score: 0.86 });
+  passed("ana", "city-murals-5", "once", ago(12 * DAY), { score: 0.9 });
   passed("ana", "aurora-playlist-1", WEEK, ago(DAY));
   passed("ana", "aurora-summer-1", "once", ago(2 * DAY));
-  finish("ana", "code-on-the-receipt", YESTERDAY, ago(DAY + 3 * HOUR));
-  finish("ana", "three-questions-on-the-tram", YESTERDAY, ago(DAY + 5 * HOUR));
-  finish("ana", "first-through-the-gate", YESTERDAY, ago(DAY + 6 * HOUR));
-  finish("ana", "code-on-the-receipt", DAY_BEFORE, ago(2 * DAY + 3 * HOUR));
+  // streak 6: at least one daily finished on each of the six days before today (period = that day)
+  finish("ana", "code-on-the-receipt", dayOf(1), dayAt(1, 15, 20));
+  finish("ana", "three-questions-on-the-tram", dayOf(1), dayAt(1, 13, 5));
+  finish("ana", "first-through-the-gate", dayOf(1), dayAt(1, 12, 10));
+  finish("ana", "code-on-the-receipt", dayOf(2), dayAt(2, 15, 40));
+  finish("ana", "catch-luna-vale", dayOf(3), dayAt(3, 20, 15));
+  finish("ana", "three-questions-on-the-tram", dayOf(3), dayAt(3, 9, 30));
+  finish("ana", "catch-luna-vale", dayOf(4), dayAt(4, 21, 5));
+  finish("ana", "catch-luna-vale", dayOf(5), dayAt(5, 19, 45));
+  finish("ana", "first-through-the-gate", dayOf(5), dayAt(5, 17, 20));
+  finish("ana", "catch-luna-vale", dayOf(6), dayAt(6, 20, 30));
   finish("ana", "aurora-playlist", LAST_WEEK, ago(8 * DAY));
   ticket("ana", "brisa-can-shop", "BRS-KLN", "held", { source: "shop", at: ago(32 * MIN), expires: inMs(2 * HOUR + 28 * MIN) });
-  finish("ana", "brisa-sunset-sip", YESTERDAY, ago(DAY + 2 * HOUR), null);
-  ticket("ana", "free-espresso", "MRC-QTX", "held", { quest: "code-on-the-receipt", at: ago(DAY + 3 * HOUR), expires: inMs(5 * HOUR) });
+  finish("ana", "brisa-sunset-sip", dayOf(1), dayAt(1, 18, 30), null);
+  ticket("ana", "free-espresso", "MRC-QTX", "held", { quest: "code-on-the-receipt", at: dayAt(1, 15, 20), expires: inMs(5 * HOUR) });
   ticket("ana", "nord-15", "NRD-FVE", "redeemed", { quest: "ten-km-with-nord", at: ago(8 * DAY), expires: inMs(6 * DAY), redeemed: ago(2 * DAY), stand: "NORD-1" });
   finish("ana", "ten-km-with-nord", LAST_WEEK, ago(8 * DAY));
 
@@ -372,27 +391,30 @@ async function main() {
 
   // ---------- ledger ----------
   const led = (fanKey, kind, delta, reason, ref, at) => ledger.push({ fan_id: fanIds[fanKey], kind, delta, reason, ref, created_at: at });
-  // Ana: rows the history screen shows; the two "Warm-up chapter" rows make the totals match the profile
-  const anaRows = [
-    ["xp", 50, "Mural photo approved", "city-murals", ago(18 * MIN)], ["points", 30, "Mural photo approved", "city-murals", ago(18 * MIN)],
-    ["points", -250, "Brisa collectible can", "brisa-can-shop", ago(32 * MIN)],
-    ["xp", 30, "The code on the receipt", "code-on-the-receipt", ago(DAY + 3 * HOUR)], ["points", 20, "The code on the receipt", "code-on-the-receipt", ago(DAY + 3 * HOUR)],
-    ["xp", 20, "Three questions on the tram", "three-questions-on-the-tram", ago(DAY + 5 * HOUR)], ["points", 10, "Three questions on the tram", "three-questions-on-the-tram", ago(DAY + 5 * HOUR)],
-    ["xp", 25, "First through the gate", "first-through-the-gate", ago(DAY + 6 * HOUR)], ["points", 10, "First through the gate", "first-through-the-gate", ago(DAY + 6 * HOUR)],
-    ["xp", 40, "Brisa Sunset Sip", "brisa-sunset-sip", ago(DAY + 2 * HOUR)], ["points", 25, "Brisa Sunset Sip", "brisa-sunset-sip", ago(DAY + 2 * HOUR)],
-    ["xp", 30, "The code on the receipt", "code-on-the-receipt", ago(2 * DAY + 3 * HOUR)], ["points", 20, "The code on the receipt", "code-on-the-receipt", ago(2 * DAY + 3 * HOUR)],
-    ["points", 100, "Season tier 2, Aurora Summer", "aurora-summer", ago(2 * DAY)],
-    ["points", 100, "Ioana joined from your invite", "invite", ago(4 * DAY)],
-    ["xp", 100, "Aurora playlist of the week", "aurora-playlist", ago(8 * DAY)], ["points", 60, "Aurora playlist of the week", "aurora-playlist", ago(8 * DAY)],
-    ["xp", 100, "Mural photos approved", "city-murals", ago(9 * DAY)], ["points", 60, "Mural photos approved", "city-murals", ago(9 * DAY)],
-    ["xp", 120, "10 km with Nord", "ten-km-with-nord", ago(8 * DAY)], ["points", 80, "10 km with Nord", "ten-km-with-nord", ago(8 * DAY)],
-    ["xp", 100, "One full week", "streak", ago(12 * DAY)],
-    ["points", 100, "Season tier 1, Aurora Summer", "aurora-summer", ago(20 * DAY)],
-  ];
+  // Same shape as the app: "Step: <step title>" (step XP), "Quest: <quest title>" (quest XP + points), "Shop: <reward name>".
+  const rewardName = Object.fromEntries(rewards.map((r) => [r.id, r.name]));
+  const anaRows = [];
+  for (const c of compRows.filter((x) => x.fan_id === ANA && x.status === "passed")) {
+    const st = stepRows.find((x) => x.id === c.step_id);
+    if (st.xp > 0) anaRows.push(["xp", st.xp, `Step: ${st.title}`, st.id, c.created_at]);
+  }
+  for (const d of doneRows.filter((x) => x.fan_id === ANA)) {
+    const q = questById[d.quest_id];
+    if (d.xp) anaRows.push(["xp", d.xp, `Quest: ${q.title}`, q.id, d.completed_at]);
+    if (d.points) anaRows.push(["points", d.points, `Quest: ${q.title}`, q.id, d.completed_at]);
+  }
+  anaRows.push(
+    ["points", -250, `Shop: ${rewardName["brisa-can-shop"]}`, "brisa-can-shop", ago(32 * MIN)],
+    ["points", 100, "Season: Tier 2, Aurora Summer", "aurora-summer", ago(2 * DAY)],
+    ["points", 100, "Invite: Ioana joined from your invite", "invite", ago(4 * DAY)],
+    ["xp", 100, "Streak: One full week", "streak", ago(12 * DAY)],
+    ["points", 100, "Season: Tier 1, Aurora Summer", "aurora-summer", ago(20 * DAY)],
+  );
   const ana = fanByKey.ana;
-  const sum = (k) => anaRows.filter((r) => r[0] === k).reduce((a, r) => a + r[1], 0);
-  anaRows.push(["xp", ana.xp - sum("xp"), "Warm-up chapter, June", "aurora-summer", ago(34 * DAY)]);
-  anaRows.push(["points", ana.points - sum("points"), "Warm-up chapter, June", "aurora-summer", ago(34 * DAY)]);
+  const sum = (k) => anaRows.filter((r) => r[0] === k).reduce((acc, r) => acc + r[1], 0);
+  if (ana.xp - sum("xp") < 0 || ana.points - sum("points") < 0) fail("ana ledger", new Error(`seeded rows exceed the profile totals (xp ${sum("xp")}, points ${sum("points")})`));
+  anaRows.push(["xp", ana.xp - sum("xp"), "Season: Warm-up chapter, June", "aurora-summer", ago(34 * DAY)]);
+  anaRows.push(["points", ana.points - sum("points"), "Season: Warm-up chapter, June", "aurora-summer", ago(34 * DAY)]);
   anaRows.forEach((r) => led("ana", ...r));
   // others: what they finished in the seed, plus an opening row so the totals match
   for (const f of fanList.filter((x) => x.key !== "ana")) {
@@ -401,17 +423,18 @@ async function main() {
       const q = questById[d.quest_id];
       if (xp + d.xp > f.xp || pts + d.points > f.points) continue;
       xp += d.xp; pts += d.points;
-      led(f.key, "xp", d.xp, q.title, q.id, d.completed_at);
-      if (d.points) led(f.key, "points", d.points, q.title, q.id, d.completed_at);
+      led(f.key, "xp", d.xp, `Quest: ${q.title}`, q.id, d.completed_at);
+      if (d.points) led(f.key, "points", d.points, `Quest: ${q.title}`, q.id, d.completed_at);
     }
-    led(f.key, "xp", f.xp - xp, "Warm-up chapter, June", "aurora-summer", ago(34 * DAY));
-    if (f.points - pts) led(f.key, "points", f.points - pts, "Warm-up chapter, June", "aurora-summer", ago(34 * DAY));
+    led(f.key, "xp", f.xp - xp, "Season: Warm-up chapter, June", "aurora-summer", ago(34 * DAY));
+    if (f.points - pts) led(f.key, "points", f.points - pts, "Season: Warm-up chapter, June", "aurora-summer", ago(34 * DAY));
   }
   await insert("ledger", ledger.filter((l) => l.delta !== 0));
 
   // ---------- badges earned ----------
   const earned = [
-    ["ana", "city-murals", 18 * MIN], ["ana", "one-full-week", 12 * DAY], ["ana", "front-row-ears", 6 * DAY], ["ana", "good-company", 4 * DAY],
+    ["ana", "city-murals", 18 * MIN], ["ana", "one-full-week", 12 * DAY], ["ana", "front-row-ears", 3 * DAY], ["ana", "good-company", 4 * DAY],
+    ["ioana", "good-company", 3 * DAY], ["vlad", "good-company", 8 * DAY],
     ["ioana", "first-chain", DAY], ["ioana", "top-100", 2 * DAY], ["ioana", "front-row-ears", 3 * DAY], ["ioana", "herbarium", 150 * DAY], ["ioana", "city-murals", 5 * DAY],
     ["vlad", "all-six-stages", 65 * MIN], ["vlad", "one-full-week", 9 * DAY], ["matei", "first-chain", 2 * DAY], ["matei", "top-100", 3 * DAY], ["matei", "early-bird", DAY],
     ["bogdan", "first-chain", 3 * DAY], ["bogdan", "top-100", 3 * DAY], ["bogdan", "all-six-stages", DAY], ["bogdan", "one-full-week", 20 * DAY],
@@ -428,7 +451,7 @@ async function main() {
   // ---------- inbox ----------
   const inboxRows = await insert("inbox", [
     { fan_id: ANA, kind: "live", title: "Live moment in 10 minutes", body: "Lumen goes dark tonight. You are 4 minutes away.", href: "/quests/chain?id=light-behind-the-stage", created_at: ago(MIN) },
-    { fan_id: ANA, kind: "review", title: "Your photo was approved", body: "The Blue Heron mural counts. +50 XP, +30 points.", href: "/history", created_at: ago(18 * MIN) },
+    { fan_id: ANA, kind: "review", title: "Your photo was approved", body: "The Blue Heron mural counts. +40 XP.", href: "/history", created_at: ago(18 * MIN) },
     { fan_id: ANA, kind: "friend", title: "Vlad wants to team up", body: "Join his team for Floralia Spring.", href: "/quests/team?id=floralia-spring", created_at: ago(HOUR) },
     { fan_id: ANA, kind: "reward", title: "Your free espresso expires soon", body: "Show the code at Mar Cafe before the hold runs out.", href: "/rewards", created_at: ago(3 * HOUR) },
     { fan_id: ANA, kind: "season", title: "Season tier 2 unlocked", body: "Aurora Summer. Your reward is in the wallet.", href: "/season", created_at: ago(DAY + 2 * HOUR) },
@@ -468,6 +491,23 @@ async function main() {
   const live = new Set(questRows.filter((q) => q.status === "live").map((q) => q.id));
   const types = new Set(stepRows.filter((s) => live.has(s.quest_id)).map((s) => s.proof_type));
   console.log(`live quests: ${live.size}, proof types on live quests: ${types.size}/22`);
+  {
+    const { data: rw } = await db.from("rewards").select("id, held");
+    const { data: tk } = await db.from("tickets").select("reward_id").eq("status", "held");
+    const bad = (rw ?? []).filter((r) => (r.held ?? 0) !== (tk ?? []).filter((t) => t.reward_id === r.id).length).map((r) => r.id);
+    console.log(`rewards.held matches held tickets: ${bad.length ? "NO " + bad.join(", ") : "yes"} (${(tk ?? []).length} held)`);
+    const { data: a } = await db.from("fans").select("xp, points, streak, last_quest_day").eq("id", ANA).single();
+    const { data: lg } = await db.from("ledger").select("kind, delta").eq("fan_id", ANA);
+    const tot = (k) => (lg ?? []).filter((l) => l.kind === k).reduce((acc, l) => acc + l.delta, 0);
+    const { data: qc } = await db.from("quest_completions").select("period").eq("fan_id", ANA);
+    const days = [1, 2, 3, 4, 5, 6].map((k) => dayOf(k)).filter((d) => (qc ?? []).some((x) => x.period === d)).length;
+    console.log(`Ana: xp ${a?.xp} (ledger ${tot("xp")}), points ${a?.points} (ledger ${tot("points")}), streak ${a?.streak}, dailies on ${days}/6 past days, today open: ${!(qc ?? []).some((x) => x.period === TODAY)}`);
+    const { data: fd } = await db.from("feed").select("kind, first_name, colour");
+    const kinds = {}; for (const f of fd ?? []) kinds[f.kind] = (kinds[f.kind] ?? 0) + 1;
+    console.log(`feed kinds ${JSON.stringify(kinds)}, rows without name or colour: ${(fd ?? []).filter((f) => !f.first_name || !f.colour).length}`);
+    const { data: pl } = await db.from("places").select("id, map_x, map_y").eq("event_id", EVENT);
+    console.log(`places ${(pl ?? []).length}, without map position: ${(pl ?? []).filter((p) => p.map_x == null || p.map_y == null).length}`);
+  }
 }
 
 main().catch((e) => { console.error(e.message); process.exit(1); });

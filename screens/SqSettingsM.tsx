@@ -250,7 +250,7 @@ export default function SqSettingsM({ a }: { a: Account }) {
                 </span>
               </span>
               <span className="mono f13 mut">
-                2.4.0
+                {a.version}
               </span>
             </div>
           </div>

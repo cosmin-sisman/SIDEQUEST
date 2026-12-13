@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { media } from "@/lib/media";
+import type { WelcomeStats } from "@/features/auth/queries";
 
 // Design: design-ref/SqWelcomeD.dc.html (desktop, 1440)
-export default function SqWelcomeD() {
+export default function SqWelcomeD({ quests, stats }: { quests: { id: string; title: string; xp: number; img: string }[]; stats: WelcomeStats }) {
+  const hero = stats.eventImg ?? quests[0]?.img ?? null;
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", minHeight: "980px", background: "#100c24", color: "#f7f3ea" }}>
       <div className="fsh" style={{ minHeight: "900px" }}>
         <div className="ph" style={{ borderRadius: "0", minHeight: "900px", height: "100%" }}>
-          <img src={media("efc9028b23b228ad7b7f5589abdc6095.jpg")} alt="A festival on the lake shore in the evening" style={{ objectPosition: "center 70%" }} />
+          {hero ? <img src={media(hero)} alt={stats.eventName} style={{ objectPosition: "center 70%" }} /> : null}
           <div className="scr full" />
           <div className="abs" style={{ left: "56px", top: "48px" }}>
             <span className="rw g10">
@@ -30,29 +32,16 @@ export default function SqWelcomeD() {
             </p>
             <div className="rw g10" style={{ marginTop: "8px" }}>
               <span className="rw">
-                <span style={{  }}>
-                  <span className="av" aria-hidden="true" style={{ width: "34px", height: "34px", background: "#4cd3ff", fontSize: "14px", boxShadow: "0 0 0 3px #100c24" }}>
-                    I
+                {stats.faces.map((f, i) => (
+                  <span key={f.id} style={i ? { marginLeft: "-10px" } : undefined}>
+                    <span className="av" aria-hidden="true" style={{ width: "34px", height: "34px", background: f.colour, fontSize: "14px", boxShadow: "0 0 0 3px #100c24" }}>
+                      {f.letter}
+                    </span>
                   </span>
-                </span>
-                <span style={{ marginLeft: "-10px" }}>
-                  <span className="av" aria-hidden="true" style={{ width: "34px", height: "34px", background: "#ffc83a", fontSize: "14px", boxShadow: "0 0 0 3px #100c24" }}>
-                    V
-                  </span>
-                </span>
-                <span style={{ marginLeft: "-10px" }}>
-                  <span className="av" aria-hidden="true" style={{ width: "34px", height: "34px", background: "#ff5b3a", fontSize: "14px", boxShadow: "0 0 0 3px #100c24" }}>
-                    M
-                  </span>
-                </span>
-                <span style={{ marginLeft: "-10px" }}>
-                  <span className="av" aria-hidden="true" style={{ width: "34px", height: "34px", background: "#d4ff3a", fontSize: "14px", boxShadow: "0 0 0 3px #100c24" }}>
-                    A
-                  </span>
-                </span>
+                ))}
               </span>
               <span className="sb">
-                12,480 fans are playing this summer
+                {`${stats.fanCountText} ${stats.fanCount === 1 ? "fan is" : "fans are"} playing${stats.eventName ? ` ${stats.eventName}` : ""}`}
               </span>
             </div>
           </div>
@@ -97,7 +86,7 @@ export default function SqWelcomeD() {
                       Prove you did it
                     </span>
                     <span className="mut">
-                      A scan, a photo, a place, a song. 22 ways, checked in seconds.
+                      {`A scan, a photo, a place, a song. ${stats.proofKinds > 1 ? `${stats.proofKinds} ways, checked` : "Checked"} in seconds.`}
                     </span>
                   </div>
                 </div>

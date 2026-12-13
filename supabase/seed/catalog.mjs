@@ -48,12 +48,19 @@ export const places = [
   { id: "food-court", name: "Food Court", kind: "food", brand: null, lat: 44.47769, lng: 26.08224, radius_m: 70, map_x: 80, map_y: 66, density: "full", img: IMG.food },
   { id: "lakeside-chill", name: "Lakeside Chill", kind: "chill", brand: null, lat: 44.47861, lng: 26.08318, radius_m: 80, map_x: 90, map_y: 46, density: "free", img: IMG.headphones },
   { id: "blue-heron", name: "The Blue Heron mural", kind: "art", brand: null, lat: 44.47688, lng: 26.07702, radius_m: 50, map_x: 8, map_y: 62, density: "free", img: IMG.mural },
+  { id: "mural-balcony", name: "Grandma's Balcony mural", kind: "art", brand: null, lat: 44.47735, lng: 26.07688, radius_m: 50, map_x: 6, map_y: 44, density: "free", img: IMG.mural },
+  { id: "mural-tram-21", name: "Tram 21 mural", kind: "art", brand: null, lat: 44.47655, lng: 26.07935, radius_m: 50, map_x: 36, map_y: 92, density: "free", img: IMG.mural },
+  { id: "mural-paper-boats", name: "Paper Boats mural", kind: "art", brand: null, lat: 44.47815, lng: 26.08395, radius_m: 50, map_x: 96, map_y: 58, density: "free", img: IMG.mural },
+  { id: "mural-sleeping-fox", name: "The Sleeping Fox mural", kind: "art", brand: null, lat: 44.48045, lng: 26.07905, radius_m: 50, map_x: 36, map_y: 8, density: "free", img: IMG.mural },
+  { id: "mural-sunflower", name: "Sunflower Wall", kind: "art", brand: null, lat: 44.47668, lng: 26.08175, radius_m: 50, map_x: 66, map_y: 88, density: "free", img: IMG.mural },
+  { id: "mural-two-swimmers", name: "Two Swimmers mural", kind: "art", brand: null, lat: 44.47948, lng: 26.08215, radius_m: 50, map_x: 76, map_y: 42, density: "free", img: IMG.mural },
+  { id: "mural-night-garden", name: "Night Garden mural", kind: "art", brand: null, lat: 44.47895, lng: 26.07712, radius_m: 50, map_x: 8, map_y: 30, density: "free", img: IMG.mural },
   { id: "prize-desk", name: "Prize desk", kind: "stand", brand: null, lat: 44.47701, lng: 26.07853, radius_m: 40, map_x: 22, map_y: 86, density: "free", img: IMG.gate },
 ];
 
 export const rewards = [
   // prizes: limited stock, held for the fan, collected at a stand
-  { id: "brisa-can", name: "Brisa collectible can", description: "A slim can with this summer's wave pattern. One per fan, while stock lasts.", kind: "prize", brand: "Brisa", img: IMG.can, cost_points: null, stock: 212, stock_total: 300, hold_minutes: 60, fallback_points: 150, pickup_place_id: "brisa-stand", data: { from: "Brisa's secret recipe" } },
+  { id: "brisa-can", name: "Brisa can", description: "The prize can for cracking the recipe, with this summer's wave pattern. One per fan, while stock lasts.", kind: "prize", brand: "Brisa", img: IMG.can, cost_points: null, stock: 212, stock_total: 300, hold_minutes: 60, fallback_points: 150, pickup_place_id: "brisa-stand", data: { from: "Brisa's secret recipe" } },
   { id: "backstage-tour", name: "A backstage tour", description: "Twenty minutes behind the Main Stage with the Lumen crew, for the first 20 fans who finish.", kind: "prize", brand: "Lumen", img: IMG.backstage, cost_points: null, stock: 14, stock_total: 20, hold_minutes: 240, fallback_points: 150, pickup_place_id: "lumen", data: { from: "The light behind the stage" } },
   { id: "front-of-stage", name: "Front-of-stage access", description: "A wristband for the front pit at the Main Stage, one set of your choice.", kind: "prize", brand: null, img: IMG.fireworks, cost_points: null, stock: 188, stock_total: 500, hold_minutes: 180, fallback_points: 200, pickup_place_id: "prize-desk", data: { from: "Road to Aurora" } },
   { id: "nord-15", name: "15% off at Nord", description: "One voucher, valid 14 days in any Nord shop or online.", kind: "prize", brand: "Nord", img: IMG.tee, cost_points: null, stock: 640, stock_total: 1000, hold_minutes: 240, fallback_points: 80, pickup_place_id: "nord-stand", data: { from: "10 km with Nord" } },
@@ -65,10 +72,10 @@ export const rewards = [
   { id: "brisa-can-shop", name: "Brisa collectible can", description: "The collectible can, without the chain. Collect it cold at the Brisa stand.", kind: "shop", brand: "Brisa", img: IMG.can, cost_points: 250, stock: 212, stock_total: 300, hold_minutes: 60, fallback_points: 250, pickup_place_id: "brisa-stand", data: { category: "Drinks" } },
   { id: "streak-freeze", name: "Streak freeze", description: "Covers one missed day. It is used on its own when you need it.", kind: "shop", brand: null, img: IMG.winter, cost_points: 150, stock: null, stock_total: null, hold_minutes: null, fallback_points: null, pickup_place_id: null, data: { category: "Boosts", note: "Covers one missed day", effect: "streak_freeze" } },
   { id: "skip-the-queue", name: "Skip the food queue", description: "Once, at any stall in the Food Court. Show the ticket at the side window.", kind: "shop", brand: null, img: IMG.food, cost_points: 300, stock: 64, stock_total: 100, hold_minutes: 120, fallback_points: 300, pickup_place_id: "food-court", data: { category: "At Aurora", note: "Once, any stall" } },
-  { id: "front-of-stage-set", name: "Front-of-stage, one set", description: "The front pit for one set tonight. Twenty a night, Gold level and up.", kind: "shop", brand: null, img: IMG.fireworks, cost_points: 1500, stock: 3, stock_total: 20, hold_minutes: 180, fallback_points: 1500, pickup_place_id: "prize-desk", data: { category: "At Aurora", note: "20 a night", min_level: "Gold" } },
+  { id: "front-of-stage-set", name: "Front-of-stage, one set", description: "The front pit for one set tonight. Twenty a night, Gold level and up.", kind: "shop", brand: null, img: IMG.fireworks, cost_points: 1500, stock: 3, stock_total: 20, hold_minutes: 180, fallback_points: 1500, pickup_place_id: "prize-desk", data: { category: "At Aurora", note: "20 a night", level: "Gold", min_level: "Gold" } },
   // perks: season tier rewards
-  { id: "next-year-20", name: "20% off next year's ticket", description: "Season tier 5. The code lands in your wallet when Aurora closes.", kind: "perk", brand: null, img: IMG.lake, cost_points: null, stock: null, stock_total: null, hold_minutes: null, fallback_points: null, pickup_place_id: null, data: { tier: 5 } },
-  { id: "double-season-xp", name: "Double season XP on live moments", description: "Match the song at a stage and that quest pays double season XP.", kind: "perk", brand: null, img: IMG.crowd, cost_points: null, stock: null, stock_total: null, hold_minutes: null, fallback_points: null, pickup_place_id: null, data: { season: "Aurora Summer" } },
+  { id: "next-year-20", name: "20% off next year's ticket", description: "Season tier 5. The code lands in your wallet when Aurora closes.", kind: "perk", brand: null, img: IMG.lake, cost_points: null, stock: null, stock_total: null, hold_minutes: null, fallback_points: null, pickup_place_id: null, data: { category: "Perks", tier: 5 } },
+  { id: "double-season-xp", name: "Double season XP on live moments", description: "Match the song at a stage and that quest pays double season XP.", kind: "perk", brand: null, img: IMG.crowd, cost_points: null, stock: null, stock_total: null, hold_minutes: null, fallback_points: null, pickup_place_id: null, data: { category: "Perks", season: "Aurora Summer" } },
 ];
 
 const quiz = (seconds, questions) => ({ seconds, pass: 2, questions });
@@ -98,7 +105,7 @@ export const quests = [
     anti_cheat: { one_per_period: true, code_single_use: true },
     steps: [
       { title: "Buy anything at Mar Cafe", summary: "Any drink or pastry counts.", proof_type: "partner_payment", place_id: "mar-cafe", xp: 10, config: { partner: "Mar Cafe" } },
-      { title: "Type in the receipt code", summary: "Six characters, printed at the bottom.", proof_type: "hidden_code", place_id: "mar-cafe", xp: 20, config: { code: "MAR-5X2K" } },
+      { title: "Type in the receipt code", summary: "It is printed at the bottom of the receipt.", proof_type: "hidden_code", place_id: "mar-cafe", xp: 20, config: { code: "MAR-5X2K" } },
     ],
   },
   {
@@ -238,8 +245,8 @@ export const quests = [
       { at: 8, name: "Gold badge", xp: 320, points: 0, reward: "+320 XP and a Nord t-shirt" },
     ] },
     steps: [
-      ["The Blue Heron", "By the lake wall", "blue-heron"], ["Grandma's Balcony", "Cotroceni", null], ["Tram 21", "Old tram depot", null], ["Paper Boats", "21 min walk", null],
-      ["The Sleeping Fox", "34 min walk", null], ["Sunflower Wall", "Floreasca", null], ["Two Swimmers", "Tineretului", null], ["Night Garden", "Old Town", null],
+      ["The Blue Heron", "By the lake wall", "blue-heron"], ["Grandma's Balcony", "Cotroceni", "mural-balcony"], ["Tram 21", "Old tram depot", "mural-tram-21"], ["Paper Boats", "21 min walk", "mural-paper-boats"],
+      ["The Sleeping Fox", "34 min walk", "mural-sleeping-fox"], ["Sunflower Wall", "Floreasca", "mural-sunflower"], ["Two Swimmers", "Tineretului", "mural-two-swimmers"], ["Night Garden", "Old Town", "mural-night-garden"],
     ].map(([title, where, place]) => ({ title, summary: where, proof_type: "photo_ai", place_id: place, xp: 40, img: IMG.mural, config: { prompt: `The mural called ${title}, the whole wall in the frame`, pass: 0.8, review: 0.6 } })),
   },
   // ---------- season ----------
@@ -331,16 +338,16 @@ export const quests = [
 ];
 
 export const badges = [
-  { id: "city-murals", name: "City murals", description: "Bronze at 4 walls, Silver at 6, Gold at 8.", icon: "brush", colour: "#ff5b3a" },
-  { id: "one-full-week", name: "One full week", description: "7 days in a row.", icon: "flame", colour: "#ffc83a" },
-  { id: "first-chain", name: "First chain", description: "Finish Road to Aurora.", icon: "link", colour: "#d4ff3a" },
-  { id: "front-row-ears", name: "Front row ears", description: "5 audio matches at a stage.", icon: "ear", colour: "#8c6bff" },
-  { id: "good-company", name: "Good company", description: "Brought 3 friends.", icon: "users", colour: "#4cd3ff" },
-  { id: "polar-winter", name: "Polar Winter", description: "Open all 24 doors.", icon: "snow", colour: "#4cd3ff" },
-  { id: "herbarium", name: "Herbarium", description: "Floralia, 12 species.", icon: "leaf", colour: "#d4ff3a" },
-  { id: "top-100", name: "Top 100", description: "Season leaderboard.", icon: "trophy", colour: "#ffc83a" },
-  { id: "all-six-stages", name: "All six stages", description: "Tap in at every Aurora stage.", icon: "stage", colour: "#ff5b3a" },
-  { id: "early-bird", name: "Early bird", description: "Through the gate in the first hour.", icon: "sun", colour: "#8c6bff" },
+  { id: "city-murals", name: "City murals", description: "Bronze at 4 walls, Silver at 6, Gold at 8.", icon: "brush", colour: "#ff5b3a", data: { collection: "city-murals", steps: 4 } },
+  { id: "one-full-week", name: "One full week", description: "7 days in a row.", icon: "flame", colour: "#ffc83a", data: { streak: 7 } },
+  { id: "first-chain", name: "First chain", description: "Finish Road to Aurora.", icon: "link", colour: "#d4ff3a", data: { quest: "road-to-aurora" } },
+  { id: "front-row-ears", name: "Front row ears", description: "5 audio matches at a stage.", icon: "ear", colour: "#8c6bff", data: { proof: "audio_match", count: 5 } },
+  { id: "good-company", name: "Good company", description: "Brought 3 friends.", icon: "users", colour: "#4cd3ff", data: { friends: 3 } },
+  { id: "polar-winter", name: "Polar Winter", description: "Open all 24 doors.", icon: "snow", colour: "#4cd3ff", data: { quest: "polar-winter" } },
+  { id: "herbarium", name: "Herbarium", description: "Floralia, 12 species.", icon: "leaf", colour: "#d4ff3a", data: { quest: "floralia-spring" } },
+  { id: "top-100", name: "Top 100", description: "Season leaderboard.", icon: "trophy", colour: "#ffc83a", data: { rank: 100 } },
+  { id: "all-six-stages", name: "All six stages", description: "Tap in at every Aurora stage.", icon: "stage", colour: "#ff5b3a", data: { collection: "aurora-stages", steps: 6 } },
+  { id: "early-bird", name: "Early bird", description: "Through the gate in the first hour.", icon: "sun", colour: "#8c6bff", data: { quest: "first-through-the-gate" } },
 ];
 
 export const fanList = [
@@ -407,4 +414,14 @@ export const feedLines = [
   { kind: "quest", text: "finished First through the gate" },
   { kind: "quest", fan: "tudor", text: "sent a mural photo for City murals" },
   { kind: "reward", text: "picked up a free espresso at Mar Cafe" },
+  { kind: "reward", fan: "ruxi", text: "collected Brisa collectible can" },
+  { kind: "level", fan: "ioana", text: "reached Gold" },
+  { kind: "reward", fan: "bogdan", text: "collected Front-of-stage access" },
+  { kind: "reward", text: "collected Brisa can" },
+  { kind: "level", fan: "matei", text: "reached Gold" },
+  { kind: "reward", fan: "mara", text: "collected 15% off at Nord" },
+  { kind: "level", fan: "vlad", text: "reached Silver" },
+  { kind: "reward", text: "collected Nord tote bag" },
+  { kind: "level", fan: "irina", text: "reached Silver" },
+  { kind: "reward", fan: "elena", text: "collected A free espresso" },
 ];

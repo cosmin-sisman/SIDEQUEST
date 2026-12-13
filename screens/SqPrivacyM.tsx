@@ -156,7 +156,7 @@ export default function SqPrivacyM({ a }: { a: Account }) {
             Your data
           </span>
           <div className="card">
-            <div className="lr">
+            <a className="lr" href="/settings/export" download="sidequest-my-data.json">
               <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#d4ff3a" }}>
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
@@ -167,32 +167,13 @@ export default function SqPrivacyM({ a }: { a: Account }) {
                   Download my data
                 </span>
                 <span className="mut f13">
-                  A file with everything we hold, ready in a few minutes
+                  A JSON file with everything we hold about you
                 </span>
               </span>
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f6a94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 5l7 7-7 7" />
               </svg>
-            </div>
-            <div className="lr">
-              <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#a9a3c9" }}>
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M5.600 5.600l12.800 12.800" />
-                </svg>
-              </span>
-              <span className="col f1">
-                <span className="b">
-                  Blocked people
-                </span>
-                <span className="mut f13">
-                  Nobody blocked
-                </span>
-              </span>
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f6a94" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
+            </a>
             <Link className="lr" href="/settings/delete">
               <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#ff5a5a" }}>
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

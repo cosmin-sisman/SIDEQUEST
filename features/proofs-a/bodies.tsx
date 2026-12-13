@@ -1,6 +1,9 @@
 import { media } from "@/lib/media";
 import { stepHref } from "@/lib/routes";
-import { cover, DemoCode, FieldForm, Ticks, type P } from "./ui";
+import { submitStepForm } from "@/features/proofs/actions";
+import { Check, cover, DemoCode, FieldForm, Ticks, type P } from "./ui";
+import { CodeBoxes } from "./CodeBoxes";
+import { SubmitButton } from "./SubmitButton";
 import { QrStep } from "./QrStep";
 import { GpsStep } from "./GpsStep";
 import { NfcStep } from "./NfcStep";
@@ -16,16 +19,46 @@ export function QrBody({ d, desk }: BodyProps) {
 }
 
 export function CodeBody({ d, desk }: BodyProps) {
+  const known = Number(d.cfg.length) || s(d.cfg.demoCode)?.replace(/[\s-]+/g, "").length || undefined;
+  const tries = Number(d.cfg.attempts ?? d.cfg.tries) || null;
   return (
-    <FieldForm d={d} desk={desk} label="Code" placeholder={s(d.cfg.placeholder)} cta="Check the code" mono>
-      {s(d.cfg.hint) ? <p className="mut f13">{s(d.cfg.hint)}</p> : null}
+    <form action={submitStepForm} className="col g20">
+      <input type="hidden" name="stepId" value={d.step.id} />
+      <CodeBoxes length={known} />
+      <p className="mut f13 tc">
+        {known ? `Codes are ${known} letters and numbers.` : "Codes are letters and numbers."}
+        {tries ? ` ${tries} tries.` : ""}
+        {s(d.cfg.hint) ? ` ${s(d.cfg.hint)}` : ""}
+      </p>
+      <div className="card">
+        {d.steps.map((st, i) => {
+          const state = d.progress.steps[st.id] ?? null;
+          const here = st.id === d.step.id;
+          return (
+            <div className="lr" key={st.id}>
+              <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: state === "passed" ? "#d4ff3a" : here ? "#f7f3ea" : "#a9a3c9" }}>
+                {state === "passed" ? <Check size={20} /> : <span className="mono f14">{i + 1}</span>}
+              </span>
+              <span className="col f1">
+                <span className="b">{st.title}</span>
+                <span className="mut f13">{state === "passed" ? "Done" : state === "review" ? "In review" : here ? "Type it above" : "Still to go"}</span>
+              </span>
+              {state === "passed" ? <span className="cp sm ok">Counted</span> : null}
+            </div>
+          );
+        })}
+      </div>
       <DemoCode d={d} />
-    </FieldForm>
+      <div className={desk ? "rw g12" : "mfoot"}>
+        <SubmitButton>Check the code</SubmitButton>
+      </div>
+    </form>
   );
 }
 
 export function GpsBody({ d, desk }: BodyProps) {
-  return <GpsStep stepId={d.step.id} desk={desk} demo={!!d.cfg.demo} placeName={d.place?.name} radius={d.place?.radius_m} />;
+  const dwell = Number(d.cfg.dwell_seconds ?? d.cfg.dwell ?? d.cfg.stay_seconds ?? d.cfg.seconds);
+  return <GpsStep stepId={d.step.id} desk={desk} demo={!!d.cfg.demo} placeName={d.place?.name} radius={d.place?.radius_m} lat={d.place?.lat} lng={d.place?.lng} dwell={Number.isFinite(dwell) && dwell >= 0 ? dwell : 10} img={d.place?.img ? media(d.place.img) : cover(d) ? media(cover(d)) : null} />;
 }
 
 export function NfcBody({ d, desk }: BodyProps) {
@@ -38,7 +71,7 @@ export function CrewBody({ d, desk, qr }: BodyProps) {
     <div className="col g16">
       <div className="tk" style={{ padding: "22px 22px 18px" }}>
         <div className="col ac g14">
-          {qr ? <div aria-label="Your code as a QR" style={{ width: "168px", height: "168px" }} dangerouslySetInnerHTML={{ __html: qr }} /> : null}
+          {qr ? <img alt="Your code as a QR" width={168} height={168} style={{ width: "168px", height: "168px", display: "block" }} src={`data:image/svg+xml;utf8,${encodeURIComponent(qr)}`} /> : null}
           <span className="mono f24">{d.fan.invite_code}</span>
         </div>
         <div className="dotl" style={{ margin: "16px -22px 14px" }} />
@@ -135,6 +168,7 @@ export function PostBody({ d, desk }: BodyProps) {
           A person looks at every post, so this step goes to review first.
         </p>
       </div>
+      {d.cfg.demo ? <p className="sq-demo">Demo: paste any public link. The step goes to review, and a moderator approves or rejects it in the console under Review.</p> : null}
     </FieldForm>
   );
 }

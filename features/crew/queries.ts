@@ -15,13 +15,14 @@ export type StandData = {
   held: number;
   scansToday: number;
   scansAll: number;
+  last10: number;
   lastScans: Scan[];
   byHour: { hour: string; n: number }[];
   team: { id: string; name: string; role: string; scans: number }[];
 };
 
 /** Everything the crew screens show about the stand of the signed-in crew member. */
-export async function standData(crew: Staff): Promise<StandData> {
+export async function standData(crew: Staff, lastN = 6): Promise<StandData> {
   const pid = crew.stand_place_id ?? NONE;
   const [place, rewards, redeemed, team] = await Promise.all([
     db().from("places").select("*").eq("id", pid).maybeSingle(),
@@ -32,7 +33,7 @@ export async function standData(crew: Staff): Promise<StandData> {
   const tickets: Ticket[] = redeemed.data ?? [];
   const today = dayOf(new Date());
   const todays = tickets.filter((t) => t.redeemed_at && dayOf(t.redeemed_at) === today);
-  const last = tickets.slice(0, 6);
+  const last = tickets.slice(0, lastN);
   const [fans, names] = await Promise.all([
     last.length ? db().from("fans").select("id, first_name, colour").in("id", last.map((t) => t.fan_id)) : null,
     last.length ? db().from("rewards").select("id, name").in("id", last.map((t) => t.reward_id)) : null,
@@ -54,6 +55,7 @@ export async function standData(crew: Staff): Promise<StandData> {
     held: rw.reduce((s, r) => s + (r.held ?? 0), 0),
     scansToday: todays.length,
     scansAll: tickets.length,
+    last10: todays.filter((t) => Date.now() - new Date(t.redeemed_at!).getTime() < 10 * 60 * 1000).length,
     lastScans: last.map((t) => ({
       code: t.code,
       firstName: fanOf.get(t.fan_id)?.first_name || "Fan",

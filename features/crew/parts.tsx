@@ -1,4 +1,5 @@
-import { crewSignOut, setDensity } from "./actions";
+import { obj } from "@/lib/types";
+import { askRestock, crewSignOut, setDensity, toggleDrop } from "./actions";
 import type { Scan, StandData } from "./queries";
 import { hhmm, Ic, P, pct } from "./ui";
 
@@ -80,3 +81,109 @@ export function SignOutButton({ className = "bt sec md full" }: { className?: st
     </form>
   );
 }
+
+/** When the stock runs out at today's pace (scans per hour since the first scan of the day). */
+function pace(r: StandData["rewards"][number], stand: StandData): string {
+  const stock = r.stock ?? 0;
+  if (stock <= 0) return "Out of stock";
+  if (!r.handedToday || !stand.byHour.length) return "No scans yet today";
+  const nowH = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bucharest", hour: "2-digit", hour12: false }).format(new Date()));
+  const hours = Math.max(1, ((nowH - Number(stand.byHour[0].hour) + 24) % 24) + 1);
+  const left = stock / (r.handedToday / hours);
+  if (left > 18) return "At this pace it lasts all night";
+  return `At this pace it runs out around ${hhmm(new Date(Date.now() + left * 3600e3).toISOString())}`;
+}
+
+/** The designed "Tonight's drop" card, one per reward picked up at the stand, with the two real actions. */
+export function DropCards({ stand, stack }: { stand: StandData; stack?: boolean }) {
+  if (!stand.rewards.length) {
+    return (
+      <div className="card col g12" style={{ padding: "18px" }}>
+        <span className="b f16">{"Tonight's drop"}</span>
+        <p className="mut f13">No reward is picked up at this stand yet.</p>
+      </div>
+    );
+  }
+  return (
+    <>
+      {stand.rewards.map((r, i) => {
+        const stock = r.stock ?? 0;
+        const paused = r.status === "paused";
+        const asked = obj(r.data).restock_requested_at as string | undefined;
+        return (
+          <div key={r.id} className="card col g12" style={{ padding: "18px" }}>
+            <div className="rw jb g12">
+              <span className="col" style={{ minWidth: 0 }}>
+                <span className="b f16">{i === 0 ? "Tonight's drop" : "Also at this stand"}</span>
+                <span className="mut f13">{r.description ? `${r.name}: ${r.description}` : r.name}</span>
+              </span>
+              <span className={"cp " + (!paused && stock > 0 ? "ok" : "busy")}>{paused ? "Paused" : stock > 0 ? "Open" : "Empty"}</span>
+            </div>
+            <div className="pb" style={{ height: "10px", background: "#262050" }}>
+              <i style={{ width: `${pct(stock, r.stock_total ?? 0)}%`, background: "#d4ff3a" }} />
+            </div>
+            <div className="rw jb f13 g12">
+              <span className="mut">{`${stock} left, ${r.held} held`}</span>
+              <span className="mut" style={{ textAlign: "right" }}>{pace(r, stand)}</span>
+            </div>
+            <div className={stack ? "col g8" : "rw g10"}>
+              <form action={toggleDrop} style={{ display: "contents" }}>
+                <input type="hidden" name="reward" value={r.id} />
+                <button type="submit" className={"bt sec md" + (stack ? " full" : "")}>
+                  <Ic d="M7 4v16M17 4v16" />
+                  {paused ? "Open the drop again" : "Pause the drop"}
+                </button>
+              </form>
+              <form action={askRestock} style={{ display: "contents" }}>
+                <input type="hidden" name="reward" value={r.id} />
+                <button type="submit" className={"bt line md" + (stack ? " full" : "")}>
+                  <Ic d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8" />
+                  {asked ? `Restock asked at ${hhmm(asked)}` : "Ask for a restock"}
+                </button>
+              </form>
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+/** Scans by hour as the designed bar chart: the busiest hour in lime. */
+export function HourChart({ byHour }: { byHour: StandData["byHour"] }) {
+  if (!byHour.length) return <p className="mut f13">No scans yet today.</p>;
+  const max = Math.max(...byHour.map((h) => h.n), 1);
+  const slot = 420 / byHour.length;
+  const w = Math.min(45.5, slot * 0.65);
+  return (
+    <svg role="img" aria-label="Scans by hour" viewBox="0 0 420 150" style={{ width: "100%", height: "auto" }}>
+      {byHour.map((h, i) => {
+        const bh = Math.max(4, (h.n / max) * 122);
+        const cx = slot * i + slot / 2;
+        return (
+          <g key={h.hour}>
+            <rect x={cx - w / 2} y={128 - bh} width={w} height={bh} rx={6} fill={h.n === max ? "#d4ff3a" : "#8c6bff"} />
+            <text x={cx} y={145} textAnchor="middle" fill="#a9a3c9" fontSize="11" fontFamily="DM Sans, sans-serif">
+              {h.hour}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/** The small trend line under "Scans today" (scans per hour). */
+export function Spark({ byHour }: { byHour: StandData["byHour"] }) {
+  if (byHour.length < 2) return null;
+  const max = Math.max(...byHour.map((h) => h.n), 1);
+  const line = byHour.map((h, i) => `${i ? "L" : "M"}${((i / (byHour.length - 1)) * 120).toFixed(1)} ${(26 - (h.n / max) * 22).toFixed(1)}`).join(" ");
+  return (
+    <svg aria-hidden="true" width="120" height="30" viewBox="0 0 120 30" preserveAspectRatio="none" style={{ width: "100%", height: "30px" }}>
+      <path d={`${line} L120 30 L0 30 Z`} fill="#d4ff3a" opacity="0.14" />
+      <path d={line} fill="none" stroke="#d4ff3a" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+export const DENSITY_LABEL: Record<string, string> = { free: "No queue", busy: "Busy", full: "Full" };

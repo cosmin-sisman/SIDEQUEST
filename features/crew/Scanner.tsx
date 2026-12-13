@@ -53,7 +53,7 @@ export function ScanCamera() {
     <>
       <video ref={video} muted playsInline style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
       {note ? (
-        <span className="cp glass" role="status" style={{ position: "absolute", left: "50%", top: "12px", transform: "translateX(-50%)", zIndex: 3, whiteSpace: "nowrap" }}>
+        <span className="cp glass" role="status" style={{ position: "absolute", left: "24px", right: "24px", top: "88px", zIndex: 3, height: "auto", padding: "8px 14px", whiteSpace: "normal", textAlign: "center", justifyContent: "center", lineHeight: 1.3 }}>
           {note}
         </span>
       ) : null}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { fmt } from "@/lib/levels";
-import { AddMemberForm, ConfirmButton, Submit } from "./client";
+import { AddMemberForm, ConfirmButton, PlaceMap, Submit } from "./client";
 import { changeRole, decideFlag, deletePlace, grantFan, holdFan, releaseFan, removeMember, resetSeasonXp, reviewQuest, saveSeason, savePlace, toggleIntegration } from "./actions";
 import type { AnalyticsData, FansData, FraudData, IntegrationsData, PartnersData, PlacesData, SeasonData, TeamData } from "./queries";
 
@@ -145,15 +145,7 @@ export function PlacesBody({ places, uses, wide }: PlacesData & { wide?: boolean
   return (
     <div className={"gr " + (wide ? "c2" : "")} style={{ gap: "16px", alignItems: "start" }}>
       <div className="col g16" style={wide ? { position: "sticky", top: 0 } : undefined}>
-        <div className="card" style={{ position: "relative", aspectRatio: "16 / 10", overflow: "hidden", background: "radial-gradient(circle at 30% 30%, #262050, #1b1638 70%)" }}>
-          {places.length === 0 ? <span className="mut f14" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>The map is empty</span> : null}
-          {places.map((p) => (
-            <span key={p.id} title={p.name} style={{ position: "absolute", left: `${p.map_x ?? 50}%`, top: `${p.map_y ?? 50}%`, transform: "translate(-50%,-50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: "3px" }}>
-              <span style={{ width: "14px", height: "14px", borderRadius: "99px", background: dot(p.density), boxShadow: "0 0 0 4px rgba(16,12,36,.6)" }} />
-              <span className="f12 sb" style={{ whiteSpace: "nowrap", background: "rgba(16,12,36,.7)", padding: "1px 6px", borderRadius: "8px" }}>{p.name}</span>
-            </span>
-          ))}
-        </div>
+        <PlaceMap places={places.map((p) => ({ id: p.id, name: p.name, map_x: p.map_x, map_y: p.map_y, density: p.density }))} />
         <details className="card" style={{ padding: "16px" }} open={places.length === 0}>
           <summary className="b f15" style={{ cursor: "pointer" }}>Add a place</summary>
           <div style={{ marginTop: "14px" }}><PlaceForm /></div>
@@ -481,9 +473,15 @@ function FanActions({ f, href }: { f: FansData["fans"][number]; href: string }) 
 }
 
 // ---------- Team ----------
-export function TeamBody({ groups, places, roles, canManage, wide }: TeamData & { wide?: boolean }) {
+export function TeamBody({ groups, places, roles, canManage, wide, blocked }: TeamData & { wide?: boolean; blocked?: string | null }) {
   return (
     <>
+      {blocked ? (
+        <div className="card col g4" role="alert" style={{ padding: "14px 16px", borderColor: "#ffb020" }}>
+          <span className="b f15">{blocked} is a demo account and stays on the team.</span>
+          <span className="mut f13">The seeded organizer, moderator, brand and artist sign-ins cannot be removed, the demo logins depend on them.</span>
+        </div>
+      ) : null}
       {canManage ? (
         <section className="card col g12" style={{ padding: "18px" }}>
           <div className="col g2">

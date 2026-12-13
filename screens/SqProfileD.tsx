@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BadgeIcon } from "@/features/auth/badge-icons";
 import { media } from "@/lib/media";
 import { FanSidebar } from "@/components/shell/FanSidebar";
 
@@ -122,10 +123,7 @@ export default function SqProfileD({ a }: { a: Account }) {
                     {a.badges.slice(0, 4).map((b) => (
                       <span key={b.id} className="col ac g6" style={{ width: "92px" }}>
                         <span className="it" style={{ width: "60px", height: "60px", borderRadius: "99px", background: b.colour, color: "#100c24" }}>
-                          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <circle cx="12" cy="15" r="5" />
-                            <path d="M9 10L6 3h4l2 4 2-4h4l-3 7" />
-                          </svg>
+                          <BadgeIcon icon={b.icon} />
                         </span>
                         <span className="f12 sb tc">{b.name}</span>
                       </span>
@@ -147,9 +145,10 @@ export default function SqProfileD({ a }: { a: Account }) {
                   {a.lately.length === 0 ? <p className="mut f14" style={{ padding: "12px 0" }}>Nothing yet. Finish a quest and it shows up here.</p> : null}
                   {a.lately.map((l, n) => (
                     <div key={l.id} className="rw g12" style={{ padding: "12px 0", borderTop: n ? "1px solid #3a3368" : undefined }}>
+                      {l.img ? <img className="th" src={media(l.img)} alt="" style={{ width: "44px", height: "44px", borderRadius: "12px", objectPosition: "center" }} /> : null}
                       <span className="col f1">
                         <span className="b f14">{l.title}</span>
-                        <span className="mut f12">{l.when}</span>
+                        <span className="mut f12">{l.sub}</span>
                       </span>
                       <span className="mono lime f14">{l.amount}</span>
                     </div>

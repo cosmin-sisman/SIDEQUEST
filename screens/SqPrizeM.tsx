@@ -13,7 +13,7 @@ export default function SqPrizeM(d: PrizeData) {
         </Link>
         {t ? <PrizeChip t={t} /> : <span className="b f16">Prize</span>}
       </div>
-      <div className="px" style={{ paddingTop: "18px" }}>{t ? <TicketStub d={d} imgH="clamp(84px, 16dvh, 150px)" qr={188} /> : <PrizeEmpty />}</div>
+      <div className="px" style={{ paddingTop: "18px" }}>{t ? <TicketStub d={d} imgH="clamp(72px, 15dvh, 150px)" qr={232} /> : <PrizeEmpty />}</div>
       <div className="mfoot">
         {t?.status === "held" ? (
           <a className="bt sec" href={d.qrFile} download={`sidequest-${t.code}.svg`}>

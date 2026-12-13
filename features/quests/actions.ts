@@ -1,5 +1,8 @@
 "use server";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { obj } from "@/lib/types";
+import { questHref } from "@/lib/routes";
 import { db } from "@/lib/supabase/admin";
 import { requireFan } from "@/lib/session";
 import { submitStep } from "@/features/proofs/actions";
@@ -24,4 +27,20 @@ export async function claimStreak(formData: FormData): Promise<void> {
   const stepId = String(formData.get("stepId") ?? "");
   if (!stepId) redirect("/streak");
   await submitStep(stepId, {});
+}
+
+/** Save for later: a real toggle kept in fans.settings.saved_quests (other keys of settings stay as they are). */
+export async function toggleSaved(formData: FormData): Promise<void> {
+  const fan = await requireFan();
+  const questId = String(formData.get("questId") ?? "");
+  if (!questId) redirect("/quests");
+  const { data: quest } = await db().from("quests").select("id, form").eq("id", questId).maybeSingle();
+  if (!quest) redirect("/quests");
+  const { data: row } = await db().from("fans").select("settings").eq("id", fan.id).maybeSingle();
+  const settings = obj(row?.settings);
+  const list: string[] = (Array.isArray(settings.saved_quests) ? settings.saved_quests : []).map(String);
+  const next = list.includes(questId) ? list.filter((x) => x !== questId) : [...list, questId];
+  await db().from("fans").update({ settings: { ...settings, saved_quests: next } }).eq("id", fan.id);
+  revalidatePath(questHref(quest).split("?")[0]);
+  redirect(questHref(quest));
 }

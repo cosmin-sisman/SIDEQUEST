@@ -38,19 +38,21 @@ async function questIds(eventId: string): Promise<string[]> {
   return (data ?? []).map((q) => q.id);
 }
 
-export type ShellData = { staff: Staff | null; event: EventRow | null; pending: number; review: number; flags: number };
+export type ShellData = { staff: Staff | null; event: EventRow | null; pending: number; partners: number; review: number; flags: number };
 
 export async function shellData(): Promise<ShellData> {
   const [staff, event] = await Promise.all([getStaff(), safeEvent()]);
-  const out: ShellData = { staff, event, pending: 0, review: 0, flags: 0 };
+  const out: ShellData = { staff, event, pending: 0, partners: 0, review: 0, flags: 0 };
   if (!event) return out;
   const ids = await questIds(event.id);
-  const [p, r, f] = await Promise.all([
+  const [p, r, f, pb] = await Promise.all([
     db().from("quests").select("id", { count: "exact", head: true }).eq("event_id", event.id).eq("status", "pending"),
     ids.length ? db().from("completions").select("id", { count: "exact", head: true }).eq("status", "review").in("quest_id", ids) : Promise.resolve({ count: 0 }),
     db().from("flags").select("id", { count: "exact", head: true }).eq("status", "open"),
+    db().from("quests").select("id", { count: "exact", head: true }).eq("event_id", event.id).eq("status", "pending").not("brand", "is", null),
   ]);
   out.pending = p.count ?? 0;
+  out.partners = pb.count ?? 0;
   out.review = r.count ?? 0;
   out.flags = f.count ?? 0;
   return out;
@@ -84,6 +86,7 @@ export type OverviewData = {
   kpis: { label: string; value: string; note: string }[];
   days: { label: string; n: number }[];
   hours: { label: string; n: number }[];
+  prev: { label: string; n: number }[];
   top: { id: string; title: string; brand: string | null; img: string | null; n: number; status: string }[];
   feed: (FeedItem & { ago: string })[];
 };
@@ -113,6 +116,9 @@ export async function overviewData(event: EventRow): Promise<OverviewData> {
   }
   const hourOf = (ts: string) => Number(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hour12: false }).format(new Date(ts)));
   const hours = Array.from({ length: 12 }, (_, i) => ({ label: String(i * 2).padStart(2, "0"), n: today.filter((c) => Math.floor(hourOf(c.created_at) / 2) === i).length }));
+  const yKey = dayKey(new Date(Date.now() - 86400000));
+  const yday = rows.filter((c) => dayKey(new Date(c.created_at)) === yKey);
+  const prev = Array.from({ length: 12 }, (_, i) => ({ label: String(i * 2).padStart(2, "0"), n: yday.filter((c) => Math.floor(hourOf(c.created_at) / 2) === i).length }));
   const per = new Map<string, number>();
   for (const c of rows) per.set(c.quest_id, (per.get(c.quest_id) ?? 0) + 1);
   const qs = quests.data ?? [];
@@ -130,6 +136,7 @@ export async function overviewData(event: EventRow): Promise<OverviewData> {
     ],
     days,
     hours,
+    prev,
     top: qs.map((q) => ({ ...q, n: per.get(q.id) ?? 0 })).sort((a, b) => b.n - a.n).slice(0, 5),
     feed: (feed.data ?? []).map((f) => ({ ...f, ago: ago(f.created_at) })),
   };
@@ -179,9 +186,9 @@ export const QUEST_TABS = [
 ] as const;
 
 export type QuestRow = Quest & { done: number; reward: string | null; stockLeft: number | null };
-export type QuestsData = { event: EventRow; status: string; tabs: { key: string; label: string; n: number }[]; quests: QuestRow[]; total: number; live: number };
+export type QuestsData = { event: EventRow; status: string; tabs: { key: string; label: string; n: number }[]; quests: QuestRow[]; total: number; live: number; q: string; form: string; forms: string[] };
 
-export async function questsData(event: EventRow, status: string): Promise<QuestsData> {
+export async function questsData(event: EventRow, status: string, q = "", form = ""): Promise<QuestsData> {
   const [{ data: quests }, { data: rewards }] = await Promise.all([
     db().from("quests").select("*").eq("event_id", event.id).order("sort").order("created_at"),
     db().from("rewards").select("id, name, stock, held").eq("event_id", event.id),
@@ -193,11 +200,17 @@ export async function questsData(event: EventRow, status: string): Promise<Quest
   for (const d of done ?? []) per.set(d.quest_id, (per.get(d.quest_id) ?? 0) + 1);
   const rw = new Map((rewards ?? []).map((r) => [r.id, r]));
   const key = QUEST_TABS.some(([k]) => k === status) ? status : "";
+  const needle = q.trim().toLowerCase();
+  const forms = [...new Set(qs.map((x) => x.form).filter((x): x is NonNullable<typeof x> => !!x))].map(String).sort();
+  const fkey = forms.includes(form) ? form : "";
   return {
     event,
     status: key,
     tabs: QUEST_TABS.map(([k, label]) => ({ key: k, label, n: k ? qs.filter((q) => q.status === k).length : qs.length })),
-    quests: qs.filter((q) => !key || q.status === key).map((q) => {
+    q: q.trim(),
+    form: fkey,
+    forms,
+    quests: qs.filter((x) => (!key || x.status === key) && (!fkey || String(x.form) === fkey) && (!needle || [x.title, x.brand, x.form].some((v) => String(v ?? "").toLowerCase().includes(needle)))).map((q) => {
       const r = q.reward_id ? rw.get(q.reward_id) : undefined;
       return { ...q, done: per.get(q.id) ?? 0, reward: r?.name ?? null, stockLeft: r ? Math.max(0, (r.stock ?? 0) - r.held) : null };
     }),
@@ -278,7 +291,7 @@ export async function pushData(event: EventRow): Promise<PushData> {
   const [{ data: fans }, { data: quests }, { data: inbox }] = await Promise.all([
     db().from("fans").select("id, xp").eq("status", "active").limit(5000),
     db().from("quests").select("id, title, brand").eq("event_id", event.id).not("brand", "is", null).order("title"),
-    db().from("inbox").select("*").eq("kind", "push").order("created_at", { ascending: false }).limit(400),
+    db().from("inbox").select("*").or("kind.eq.push,fan_id.is.null").order("created_at", { ascending: false }).limit(400),
   ]);
   const rows = inbox ?? [];
   const { data: reads } = rows.length ? await db().from("inbox_reads").select("inbox_id").in("inbox_id", rows.map((r) => r.id)).limit(5000) : { data: [] as { inbox_id: number }[] };

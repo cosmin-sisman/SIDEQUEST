@@ -14,10 +14,10 @@ const Badge = ({ n }: { n: number }) =>
 
 // Generated from the design (cside). `active` is the label of the current nav item.
 export async function ConsoleSidebar({ active }: { active?: string }) {
-  const { staff, event, pending, review, flags } = await shellData();
+  const { staff, event, pending, partners, review, flags } = await shellData();
   const [first, last] = (staff?.name ?? "").split(" ");
   return (
-    <aside className="cside" style={{ position: "sticky", top: 0, height: "100dvh", overflowY: "auto", alignSelf: "start" }}>
+    <aside className="cside" style={{ height: "100%", minHeight: 0, overflowY: "auto" }}>
       <span style={{ padding: "6px 10px 16px", display: "block" }}>
         <span className="rw g10">
           <span className="it" style={{ width: "28px", height: "28px", borderRadius: "8px", background: "#d4ff3a" }}>
@@ -113,7 +113,7 @@ export async function ConsoleSidebar({ active }: { active?: string }) {
           <path d="M4 9l1.500-5h13L20 9M4 9v11h16V9M4 9c0 3 4 3 4 0 0 3 4 3 4 0 0 3 4 3 4 0 0 3 4 3 4 0M10 20v-6h4v6" />
         </svg>
         Partners
-        <Badge n={pending} />
+        <Badge n={partners} />
       </Link>
       <span className="cnavl">
         Grow

@@ -1,5 +1,5 @@
 import { DShell, H2 } from "@/features/quests/parts";
-import { StreakFreezes, StreakHero, StreakMilestones, StreakPick, StreakWeek } from "@/features/quests/views";
+import { StreakFreezes, StreakHero, StreakMilestones, StreakPick, StreakMonth } from "@/features/quests/views";
 import type { StreakView } from "@/features/quests/queries";
 
 // Design: design-ref/SqStreakD.dc.html (desktop, 1440). Content comes from features/quests/queries.ts loadStreak().
@@ -9,9 +9,9 @@ export default function SqStreakD(v: StreakView) {
       <div className="dcols">
         <div className="col g16" style={{ minWidth: "0" }}>
           <StreakHero v={v} />
-          <H2 note="one quest a day">Last 7 days</H2>
+          <H2 note="one quest a day">{v.monthName}</H2>
           <div style={{ maxWidth: "560px" }}>
-            <StreakWeek v={v} />
+            <StreakMonth v={v} />
           </div>
           <H2>Milestones</H2>
           <StreakMilestones v={v} />

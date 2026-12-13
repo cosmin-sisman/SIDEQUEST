@@ -6,11 +6,19 @@ import { PerQuest, ReportKpis, RewardRates, TopPlaces, type BReportProps } from 
 export default function SqBReportM({ b }: BReportProps) {
   return (
     <div className="sqa sqm" style={{ width: "390px", minHeight: "844px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "112px" }}>
-      <div className="mhd">
-        <span className="col">
-          <span className="dsp f26">Report</span>
-          <span className="mut f12">{`${b.brand} at ${b.eventName}. Totals only.`}</span>
+      <div className="cmtop">
+        <span className="it dsp f16" style={{ width: "36px", height: "36px", borderRadius: "11px", background: "#ff5b3a", color: "#100c24" }}>
+          {b.brand.slice(0, 1).toLowerCase()}
         </span>
+        <div className="col f1">
+          <span className="dsp f20 el">Report</span>
+          <span className="mut f12 el">{`${b.eventName}, so far`}</span>
+        </div>
+        <a className="ib sm line" aria-label="Download the report" href={`/brand/report/download?brand=${encodeURIComponent(b.brand)}`} download>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+          </svg>
+        </a>
       </div>
       <div className="px col g14" style={{ paddingTop: "16px" }}>
         <div className="gr c2">

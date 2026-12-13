@@ -39,7 +39,7 @@ export default function SqSignUpD({ invite }: { invite?: string }) {
                 Create your account
               </h1>
               <p className="mut f16">
-                No password to remember. We email you a 6-digit code.
+                No password to remember. We email you a code.
               </p>
             </div>
             <EmailForm mode="signup" action={startSignup} invite={invite} style={{ marginTop: "26px" }} />

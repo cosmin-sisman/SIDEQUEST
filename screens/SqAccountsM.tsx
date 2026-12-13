@@ -45,45 +45,6 @@ export default function SqAccountsM({ a }: { a: Account }) {
                 Verified
               </span>
             </div>
-            <div className="lr">
-              <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#d4ff3a" }}>
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M7 3h10v18H7zM11 18h2" />
-                </svg>
-              </span>
-              <span className="col f1">
-                <span className="b">
-                  Phone number
-                </span>
-                <span className="mut f13">
-                  Not added yet
-                </span>
-              </span>
-              <span className="cp ok sm">
-                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M5 12.5l4.5 4.5L19 7.5" />
-                </svg>
-                Verified
-              </span>
-            </div>
-            <div className="lr">
-              <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: "#8c6bff" }}>
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M7 19c1-2 1.500-4 1.500-7a3.500 3.500 0 0 1 7 0c0 3-.300 5.500-1 8M12 12c0 3-.500 6-2 9M5 15c.300-1 .500-2 .500-3a6.500 6.500 0 0 1 13 0c0 1.500 0 3-.300 4.500M8 5.600A8 8 0 0 1 12 4.500" />
-                </svg>
-              </span>
-              <span className="col f1">
-                <span className="b">
-                  Passkey
-                </span>
-                <span className="mut f13">
-                  Sign in with your face or fingerprint
-                </span>
-              </span>
-              <button type="button" className="bt xs sec">
-                Add
-              </button>
-            </div>
           </div>
         </div>
         <div className="col g8">

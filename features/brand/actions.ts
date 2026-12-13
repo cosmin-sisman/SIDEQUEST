@@ -7,7 +7,7 @@ import { resolveBrand } from "./queries";
 
 export type BuilderState = { error?: string } | null;
 
-const PROOFS = ["qr_scan", "hidden_code", "crew_scan", "gps_geofence", "photo_ai", "limited_drop", "partner_payment"];
+const PROOFS = ["qr_scan", "hidden_code", "crew_scan", "gps_geofence", "photo_ai", "limited_drop", "partner_payment", "timed_quiz", "live_moment"];
 const CODED = ["qr_scan", "hidden_code", "crew_scan", "nfc_tap", "photo_clue"];
 const rand = (n: number) => Array.from({ length: n }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) || "quest";
@@ -34,6 +34,19 @@ export async function createBrandQuest(_prev: BuilderState, fd: FormData): Promi
   if (!prize || stock < 1) return { error: "Name the prize and set a stock of at least 1." };
   if (starts && ends && new Date(ends) <= new Date(starts)) return { error: "The end has to be after the start." };
 
+  // Timed quiz: three questions, three options each, the index of the right one (the shape lib/engine.ts verify reads).
+  let quiz: Record<string, any> | null = null;
+  if (proof === "timed_quiz") {
+    const questions = [1, 2, 3].map((n) => ({
+      q: String(fd.get(`q${n}`) ?? "").trim(),
+      options: [1, 2, 3].map((o) => String(fd.get(`q${n}_o${o}`) ?? "").trim()),
+      answer: Math.max(0, Math.min(2, Math.round(Number(fd.get(`q${n}_answer`) ?? 0)))),
+    }));
+    if (questions.some((q) => !q.q || q.options.some((o) => !o))) return { error: "Write the three questions, each with three options, and mark the right one." };
+    const seconds = Math.max(15, Math.min(300, Math.round(Number(fd.get("quiz_seconds") ?? 60))));
+    quiz = { seconds, pass: 2, questions };
+  }
+
   const event = await currentEvent();
   const id = `${slug(brand)}-${slug(title)}-${rand(4).toLowerCase()}`;
   const reward = await db().from("rewards").insert({
@@ -49,7 +62,7 @@ export async function createBrandQuest(_prev: BuilderState, fd: FormData): Promi
     await db().from("rewards").delete().eq("id", reward.data.id);
     return { error: `The quest could not be saved: ${quest.error.message}` };
   }
-  const config: Record<string, string | number> = CODED.includes(proof) ? { code: `${rand(3)}-${rand(3)}` } : proof === "limited_drop" ? { capacity: stock } : proof === "photo_ai" ? { pass: 0.8, review: 0.6 } : {};
+  const config: Record<string, any> = quiz ?? (CODED.includes(proof) ? { code: `${rand(3)}-${rand(3)}` } : proof === "limited_drop" ? { capacity: stock } : proof === "photo_ai" ? { pass: 0.8, review: 0.6 } : {});
   const step = await db().from("quest_steps").insert({ id: `s-${id}-1`, quest_id: quest.data.id, idx: 1, title, summary, proof_type: proof, place_id: placeId, xp: 0, config });
   if (step.error) {
     await db().from("quests").delete().eq("id", quest.data.id);

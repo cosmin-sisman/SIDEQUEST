@@ -83,7 +83,7 @@ export async function MShell({ mActive, title, sub, actions, tabs, children }: S
       <div className="ctabs" style={{ padding: "0 16px", gap: "20px", overflowX: "auto", flexShrink: 0 }}>
         {tabs ?? (
           <>
-            {[["/console/events", "Events"], ["/console/rewards", "Rewards"], ["/console/push", "Push"], ["/console/fraud", "Fraud"], ["/console/analytics", "Analytics"]].map(([href, label]) => (
+            {[["/console/events", "Events"], ["/console/rewards", "Rewards"], ["/console/season", "Seasons"], ["/console/places", "Places"], ["/console/push", "Push"], ["/console/fraud", "Fraud"], ["/console/partners", "Partners"], ["/console/analytics", "Analytics"], ["/console/fans", "Fans"], ["/console/team", "Team"], ["/console/integrations", "Integrations"]].map(([href, label]) => (
               <Link key={href} href={href} className={"ctab" + (label === title || (label === "Rewards" && title === "Inventory") ? " on" : "")} style={{ whiteSpace: "nowrap" }}>
                 {label}
               </Link>
@@ -194,6 +194,33 @@ function Bars({ data, colour }: { data: { label: string; n: number }[]; colour: 
   );
 }
 
+function LineChart({ today, prev }: { today: { label: string; n: number }[]; prev: { label: string; n: number }[] }) {
+  const max = Math.max(1, ...today.map((d) => d.n), ...prev.map((d) => d.n));
+  const x = (i: number) => 38 + (i * 722) / Math.max(1, today.length - 1);
+  const y = (n: number) => 224 - (n / max) * 214;
+  const line = (s: { n: number }[]) => s.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(d.n).toFixed(1)}`).join(" ");
+  const fmt = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(Math.round(v)));
+  const last = today.length - 1;
+  return (
+    <svg role="img" aria-label="Line chart" viewBox="0 0 760 250" style={{ width: "100%", flex: 1, minHeight: "140px" }}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <g key={i}>
+          <line x1="38" y1={10 + i * 53.5} x2="760" y2={10 + i * 53.5} stroke="#3a3368" strokeWidth="1" strokeDasharray="3 5" />
+          <text x="30" y={14 + i * 53.5} textAnchor="end" fill="#a9a3c9" fontSize="11" fontFamily="DM Sans, sans-serif">{fmt(max * (1 - i / 4))}</text>
+        </g>
+      ))}
+      <path d={`${line(today)} L760 224 L38 224 Z`} fill="#d4ff3a" opacity="0.13" />
+      <path d={line(today)} fill="none" stroke="#d4ff3a" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={x(last)} cy={y(today[last]?.n ?? 0)} r="4.5" fill="#d4ff3a" stroke="#1b1638" strokeWidth="2" />
+      <path d={line(prev)} fill="none" stroke="#8c6bff" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={x(prev.length - 1)} cy={y(prev[prev.length - 1]?.n ?? 0)} r="4.5" fill="#8c6bff" stroke="#1b1638" strokeWidth="2" />
+      {today.map((d, i) => (i % 2 === 0 || i === last ? (
+        <text key={i} x={x(i)} y="244" textAnchor={i === 0 ? "start" : i === last ? "end" : "middle"} fill="#a9a3c9" fontSize="11" fontFamily="DM Sans, sans-serif">{d.label}:00</text>
+      ) : null))}
+    </svg>
+  );
+}
+
 function FeedList({ feed }: { feed: LiveData["feed"] }) {
   if (!feed.length) return <span className="mut f14">Nothing on the wall yet.</span>;
   return (
@@ -209,7 +236,7 @@ function FeedList({ feed }: { feed: LiveData["feed"] }) {
   );
 }
 
-export function OverviewBody({ kpis, days, hours, top, feed, wide }: V<OverviewData>) {
+export function OverviewBody({ kpis, days, hours, prev, top, feed, wide }: V<OverviewData>) {
   return (
     <>
       <div className="gr" style={{ gridTemplateColumns: wide ? "repeat(6,minmax(0,1fr))" : "repeat(2,minmax(0,1fr))", flexShrink: 0 }}>
@@ -228,8 +255,14 @@ export function OverviewBody({ kpis, days, hours, top, feed, wide }: V<OverviewD
             <Bars data={days} colour="#d4ff3a" />
           </div>
           <div className="card p col g10" style={{ flex: 1, minHeight: "170px" }}>
-            <span className="b f15">Today by hour</span>
-            <Bars data={hours} colour="#8c6bff" />
+            <div className="rw jb g12">
+              <h2 className="b f16">Proofs passed, by hour</h2>
+              <div className="rw g14 wr">
+                <span className="rw g6 f12 sb mut"><i style={{ width: "9px", height: "9px", borderRadius: "9px", background: "#d4ff3a", display: "block" }} />Today</span>
+                <span className="rw g6 f12 sb mut"><i style={{ width: "9px", height: "9px", borderRadius: "9px", background: "#8c6bff", display: "block" }} />Yesterday</span>
+              </div>
+            </div>
+            <LineChart today={hours} prev={prev} />
           </div>
         </div>
         <div className="col g16" style={{ minHeight: "0" }}>
@@ -354,6 +387,36 @@ function QuestActions({ q }: { q: QuestsData["quests"][number] }) {
       <Act action={act.questAction} f={{ id: q.id, op: "duplicate" }}>Duplicate</Act>
       {q.status === "draft" || q.status === "pending" ? <Act action={act.questAction} f={{ id: q.id, op: "delete" }} cls="bt xs dline">Delete</Act> : null}
     </span>
+  );
+}
+
+export function QuestFilters({ q, form, forms, status }: Pick<QuestsData, "q" | "form" | "forms" | "status">) {
+  const href = (f: string) => {
+    const p = new URLSearchParams();
+    if (status) p.set("status", status);
+    if (q) p.set("q", q);
+    if (f) p.set("form", f);
+    const s = p.toString();
+    return "/console/quests" + (s ? `?${s}` : "");
+  };
+  return (
+    <div className="rw g10 wr" style={{ flexShrink: 0 }}>
+      <form className="fld" action="/console/quests" method="get" role="search">
+        {status ? <input type="hidden" name="status" value={status} /> : null}
+        {form ? <input type="hidden" name="form" value={form} /> : null}
+        <div className="inp md pill">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a9a3c9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="M16 16l4.5 4.5" />
+          </svg>
+          <input className="f1" name="q" type="search" defaultValue={q} placeholder="Search quests" aria-label="Search quests" />
+        </div>
+      </form>
+      <Link className={"cp lg " + (form ? "sur" : "lime")} href={href("")}>Form: all</Link>
+      {forms.map((f) => (
+        <Link key={f} className={"cp lg " + (form === f ? "lime" : "sur")} href={href(f)}>{f}</Link>
+      ))}
+    </div>
   );
 }
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FanTabBar } from "@/components/shell/FanTabBar";
 import { H2, Ic } from "@/features/quests/parts";
-import { StreakFreezes, StreakHero, StreakMilestones, StreakPick, StreakWeek } from "@/features/quests/views";
+import { StreakFreezes, StreakHero, StreakMilestones, StreakPick, StreakMonth } from "@/features/quests/views";
 import type { StreakView } from "@/features/quests/queries";
 
 // Design: design-ref/SqStreakM.dc.html (phone, 390). Content comes from features/quests/queries.ts loadStreak().
@@ -20,8 +20,8 @@ export default function SqStreakM(v: StreakView) {
       <div className="px col g14" style={{ paddingTop: "18px" }}>
         <StreakHero v={v} />
         <StreakPick v={v} />
-        <H2 note="one quest a day">Last 7 days</H2>
-        <StreakWeek v={v} />
+        <H2 note="one quest a day">{v.monthName}</H2>
+        <StreakMonth v={v} />
         <StreakFreezes v={v} />
         <H2>Milestones</H2>
         <StreakMilestones v={v} />

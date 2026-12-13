@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FanSidebar } from "@/components/shell/FanSidebar";
 
+import { StateSub, StateTop } from "@/features/states/parts";
 // Design: design-ref/SqEmptyD.dc.html (desktop, 1440)
 export default function SqEmptyD() {
   return (
@@ -14,33 +15,10 @@ export default function SqEmptyD() {
                 Quests
               </h1>
               <span className="mut f14">
-                Near Cotroceni, within 1 km
+                <StateSub near />
               </span>
             </div>
-            <span className="dsearch">
-              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="6.5" />
-                <path d="M16 16l4.5 4.5" />
-              </svg>
-              Search quests, places, friends
-            </span>
-            <Link className="cp lg sur" href="/streak">
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d4ff3a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 22c4 0 7-2.8 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4.2 3 7 7 7z" />
-              </svg>
-              6
-            </Link>
-            <Link className="cp lg sur mono" href="/shop">
-              <span className="lime">
-                640
-              </span>
-              {" pts"}
-            </Link>
-            <Link className="ib line" href="/inbox" aria-label="Inbox">
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20a2 2 0 0 0 4 0" />
-              </svg>
-            </Link>
+            <StateTop />
           </header>
           <div className="dcont">
             <div className="dcols">

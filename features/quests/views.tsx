@@ -419,6 +419,32 @@ export function FailedBody({ v }: { v: FailedView }) {
             <span className="mut f14">{v.body}</span>
           </span>
         </div>
+        {v.place ? (
+          <>
+            <div className="rel hid" style={{ height: "130px", borderRadius: "16px", marginTop: "14px" }}>
+              <svg aria-hidden="true" viewBox="0 0 342 130" preserveAspectRatio="xMidYMid slice" style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }}>
+                <rect width="342" height="130" fill="#151031" />
+                <path d="M212 0 C239 23 335 21 342 44 L342 0 Z" fill="#1a2552" />
+                <path d="M-10 39 C103 34 171 65 352 60" stroke="#221c47" strokeWidth="10" fill="none" />
+                <path d="M123 -10 C137 52 103 91 144 140" stroke="#221c47" strokeWidth="8" fill="none" />
+                <path d="M-10 101 C137 91 239 117 352 96" stroke="#1d1840" strokeWidth="6" fill="none" />
+                <path d="M253 39 C239 72 274 104 246 140" stroke="#1d1840" strokeWidth="6" fill="none" />
+              </svg>
+              <span style={{ position: "absolute", left: `${v.place.x}%`, top: `${v.place.y}%`, width: "70px", height: "70px", margin: "-35px 0 0 -35px", borderRadius: "99px", border: "2px dashed #d4ff3a", background: "rgba(212,255,58,.12)" }} />
+              <span style={{ position: "absolute", left: `${v.place.x}%`, top: `${v.place.y}%`, width: "34px", height: "34px", margin: "-17px 0 0 -17px" }}>
+                <img src={media(v.place.img)} alt="" style={{ width: "34px", height: "34px", borderRadius: "99px", objectFit: "cover", border: "3px solid #d4ff3a", boxSizing: "border-box" }} />
+              </span>
+            </div>
+            <Link className="rw g8 f13 mut" href="/map" style={{ marginTop: "10px" }}>
+              <Ic n="pin" s={15} />
+              <span className="f1">
+                {v.place.name}
+                {v.place.radius ? `, inside ${v.place.radius} m` : ""}
+              </span>
+              <Ic n="chev" s={15} />
+            </Link>
+          </>
+        ) : null}
       </div>
       {v.step ? (
         <div className="rw g12">
@@ -465,6 +491,58 @@ export function FailedBody({ v }: { v: FailedView }) {
         ))}
       </div>
     </>
+  );
+}
+
+/* ---------- season: chapters (events.data.chapters) ---------- */
+
+export function SeasonChapters({ v }: { v: SeasonView }) {
+  if (!v.chapters.length) return null;
+  const pos = { position: "absolute", left: "8px", top: "8px" } as const;
+  return (
+    <div className="gr c3" style={{ gap: "10px" }}>
+      {v.chapters.map((c) => (
+        <div key={c.name} className="ph" style={{ height: "118px", borderRadius: "18px", ...(c.status === "now" ? { boxShadow: "0 0 0 2px #d4ff3a" } : {}) }}>
+          <img src={media(c.img)} alt="" style={{ objectPosition: "center" }} />
+          <div className="scr" />
+          {c.status === "done" ? (
+            <span className="cp sm lime" style={pos}>Done</span>
+          ) : c.status === "now" ? (
+            <span className="cp sm cream" style={pos}>Now</span>
+          ) : (
+            <span className="cp sm glass" style={pos}>
+              <Ic n="lock" s={12} />
+              {c.month}
+            </span>
+          )}
+          <span className="col" style={{ position: "absolute", left: "10px", right: "8px", bottom: "8px" }}>
+            <span className="f11" style={{ color: "#d9d4ee" }}>{c.month}</span>
+            <span className="dsp f17">{c.name}</span>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- streak: the month as doors, from the fan's quest_completions days ---------- */
+
+export function StreakMonth({ v }: { v: StreakView }) {
+  return (
+    <div className="gr c4" style={{ gap: "8px" }}>
+      {v.month.map((d) => (
+        <span key={d.key} className={"door" + (d.done ? " done" : d.isToday ? " now" : " lock")}>
+          {d.done ? (
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#100c24" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+          ) : d.future ? (
+            <Ic n="lock" s={16} />
+          ) : null}
+          <span className={d.done || d.future ? "f11" : "mono f16"}>{d.num}</span>
+        </span>
+      ))}
+    </div>
   );
 }
 

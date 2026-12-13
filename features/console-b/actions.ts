@@ -2,6 +2,7 @@
 
 import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { db } from "@/lib/supabase/admin";
 import { consoleEvent, requireStaff } from "@/lib/session";
 import { obj } from "@/lib/types";
@@ -73,6 +74,19 @@ export async function savePlace(fd: FormData) {
   };
   if (id) await db().from("places").update(row).eq("id", id).eq("event_id", event.id);
   else await db().from("places").insert({ ...row, id: `${slug(name)}-${rand()}`, event_id: event.id });
+  revalidatePath("/console/places");
+}
+
+/** Click on the drawn map: moves one place to that point (percent of the map, 0 to 100). */
+export async function movePlace(fd: FormData) {
+  await requireStaff();
+  const event = await consoleEvent();
+  const id = s(fd, "id");
+  const x = n(fd, "map_x");
+  const y = n(fd, "map_y");
+  if (!id || x === null || y === null) return;
+  const clamp = (v: number) => Math.round(Math.min(100, Math.max(0, v)) * 10) / 10;
+  await db().from("places").update({ map_x: clamp(x), map_y: clamp(y) }).eq("id", id).eq("event_id", event.id);
   revalidatePath("/console/places");
 }
 
@@ -200,12 +214,22 @@ export async function changeRole(fd: FormData) {
   revalidatePath("/console/team");
 }
 
+const DEMO_LOGINS = ["organizer", "moderator", "brand", "artist"];
+const isDemoAccount = (email: string) => {
+  const [name, domain] = email.trim().toLowerCase().split("@");
+  return domain === "example.com" && DEMO_LOGINS.includes(name);
+};
+
 export async function removeMember(fd: FormData) {
   const me = await requireStaff(["owner", "organizer"]);
   const id = s(fd, "id");
   if (id === me.id) return;
-  const { data: m } = await db().from("staff").select("id, user_id").eq("id", id).maybeSingle();
+  const { data: m } = await db().from("staff").select("id, user_id, email").eq("id", id).maybeSingle();
   if (!m) return;
+  // The seeded demo sign-ins stay: removing them would delete their Auth user and break the demo logins.
+  let email = (m.email ?? "").toLowerCase();
+  if (!email && m.user_id) email = ((await db().auth.admin.getUserById(m.user_id)).data.user?.email ?? "").toLowerCase();
+  if (isDemoAccount(email)) redirect("/console/team?blocked=" + encodeURIComponent(id));
   await db().from("staff").delete().eq("id", id);
   if (m.user_id) await db().auth.admin.deleteUser(m.user_id);
   revalidatePath("/console/team");

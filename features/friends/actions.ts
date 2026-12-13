@@ -39,3 +39,19 @@ export async function removeFriend(form: FormData) {
   revalidatePath("/friends");
   redirect("/friends");
 }
+
+/** Nudge a friend who joined with your code but has no quest yet: one inbox message for that fan. */
+export async function nudgeInvite(_prev: AddState, form: FormData): Promise<AddState> {
+  const fan = await requireFan();
+  const id = String(form.get("id") ?? "");
+  const { data: other } = await db().from("fans").select("id, first_name").eq("id", id).eq("invited_by", fan.id).maybeSingle();
+  if (!other) return { error: "Not one of your invites." };
+  const title = `${fan.first_name || "A friend"} is waiting for your first quest`;
+  const since = new Date(Date.now() - 86400000).toISOString();
+  const { data: recent } = await db().from("inbox").select("id").eq("fan_id", other.id).eq("title", title).gte("created_at", since).limit(1);
+  if (recent?.length) return { ok: "Nudged today" };
+  const { error } = await db().from("inbox").insert({ fan_id: other.id, kind: "quest", title, body: "Finish one quest and you both get the invite bonus.", href: "/quests" });
+  if (error) return { error: "Could not send. Try again." };
+  revalidatePath("/invite");
+  return { ok: "Nudged" };
+}

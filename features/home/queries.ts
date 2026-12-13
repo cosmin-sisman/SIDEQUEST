@@ -59,7 +59,7 @@ export async function questCards(fanId: string, eventId: string): Promise<{ card
     return {
       id: q.id, title: q.title, summary: q.summary ?? "", form: q.form, formLabel, brand: q.brand, img: q.img, xp: q.xp, points: q.points,
       featured: q.featured, href: questHref(q), total: st.length, done, review, complete, state, line,
-      meta: [formLabel, q.brand, `+${fmt(q.xp)} XP`, q.points ? `${fmt(q.points)} pts` : null].filter(Boolean).join(", "),
+      meta: [formLabel, q.brand, q.xp > 0 ? `+${fmt(q.xp)} XP` : null, q.points ? `${fmt(q.points)} pts` : null].filter(Boolean).join(", "),
       next: nextStep ? { title: nextStep.title, href: stepHref(nextStep), proof: nextStep.proof_type } : null,
       reward: r ? { id: r.id, name: r.name, left: Math.max(0, (r.stock ?? 0) - (r.held ?? 0)) } : null,
       placeIds: st.map((s) => s.place_id).filter((x): x is string => !!x),
@@ -69,7 +69,7 @@ export async function questCards(fanId: string, eventId: string): Promise<{ card
 }
 
 export type FanHead = { first: string; name: string; initial: string; colour: string; city: string | null; points: number; xp: number; streak: number; unread: number };
-export type Show = { id: string; artist: string; stage: string; genre: string; img: string | null; time: string; end: string; day: string; status: "now" | "next" | "" };
+export type Show = { id: string; artist: string; stage: string; genre: string; img: string | null; time: string; end: string; day: string; status: "now" | "next" | ""; saved?: boolean };
 export type FeedRow = { id: number; first: string; colour: string; text: string; ago: string };
 export type EventHead = { id: string; name: string; img: string | null; when: string; status: string; city: string | null; venue: string | null };
 
@@ -199,6 +199,7 @@ export type SearchData = {
   fan: FanHead; q: string; suggested: Chip[]; quests: QuestCard[];
   places: { id: string; name: string; sub: string; href: string }[]; shows: (Show & { dayLabel: string; href: string })[];
   rewards: { id: string; name: string; sub: string; img: string | null; href: string; cost: number | null }[]; count: number;
+  people: { id: string; name: string; initial: string; colour: string; sub: string; href: string }[];
 };
 
 export async function loadSearch(fan: Fan, raw: string): Promise<SearchData> {
@@ -208,7 +209,7 @@ export async function loadSearch(fan: Fan, raw: string): Promise<SearchData> {
   const chip = (label: string): Chip => ({ label, href: `/search?q=${encodeURIComponent(label)}`, on: label.toLowerCase() === q.toLowerCase() });
   const top = [...cards].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 3).map((c) => c.title);
   const brands = [...new Set(cards.map((c) => c.brand).filter((b): b is string => !!b))].slice(0, 4);
-  const out: SearchData = { fan: head, q, suggested: [...top, ...brands].map(chip), quests: [], places: [], shows: [], rewards: [], count: 0 };
+  const out: SearchData = { fan: head, q, suggested: [...top, ...brands].map(chip), quests: [], places: [], shows: [], rewards: [], count: 0, people: [] };
   if (!q) return out;
   const p = `%${q}%`;
   const [qs, ps, ss, rs] = await Promise.all([
@@ -225,7 +226,17 @@ export async function loadSearch(fan: Fan, raw: string): Promise<SearchData> {
     id: x.id, name: x.name, img: x.img, cost: x.cost_points, href: `/shop/item?id=${encodeURIComponent(x.id)}`,
     sub: [cap(x.kind), x.brand, `${fmt(Math.max(0, (x.stock ?? 0) - (x.held ?? 0)))} left`].filter(Boolean).join(", "),
   }));
-  out.count = out.quests.length + out.places.length + out.shows.length + out.rewards.length;
+  // People: only fans who are friends of this fan, matched by name.
+  const { data: links } = await db().from("friendships").select("fan_id,friend_id").or(`fan_id.eq.${fan.id},friend_id.eq.${fan.id}`);
+  const friendIds = [...new Set((links ?? []).map((l) => (l.fan_id === fan.id ? l.friend_id : l.fan_id)))].filter((id) => id !== fan.id);
+  if (friendIds.length) {
+    const { data: fs } = await db().from("fans").select("id,first_name,last_name,colour,xp,city").in("id", friendIds).or(`first_name.ilike.${p},last_name.ilike.${p}`).limit(8);
+    out.people = (fs ?? []).map((x) => ({
+      id: x.id, name: [x.first_name, x.last_name].filter(Boolean).join(" ") || "Friend", initial: initials(x.first_name), colour: x.colour || "#4cd3ff",
+      sub: ["Friend", x.city, `${fmt(x.xp ?? 0)} XP`].filter(Boolean).join(", "), href: `/friends/profile?id=${encodeURIComponent(x.id)}`,
+    }));
+  }
+  out.count = out.quests.length + out.places.length + out.shows.length + out.rewards.length + out.people.length;
   return out;
 }
 
@@ -242,11 +253,15 @@ export type MapData = {
 
 export async function loadMap(fan: Fan, f: { place?: string; kind?: string }): Promise<MapData> {
   const ev = await currentEvent();
-  const [{ data: places }, { cards, steps }, head, progress] = await Promise.all([
+  const [{ data: places }, { cards, steps }, head, progress, { data: pickups }] = await Promise.all([
     db().from("places").select("*").eq("event_id", ev.id).order("name"),
     questCards(fan.id, ev.id), fanHead(fan), getProgress(fan.id),
+    db().from("rewards").select("pickup_place_id,stock,held").eq("status", "live").not("pickup_place_id", "is", null),
   ]);
   const all: Place[] = places ?? [];
+  // Prizes mode: places where a prize with stock left is picked up.
+  const prizePlaces = new Set((pickups ?? []).filter((r) => (r.stock ?? 0) - (r.held ?? 0) > 0).map((r) => r.pickup_place_id));
+  const inMode = (p: Place) => !f.kind || (f.kind === "prizes" ? prizePlaces.has(p.id) : p.kind === f.kind);
   const kindList = [...new Set(all.map((p) => p.kind))].sort();
   const kq = f.kind ? `&kind=${encodeURIComponent(f.kind)}` : "";
   const toPin = (p: Place): Pin => ({
@@ -254,11 +269,11 @@ export async function loadMap(fan: Fan, f: { place?: string; kind?: string }): P
     colour: (DENSITY[p.density ?? "free"] ?? DENSITY.free).colour, href: `/map?place=${encodeURIComponent(p.id)}${kq}`, on: p.id === f.place,
     xp: steps.filter((s) => s.place_id === p.id).reduce((n, s) => n + s.xp, 0),
   });
-  const list = all.filter((p) => !f.kind || p.kind === f.kind || p.id === f.place).map(toPin);
+  const list = all.filter((p) => inMode(p) || p.id === f.place).map(toPin);
   const sel = all.find((p) => p.id === f.place);
   return {
     fan: head, event: eventHead(ev),
-    kinds: [{ label: "All", href: "/map", on: !f.kind }, ...kindList.map((k) => ({ label: cap(k), href: `/map?kind=${encodeURIComponent(k)}`, on: f.kind === k }))],
+    kinds: [{ label: "All", href: "/map", on: !f.kind }, ...(all.some((p) => prizePlaces.has(p.id)) ? [{ label: "Prizes", href: "/map?kind=prizes", on: f.kind === "prizes" }] : []), ...kindList.map((k) => ({ label: cap(k), href: `/map?kind=${encodeURIComponent(k)}`, on: f.kind === k }))],
     pins: list.filter((p) => p.x >= 0 && p.y >= 0), list,
     selected: sel ? {
       ...toPin(sel), brand: sel.brand,
@@ -298,12 +313,20 @@ export async function loadEvent(fan: Fan): Promise<EventData> {
   };
 }
 
+/** Ids of the schedule items this fan saved (fans.settings.saved_sets). */
+export function savedSetIds(fan: Fan): string[] {
+  const st = (fan as { settings?: unknown }).settings;
+  const v = st && typeof st === "object" && !Array.isArray(st) ? (st as Record<string, unknown>).saved_sets : null;
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+}
+
 export type ScheduleData = { fan: FanHead; event: EventHead; days: Chip[]; stages: Chip[]; rows: Show[]; groups: { stage: string; rows: Show[] }[]; dayLabel: string };
 
 export async function loadSchedule(fan: Fan, f: { day?: string; stage?: string }): Promise<ScheduleData> {
   const ev = await currentEvent();
   const [{ data }, head] = await Promise.all([db().from("schedule").select("*").eq("event_id", ev.id).order("starts_at"), fanHead(fan)]);
-  const all = shows(data ?? []);
+  const savedSets = new Set(savedSetIds(fan));
+  const all = shows(data ?? []).map((s) => ({ ...s, saved: savedSets.has(s.id) }));
   const dayKeys = [...new Set(all.map((s) => s.day).filter(Boolean))].sort();
   const t = today();
   const day = f.day && dayKeys.includes(f.day) ? f.day : dayKeys.includes(t) ? t : (all.find((s) => s.status === "now" || s.status === "next")?.day ?? dayKeys[0] ?? "");

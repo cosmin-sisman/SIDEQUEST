@@ -59,7 +59,6 @@ export function ShellM({ base, bg, children }: { base: Base; bg?: string; childr
             <span className="f14" style={{ color: "#d9d4ee" }}>
               {base.questTitle}
             </span>
-            <Facts base={base} glass />
           </div>
         </div>
         {children}
@@ -75,10 +74,9 @@ export function ShellM({ base, bg, children }: { base: Base; bg?: string; childr
         <span className="cp">{base.chip}</span>
       </div>
       <div className="px col g8" style={{ paddingTop: "18px" }}>
-        <span className="mut f13">{base.questTitle}</span>
+        {base.questTitle !== base.title ? <span className="mut f13">{base.questTitle}</span> : null}
         <h1 className="dsp f30">{base.title}</h1>
         {base.summary ? <p className="mut f15">{base.summary}</p> : null}
-        <Facts base={base} />
       </div>
       {children}
     </div>

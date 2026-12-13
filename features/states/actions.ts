@@ -25,8 +25,7 @@ export async function sendFeedback(_prev: FormState, form: FormData): Promise<Fo
   const page = String(form.get("page") ?? "").slice(0, 200) || null;
   if (!(rating >= 1 && rating <= 5)) return { error: "Pick a rating from 1 to 5." };
   if (!message) return { error: "Add a short message." };
-  // `feedback` is newer than lib/database.types.ts, so the client is not typed for it yet.
-  const { error } = await (db() as any).from("feedback").insert({ fan_id: fan?.id ?? null, rating, message, page });
+  const { error } = await db().from("feedback").insert({ fan_id: fan?.id ?? null, rating, message, page });
   if (error) return { error: "Could not send it. Try again." };
   return { ok: "Your feedback is with the team." };
 }

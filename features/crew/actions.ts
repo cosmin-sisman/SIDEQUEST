@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/supabase/admin";
 import { CREW_COOKIE, requireCrew } from "@/lib/session";
+import { obj } from "@/lib/types";
 
 export type SignInState = { error?: string } | null;
 
@@ -67,6 +68,32 @@ export async function setDensity(fd: FormData) {
   const density = String(fd.get("density") ?? "");
   if (crew.stand_place_id && ["free", "busy", "full"].includes(density)) {
     await db().from("places").update({ density }).eq("id", crew.stand_place_id);
+  }
+  revalidatePath("/crew/station");
+}
+
+/** Pause the drop / open it again: rewards.status of a reward picked up at this stand. */
+export async function toggleDrop(fd: FormData) {
+  const crew = await requireCrew();
+  const id = String(fd.get("reward") ?? "");
+  if (crew.stand_place_id && id) {
+    const { data: r } = await db().from("rewards").select("id, status").eq("id", id).eq("pickup_place_id", crew.stand_place_id).maybeSingle();
+    if (r && (r.status === "live" || r.status === "paused")) {
+      await db().from("rewards").update({ status: r.status === "live" ? "paused" : "live" }).eq("id", r.id);
+    }
+  }
+  revalidatePath("/crew/station");
+}
+
+/** Ask for a restock: stamps the request on the reward (rewards.data), where the console and the brand read it. */
+export async function askRestock(fd: FormData) {
+  const crew = await requireCrew();
+  const id = String(fd.get("reward") ?? "");
+  if (crew.stand_place_id && id) {
+    const { data: r } = await db().from("rewards").select("id, data").eq("id", id).eq("pickup_place_id", crew.stand_place_id).maybeSingle();
+    if (r) {
+      await db().from("rewards").update({ data: { ...obj(r.data), restock_requested_at: new Date().toISOString(), restock_requested_by: crew.name } }).eq("id", r.id);
+    }
   }
   revalidatePath("/crew/station");
 }

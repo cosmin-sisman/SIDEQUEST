@@ -17,7 +17,7 @@ export default function SqPrizeD(d: PrizeData) {
           <div className="dcont">
             {t && c ? (
               <div style={{ display: "grid", gridTemplateColumns: "400px minmax(0,1fr)", gap: "40px", alignItems: "center" }}>
-                <TicketStub d={d} imgH="clamp(110px, 20vh, 190px)" qr={200} big />
+                <TicketStub d={d} imgH="clamp(96px, 18dvh, 190px)" qr={240} big />
                 <div className="col g16">
                   <div className="col g8">
                     <PrizeChip t={t} />

@@ -17,14 +17,6 @@ export default function SqWalletM(d: WalletData) {
       </div>
       <div className="px col g14" style={{ paddingTop: "16px" }}>
         <PointsCard points={d.points} />
-        <div className="rw g8">
-          <Link className="cp lg sur f1" href="/levels" style={{ justifyContent: "center" }}>
-            {d.level.name} level
-          </Link>
-          <Link className="cp lg sur f1" href="/badges" style={{ justifyContent: "center" }}>
-            Badges
-          </Link>
-        </div>
         <Seg full items={walletTabs(d)} />
         {d.list.length ? d.list.map((t) => <TicketCard key={t.id} t={t} h={150} />) : <TicketsEmpty tab={d.tab} />}
         {d.almost.length ? (

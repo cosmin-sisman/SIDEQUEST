@@ -2,7 +2,7 @@ import Link from "next/link";
 import { media } from "@/lib/media";
 import { fmt } from "@/lib/levels";
 import { Ico } from "./icons";
-import { Empty } from "./ui";
+import { Empty, xpText } from "./ui";
 import type { SearchData } from "./queries";
 
 /** Result groups of /search, shared by the phone and the desktop screen (design: lab + card of .lr rows). */
@@ -21,7 +21,7 @@ export function SearchResults({ d, cols }: { d: SearchData; cols?: boolean }) {
                 <span className="b">{q.title}</span>
                 <span className="mut f13">{[q.formLabel, q.brand, q.complete ? "done" : q.total > 1 ? `${q.done} of ${q.total}` : null].filter(Boolean).join(", ")}</span>
               </span>
-              <span className="mono lime f13">+{fmt(q.xp)} XP</span>
+              {xpText(q) ? <span className="mono lime f13">{xpText(q)}</span> : null}
             </Link>
           ))}
         </div>
@@ -77,6 +77,25 @@ export function SearchResults({ d, cols }: { d: SearchData; cols?: boolean }) {
                 <span className="mut f13">{r.sub}</span>
               </span>
               {r.cost ? <span className="mono lime f13">{fmt(r.cost)} pts</span> : <Ico k="i7" s={18} c="#ffc83a" />}
+            </Link>
+          ))}
+        </div>
+      </div>
+    ) : null,
+    d.people.length ? (
+      <div key="f" className="col g10">
+        <span className="lab">People</span>
+        <div className="card">
+          {d.people.map((f) => (
+            <Link key={f.id} className="lr" href={f.href}>
+              <span className="av" aria-hidden="true" style={{ width: "40px", height: "40px", background: f.colour, fontSize: "16px" }}>
+                {f.initial}
+              </span>
+              <span className="col f1">
+                <span className="b">{f.name}</span>
+                <span className="mut f13">{f.sub}</span>
+              </span>
+              <Ico k="i6" s={18} c="#a9a3c9" />
             </Link>
           ))}
         </div>

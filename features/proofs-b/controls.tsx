@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { submitStep } from "@/features/proofs/actions";
 import { browserClient } from "@/lib/supabase/browser";
+import { QrScanner, codeFromQr } from "@/features/proofs-a/QrScanner";
+import { challengeFriend } from "./actions";
 import { Slot } from "./shell";
 
 type V = "m" | "d";
@@ -22,6 +24,16 @@ function useSubmit(stepId: string) {
 /** Both the phone and the desktop copy are in the page; only the one on screen should run timers. */
 const shown = (el: HTMLElement | null) => !!el && el.offsetParent !== null;
 const clock = (s: number) => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, "0")}:${String(Math.max(0, s) % 60).padStart(2, "0")}`;
+/** A time of day in the timezone of the event, not of the browser. */
+const EVENT_TZ = "Europe/Bucharest";
+const timeIn = (iso: string, tz?: string | null) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz || EVENT_TZ });
+const Ico = ({ d, c = "#d4ff3a" }: { d: string; c?: string }) => (
+  <span className="it" style={{ width: "40px", height: "40px", borderRadius: "13px", background: "#262050", color: c }}>
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
+  </span>
+);
 const bare = { background: "none", border: "0", outline: "none", color: "inherit", font: "inherit", width: "100%" } as const;
 
 function Demo({ on, pending, go, children }: { on: boolean; pending: boolean; go: (p: Record<string, unknown>) => void; children?: ReactNode }) {
@@ -179,12 +191,17 @@ export function CluePick({ v, stepId, demo, img, places, hint, demoCode }: ClueP
           <div className="ph" style={{ height: "250px" }}>
             <img src={img} alt="The clue: a small part of a place at the event" style={{ objectPosition: "center" }} />
             <span className="cp glass" style={{ position: "absolute", left: "12px", top: "12px" }}>
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6" />
+                <circle cx="8.500" cy="9.500" r="1.500" />
+              </svg>
               The clue
             </span>
           </div>
           {hint ? (
             <div className="card">
               <div className="lr">
+                <Ico d="M2 12s3.500-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />
                 <span className="col f1">
                   <span className="b">Hint: {hint}</span>
                   <span className="mut f13">Free</span>
@@ -234,8 +251,8 @@ export function CluePick({ v, stepId, demo, img, places, hint, demoCode }: ClueP
 
 /* ---------- live moment ---------- */
 type Moment = { id: string; title: string; artist: string | null; starts_at: string; ends_at: string };
-export type LiveProps = P<{ live: Moment | null; next: Moment | null; now0: number }>;
-export function LiveNow({ v, stepId, demo, live, next, now0 }: LiveProps) {
+export type LiveProps = P<{ live: Moment | null; next: Moment | null; now0: number; tz?: string | null }>;
+export function LiveNow({ v, stepId, demo, live, next, now0, tz }: LiveProps) {
   const { pending, go } = useSubmit(stepId);
   const router = useRouter();
   const [now, setNow] = useState(now0);
@@ -269,7 +286,7 @@ export function LiveNow({ v, stepId, demo, live, next, now0 }: LiveProps) {
           <div className="cp glass lg st" style={{ display: "flex" }}>
             {live ? <span className="live red" /> : null}
             <span className="f1">{m.title}</span>
-            <span className="mono">{live ? "Live now" : new Date(m.starts_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bucharest" })}</span>
+            <span className="mono">{live ? `until ${timeIn(live.ends_at, tz)}` : timeIn(m.starts_at, tz)}</span>
           </div>
         ) : null}
         <p className="tc f14" style={{ color: "#d9d4ee", marginTop: "6px" }}>
@@ -396,6 +413,7 @@ export type MeetProps = P<{ myCode: string; qr: string; initial: string; colour:
 export function MeetForm({ v, stepId, myCode, qr, initial, colour }: MeetProps) {
   const { pending, go } = useSubmit(stepId);
   const [code, setCode] = useState("");
+  const [scan, setScan] = useState(false);
   const ok = code.trim().length >= 3;
   return (
     <form
@@ -435,13 +453,36 @@ export function MeetForm({ v, stepId, myCode, qr, initial, colour }: MeetProps) 
                 <input className="f1 mono" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Code on their screen" autoCapitalize="characters" autoComplete="off" aria-label="The other person's code" style={bare} />
               </div>
             </div>
+            {scan ? (
+              <div className="col g8">
+                <QrScanner
+                  onCode={(raw) => {
+                    const c = codeFromQr(raw).trim();
+                    setScan(false);
+                    if (!c) return;
+                    setCode(c);
+                    go({ code: c });
+                  }}
+                  onError={() => setScan(false)}
+                />
+                <span className="mut f13 tc">Point the camera at the code on their screen.</span>
+              </div>
+            ) : null}
             <Info>Both of you get the step, and you become friends.</Info>
           </div>
         }
         foot={
-          <button type="submit" className={`bt grow${!ok || pending ? " off" : ""}`} disabled={!ok || pending}>
-            {pending ? "Checking" : "We met"}
-          </button>
+          <>
+            <button type="button" className="bt sec" disabled={pending} onClick={() => setScan((x) => !x)} aria-pressed={scan}>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9h3v3H8zM13 12h3v3h-3z" />
+              </svg>
+              {scan ? "Stop" : "Scan"}
+            </button>
+            <button type="submit" className={`bt grow${!ok || pending ? " off" : ""}`} disabled={!ok || pending}>
+              {pending ? "Checking" : "We met"}
+            </button>
+          </>
         }
       />
     </form>
@@ -451,7 +492,11 @@ export function MeetForm({ v, stepId, myCode, qr, initial, colour }: MeetProps) 
 /* ---------- friend challenge ---------- */
 export type FriendProps = P<{ friends: { id: string; name: string; initial: string; colour: string; level: string }[]; xp: number; points: number }>;
 export function FriendPick({ v, stepId, friends, xp, points }: FriendProps) {
-  const { pending, go } = useSubmit(stepId);
+  const [pending, start] = useTransition();
+  const go = (p: { friend_id: string | null }) =>
+    start(async () => {
+      if (p.friend_id) await challengeFriend(stepId, p.friend_id);
+    });
   const [id, setId] = useState<string | null>(friends[0]?.id ?? null);
   const f = friends.find((x) => x.id === id) ?? null;
   if (!friends.length) {
@@ -501,12 +546,14 @@ export function FriendPick({ v, stepId, friends, xp, points }: FriendProps) {
           </div>
           <div className="card">
             <div className="lr">
+              <Ico d="M4 6h16v12H4zM4 7l8 6 8-6" />
               <span className="col f1">
                 <span className="b">{f ? `${f.name} gets your challenge` : "Pick a friend"}</span>
-                <span className="mut f13">It shows up in their inbox</span>
+                <span className="mut f13">A message in their inbox that opens the challenge</span>
               </span>
             </div>
             <div className="lr">
+              <Ico c="#ffc83a" d="M12 3l2.600 5.600 6.100.700-4.500 4.200 1.200 6-5.400-3-5.400 3 1.200-6L3.300 9.300l6.100-.700z" />
               <span className="col f1">
                 <span className="b">This step is worth</span>
                 <span className="mut f13">
@@ -527,8 +574,8 @@ export function FriendPick({ v, stepId, friends, xp, points }: FriendProps) {
 }
 
 /* ---------- listening ---------- */
-export type ListenProps = P<{ seconds: number; track: string | null; artist: string | null }>;
-export function ListenTimer({ v, stepId, demo, seconds, track, artist }: ListenProps) {
+export type ListenProps = P<{ seconds: number; track: string | null; artist: string | null; img?: string }>;
+export function ListenTimer({ v, stepId, demo, seconds, track, artist, img }: ListenProps) {
   const { pending, go } = useSubmit(stepId);
   const [sec, setSec] = useState(0);
   const [on, setOn] = useState(false);
@@ -581,6 +628,7 @@ export function ListenTimer({ v, stepId, demo, seconds, track, artist }: ListenP
           {track || artist ? (
             <div className="card">
               <div className="lr">
+                {img ? <img className="th" src={img} alt="" style={{ width: "44px", height: "44px", borderRadius: "12px", objectPosition: "center" }} /> : null}
                 <span className="col f1">
                   <span className="b">{track ?? artist}</span>
                   {track && artist ? <span className="mut f13">{artist}</span> : null}
@@ -614,6 +662,17 @@ export function MoveCounter({ v, stepId, demo, goal }: MoveProps) {
   const [on, setOn] = useState(false);
   const [sensor, setSensor] = useState<"unknown" | "yes" | "no">("unknown");
   const m = useRef({ high: false, last: 0, sent: false });
+  const hold = useRef<ReturnType<typeof setInterval> | null>(null);
+  const add = (n: number) => setSteps((s) => Math.min(goal, s + n));
+  const holdEnd = () => {
+    if (hold.current) clearInterval(hold.current);
+    hold.current = null;
+  };
+  const holdStart = () => {
+    holdEnd();
+    hold.current = setInterval(() => add(25), 180);
+  };
+  useEffect(() => holdEnd, []);
   useEffect(() => {
     if (!on) return;
     const onMotion = (e: DeviceMotionEvent) => {
@@ -671,12 +730,13 @@ export function MoveCounter({ v, stepId, demo, goal }: MoveProps) {
           </div>
           <div className="card">
             <div className="lr">
+              <Ico d="M13 4a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zM7 21l3-6 2-3-1-4 4 2 3 1M10 12l-3 1-1 3M12 12l3 4 1 5" />
               <span className="col f1">
                 <span className="b">Count by hand</span>
-                <span className="mut f13">One tap for every step, when the phone cannot count</span>
+                <span className="mut f13">25 steps a tap, or hold the button, when the phone cannot count</span>
               </span>
-              <button type="button" className="bt xs sec" disabled={pending} onClick={() => setSteps((s) => s + 1)}>
-                Tap a step
+              <button type="button" className="bt xs sec" disabled={pending} onClick={() => add(25)} onPointerDown={holdStart} onPointerUp={holdEnd} onPointerLeave={holdEnd} onPointerCancel={holdEnd}>
+                +25 steps
               </button>
             </div>
           </div>
@@ -699,7 +759,10 @@ export type PayProps = P<{ partner: string | null }>;
 export function PayForm({ v, stepId, partner }: PayProps) {
   const { pending, go } = useSubmit(stepId);
   const [receipt, setReceipt] = useState("");
-  const ok = receipt.replace(/[\s-]+/g, "").length >= 4;
+  const [focus, setFocus] = useState(false);
+  const chars = receipt.replace(/[\s-]+/g, "").toUpperCase();
+  const boxes = Math.max(6, Math.min(12, chars.length));
+  const ok = chars.length >= 4;
   return (
     <form
       style={{ display: "contents" }}
@@ -725,12 +788,16 @@ export function PayForm({ v, stepId, partner }: PayProps) {
                 </span>
               </div>
             </div>
-            <div className="fld">
-              <span className="lab">Receipt or order number</span>
-              <div className="inp">
-                <input className="f1 mono" name="receipt" value={receipt} onChange={(e) => setReceipt(e.target.value)} placeholder="Printed at the bottom of the receipt" autoCapitalize="characters" autoComplete="off" aria-label="Receipt or order number" style={bare} />
+            <label className="rel" style={{ display: "block", cursor: "text" }}>
+              <div className="rw g8 jc">
+                {Array.from({ length: boxes }, (_, k) => (
+                  <span key={k} className={`otp mono${focus && k === Math.min(chars.length, boxes - 1) ? " on" : ""}`} style={boxes > 6 ? { flex: "1 1 0", minWidth: "0" } : { width: "48px" }}>
+                    {chars[k] ?? ""}
+                  </span>
+                ))}
               </div>
-            </div>
+              <input name="receipt" value={receipt} onChange={(e) => setReceipt(e.target.value.slice(0, 24))} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} autoCapitalize="characters" autoComplete="off" inputMode="text" aria-label="Receipt or order number" style={{ position: "absolute", inset: "0", width: "100%", height: "100%", opacity: 0, border: "0", fontSize: "16px", cursor: "text" }} />
+            </label>
             <Info>{partner ? `${partner} confirms the purchase. At least four characters.` : "The partner confirms the purchase. At least four characters."}</Info>
           </div>
         }

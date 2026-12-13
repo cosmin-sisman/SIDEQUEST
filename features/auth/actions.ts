@@ -25,7 +25,7 @@ async function readPending(): Promise<Pending | null> {
   }
 }
 
-/** Creates a fresh 6 digit code for the email (no mail server in the demo) and remembers it for /verify. */
+/** Creates a fresh one-time code for the email (no mail server in the demo) and remembers it for /verify. */
 async function issueCode(p: Pending): Promise<boolean> {
   const link = await db().auth.admin.generateLink({ type: "magiclink", email: p.email });
   const otp = link.data?.properties?.email_otp;

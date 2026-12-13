@@ -4,11 +4,17 @@ import { media } from "@/lib/media";
 import { fmt } from "@/lib/levels";
 import { FanSidebar } from "@/components/shell/FanSidebar";
 import { Ico } from "./icons";
+import { toggleSavedSet } from "./actions";
 import type { Chip, FanHead, FeedRow, Live, QuestCard, Show } from "./queries";
 
 export const FORM_COLOUR: Record<string, string> = { daily: "#d4ff3a", weekly: "#4cd3ff", chain: "#8c6bff", collection: "#ffc83a", season: "#ff5b3a", team: "#3ddc84" };
 export const M_STYLE: CSSProperties = { width: "390px", minHeight: "844px", overflow: "hidden", background: "#100c24", color: "#f7f3ea", paddingBottom: "112px" };
 const bare: CSSProperties = { background: "none", border: "0", padding: "0", color: "inherit", fontFamily: "inherit", outline: "none", minWidth: "0" };
+
+/** XP chip text of a quest; a quest that gives no XP of its own (the season) shows its points or nothing, never "+0 XP". */
+export function xpText(q: { xp: number; points?: number }): string {
+  return q.xp > 0 ? `+${fmt(q.xp)} XP` : q.points ? `${fmt(q.points)} pts` : "";
+}
 
 export function Head({ title, right }: { title: string; right?: ReactNode }) {
   return (
@@ -51,7 +57,7 @@ export function RowCard({ q, meta }: { q: QuestCard; meta?: boolean }) {
               {q.done}/{q.total}
             </span>
           ) : (
-            <span className="mono lime f14 nw">+{fmt(q.xp)} XP</span>
+            <span className="mono lime f14 nw">{xpText(q)}</span>
           )}
         </span>
         {multi ? (
@@ -87,9 +93,11 @@ export function TileCard({ q, h = 172, size = "f20" }: { q: QuestCard; h?: numbe
           {q.formLabel}
         </span>
       </span>
-      <span className="cp lime mono" style={{ position: "absolute", right: "12px", top: "12px" }}>
-        +{fmt(q.xp)} XP
-      </span>
+      {xpText(q) ? (
+        <span className="cp lime mono" style={{ position: "absolute", right: "12px", top: "12px" }}>
+          {xpText(q)}
+        </span>
+      ) : null}
       <div className="col g4" style={{ position: "absolute", left: "14px", right: "14px", bottom: "13px" }}>
         <h3 className={"dsp " + size}>{q.title}</h3>
         <span className="f13" style={{ color: "#d9d4ee" }}>
@@ -118,9 +126,11 @@ export function Hero({ q, h }: { q: QuestCard; h: number }) {
         <Ico k="i3" s={14} c="#d4ff3a" />
         Picked for you
       </span>
-      <span className="cp lime mono" style={{ position: "absolute", right: "14px", top: "14px", fontSize: "15px" }}>
-        +{fmt(q.xp)} XP
-      </span>
+      {xpText(q) ? (
+        <span className="cp lime mono" style={{ position: "absolute", right: "14px", top: "14px", fontSize: "15px" }}>
+          {xpText(q)}
+        </span>
+      ) : null}
       <div className="col g10" style={{ position: "absolute", left: "18px", right: "18px", bottom: "16px" }}>
         <h2 className="dsp f30" style={{ maxWidth: "520px" }}>
           {q.title}
@@ -147,17 +157,17 @@ export function Hero({ q, h }: { q: QuestCard; h: number }) {
 export function LiveBanner({ live }: { live: Live }) {
   return (
     <Link className="card vio rw g12" href={live.href} style={{ padding: "14px 16px" }}>
-      <span className="it" style={{ width: "44px", height: "44px", borderRadius: "99px", background: "#100c24", color: "#d4ff3a" }}>
+      <span className="it" style={{ width: "44px", height: "44px", borderRadius: "99px", background: "#100c24", color: "#d4ff3a", flexShrink: "0" }}>
         <Ico k="i24" s={22} />
       </span>
-      <span className="col f1">
-        <span className="b f16">Live moment now</span>
+      <span className="col f1" style={{ minWidth: "0" }}>
+        <span className="b f16 nw">Live moment now</span>
         <span className="f13 sb">
           {live.title}
           {live.artist ? `, ${live.artist}` : ""}
         </span>
       </span>
-      <span className="mono f16">{live.endsIn ? `${live.endsIn} left` : `until ${live.endsAt}`}</span>
+      <span className="mono f16 nw" style={{ flexShrink: "0" }}>{live.endsIn && live.endsIn.length <= 9 ? live.endsIn : `to ${live.endsAt}`}</span>
     </Link>
   );
 }
@@ -213,6 +223,14 @@ export function ShowRow({ s, first }: { s: Show; first?: boolean }) {
         {s.status === "now" ? <span className="cp sm lime">Now</span> : s.status === "next" ? <span className="cp sm vio">Next</span> : null}
         {s.end ? <span className="mono mut f12">to {s.end}</span> : null}
       </span>
+      <form action={toggleSavedSet} style={{ margin: "0", display: "flex" }}>
+        <input type="hidden" name="id" value={s.id} />
+        <button type="submit" className="ib sm" aria-label={s.saved ? `Remove ${s.artist} from saved` : `Save ${s.artist}`} aria-pressed={s.saved ? "true" : "false"}>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill={s.saved ? "#d4ff3a" : "none"} stroke={s.saved ? "#d4ff3a" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 20s-7-4.600-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.400-7 10-7 10z" />
+          </svg>
+        </button>
+      </form>
     </div>
   );
 }

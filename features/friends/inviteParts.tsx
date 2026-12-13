@@ -1,5 +1,6 @@
 import { Ico } from "@/features/friends/parts";
 import { ShareButton } from "@/features/friends/ShareButton";
+import { NudgeButton } from "@/features/friends/NudgeButton";
 import type { InviteData } from "@/features/friends/queries";
 
 const SHARE_TEXT = "Play SIDEQUEST with me. Join with my link:";
@@ -7,9 +8,8 @@ const SHARE_TEXT = "Play SIDEQUEST with me. Join with my link:";
 export function InviteCode({ data }: { data: InviteData }) {
   return (
     <div className="card cream col ac g10" style={{ padding: "20px", borderRadius: "26px" }}>
-      <span aria-label="QR code of your invite link" role="img" style={{ width: "min(180px, 26dvh)", height: "min(180px, 26dvh)", display: "block" }} dangerouslySetInnerHTML={{ __html: data.qr }} />
+      <img alt="QR code of your invite link" src={`data:image/svg+xml;utf8,${encodeURIComponent(data.qr)}`} style={{ width: "min(180px, 26dvh)", height: "min(180px, 26dvh)", display: "block" }} />
       <span className="mono f17" style={{ wordBreak: "break-all", textAlign: "center" }}>{data.shown}</span>
-      <span className="mono f13" style={{ opacity: 0.7 }}>code {data.code}</span>
     </div>
   );
 }
@@ -69,7 +69,7 @@ export function InviteList({ data }: { data: InviteData }) {
               <span className="b">{i.name}</span>
               <span className="mut f13">{i.line}</span>
             </span>
-            {i.bonus > 0 ? <span className="mono lime f14">+{i.bonus}</span> : i.finished ? <span className="cp ok">done</span> : null}
+            {i.bonus > 0 ? <span className="mono lime f14">+{i.bonus}</span> : i.finished ? <span className="cp ok">done</span> : <NudgeButton id={i.id} />}
           </div>
         ))}
       </div>

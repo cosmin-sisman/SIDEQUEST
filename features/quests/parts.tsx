@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { media } from "@/lib/media";
 import { fmt } from "@/lib/levels";
 import { FanSidebar } from "@/components/shell/FanSidebar";
+import { toggleSaved } from "@/features/quests/actions";
 import type { FanBits, QuestView, StepView, WeekDay } from "@/features/quests/queries";
 
 // Shared pieces of the quest zone screens. Markup and class names follow the design export (design-ref/Sq*.dc.html).
@@ -211,7 +212,7 @@ export function StepGrid({ v, cols = "c2" }: { v: QuestView; cols?: string }) {
       {v.steps.map((s) =>
         s.state === "passed" || s.state === "review" ? (
           <div key={s.id} className="ph" style={{ height: "104px", borderRadius: "18px" }}>
-            <img src={media(s.img ?? v.quest.img)} alt="" style={{ objectPosition: "center" }} />
+            <img src={s.photo ?? media(s.img ?? v.quest.img)} alt="" style={{ objectPosition: "center" }} />
             <div className="scr" />
             <span className="it" style={{ position: "absolute", right: "8px", top: "8px", width: "24px", height: "24px", borderRadius: "99px", background: s.state === "passed" ? "#d4ff3a" : "#ffc83a", color: "#100c24" }}>
               <Ic n={s.state === "passed" ? "check" : "eye"} s={14} />
@@ -417,6 +418,7 @@ export function QuestD({ v, aside, children }: { v: QuestView; aside?: ReactNode
                 {v.cta.label}
                 <Ic n="chev" s={18} />
               </Link>
+              <SaveButton v={v} />
               <Link className="bt full sec" href="/map">
                 <Ic n="map" s={18} />
                 Show on the map
@@ -459,5 +461,95 @@ export function WeekDots({ week, dark = false }: { week: WeekDay[]; dark?: boole
         </span>
       ))}
     </div>
+  );
+}
+
+/** Weekly: the progress ring, driven by steps done / steps needed. */
+export function WeekRing({ v }: { v: QuestView }) {
+  const got = v.done ? v.need : Math.min(v.passed, v.need);
+  const left = Math.max(0, v.need - got);
+  const circ = 2 * Math.PI * 50;
+  return (
+    <div className="card" style={{ padding: "16px" }}>
+      <div className="rw g16">
+        <span className="rel" style={{ width: "112px", height: "112px", display: "block", flexShrink: "0" }}>
+          <svg aria-hidden="true" width="112" height="112">
+            <circle cx="56" cy="56" r="50" fill="none" stroke="#262050" strokeWidth="12" />
+            {got > 0 ? (
+              <circle cx="56" cy="56" r="50" fill="none" stroke="#d4ff3a" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${((circ * got) / v.need).toFixed(1)} ${circ.toFixed(1)}`} transform="rotate(-90 56 56)" />
+            ) : null}
+          </svg>
+          <span style={{ position: "absolute", inset: "0", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+            <span className="mono f24">{got}</span>
+            <span className="mut f12">
+              of {v.need} step{v.need === 1 ? "" : "s"}
+            </span>
+          </span>
+        </span>
+        <div className="col f1 g6">
+          <span className="b f16">{v.done ? "Done for this week" : `${left} step${left === 1 ? "" : "s"} to go`}</span>
+          <span className="mut f13">{v.next ? `Next: ${v.next.title}` : v.waiting ? "A proof is waiting for review." : v.done ? "It comes back on Monday." : ""}</span>
+          {v.done ? (
+            <span className="cp ok" style={{ alignSelf: "flex-start" }}>
+              <Ic n="check" s={14} />
+              Complete
+            </span>
+          ) : v.timeLabel ? (
+            <span className="cp" style={{ alignSelf: "flex-start" }}>
+              <Ic n="clock" s={14} />
+              {v.timeLabel}
+            </span>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Weekly: the fan and the friends who have progress on this quest. */
+export function FriendsOn({ v }: { v: QuestView }) {
+  return (
+    <div className="card" style={{ padding: "16px" }}>
+      <span className="b f16">Friends on this quest</span>
+      {v.friendsOn.map((f) => (
+        <div key={f.id} className="rw g12" style={{ paddingTop: "12px" }}>
+          <span className="av" aria-hidden="true" style={{ width: "34px", height: "34px", background: f.colour, fontSize: "14px" }}>
+            {f.initial}
+          </span>
+          <span className="col f1 g4">
+            <span className="rw jb f14">
+              <span className="sb">{f.name}</span>
+              <span className={"mono f13 " + (f.done ? "lime" : "mut")}>
+                {f.passed} of {v.need}
+                {f.done ? ", done" : ""}
+              </span>
+            </span>
+            <div className="pb" style={{ height: "6px", background: "#262050" }}>
+              <i style={{ width: `${Math.round((f.passed / Math.max(1, v.need)) * 100)}%`, background: f.done ? "#d4ff3a" : "#8c6bff" }} />
+            </div>
+          </span>
+        </div>
+      ))}
+      {v.friendsOn.length <= 1 ? (
+        <span className="mut f13" style={{ display: "block", paddingTop: "12px" }}>
+          None of your friends have started this quest yet.
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/** Save for later: stored in fans.settings.saved_quests. */
+export function SaveButton({ v, className = "bt full sec" }: { v: QuestView; className?: string }) {
+  return (
+    <form action={toggleSaved}>
+      <input type="hidden" name="questId" value={v.quest.id} />
+      <button type="submit" className={className} aria-pressed={v.saved}>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill={v.saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.500 4.300 4.300 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z" />
+        </svg>
+        {v.saved ? "Saved for later" : "Save for later"}
+      </button>
+    </form>
   );
 }

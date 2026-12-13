@@ -27,6 +27,10 @@ npm run dev
 Demo accounts are created by the seed: see `supabase/seed/demo-accounts.md`. With `DEMO_HINTS=1` the sign-in
 screens show them, and the verify screen shows the one-time code (there is no mail server in the demo).
 
+The database schema lives in `supabase/migrations/` (tables, row level security, the `award`, `spend_points`,
+`issue_ticket` and `redeem_ticket` functions, storage buckets). Apply the files in order to a new Supabase project.
+`npm run seed` can be run again at any time: it puts the demo back to its starting state (it wipes fan activity).
+
 ## The three sides
 
 | Side | Start at | Sign in |

@@ -1,5 +1,7 @@
 import { CrewTop } from "@/features/crew/CrewTop";
-import { DensityControl, LastScans, SignOutButton, StockList } from "@/features/crew/parts";
+import Link from "next/link";
+import { DensityControl, DropCards, HourChart, LastScans, SignOutButton } from "@/features/crew/parts";
+import { Ic } from "@/features/crew/ui";
 import type { StandData } from "@/features/crew/queries";
 
 export type StationProps = { stand: StandData };
@@ -47,12 +49,13 @@ export default function SqStationD({ stand }: StationProps) {
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", minHeight: "900px", background: "#100c24", color: "#f7f3ea" }}>
       <CrewTop active="Stand" stand={stand} />
-      <div style={{ padding: "24px 40px 32px", maxWidth: "1280px", margin: "0 auto" }}>
+      <div style={{ padding: "32px 40px 48px", maxWidth: "1280px", margin: "0 auto" }}>
         <div className="col g20">
           <div className="gr c4">
             <div className="kpi">
               <span className="rw jb">
                 <span className="mut f13 sb">Scans today</span>
+                {stand.last10 > 0 ? <span className="f12 sb ok rw g2">{`${stand.last10} in the last 10 min`}</span> : null}
               </span>
               <span className="dsp f30">{stand.scansToday}</span>
             </div>
@@ -83,28 +86,22 @@ export default function SqStationD({ stand }: StationProps) {
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)", gap: "20px", alignItems: "start" }}>
             <div className="col g20">
-              <div className="card col g14" style={{ padding: "18px" }}>
-                <div className="rw jb">
-                  <span className="col">
-                    <span className="b f16">Stock at this stand</span>
-                    <span className="mut f13">It goes down only when you scan a ticket</span>
-                  </span>
-                  <span className={"cp " + (stand.stock > 0 ? "ok" : "busy")}>{stand.stock > 0 ? "Open" : "Empty"}</span>
-                </div>
-                <StockList rewards={stand.rewards} />
-              </div>
+              <DropCards stand={stand} />
               <section className="card" style={{ padding: "18px" }}>
                 <div className="rw jb g12" style={{ marginBottom: "14px" }}>
                   <h2 className="b f16">Scans by hour</h2>
                   <span className="mut f13">Today</span>
                 </div>
-                <HourBars byHour={stand.byHour} />
+                <HourChart byHour={stand.byHour} />
               </section>
             </div>
             <section className="card" style={{ padding: "18px" }}>
               <div className="rw jb g12" style={{ marginBottom: "14px" }}>
                 <h2 className="b f16">Last scans</h2>
-                <span className="mut f13">{`${stand.scansToday} today`}</span>
+                <Link className="sb f14 lime rw g4" href="/crew/station?all=1">
+                  {`All ${stand.scansAll}`}
+                  <Ic d="M9 5l7 7-7 7" size={14} />
+                </Link>
               </div>
               <LastScans scans={stand.lastScans} />
             </section>

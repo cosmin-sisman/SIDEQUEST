@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { headers } from "next/headers";
+import QRCode from "qrcode";
 import type { ReactNode } from "react";
 import { media } from "@/lib/media";
-import { questHref } from "@/lib/routes";
+import { questHref, stepHref } from "@/lib/routes";
 import { fmt } from "@/lib/levels";
 import type { ProofData } from "@/features/proofs/load";
 import { submitStepForm } from "@/features/proofs/actions";
@@ -81,8 +83,13 @@ export function PhoneShell({ d, title, sub, photo, children }: P & { title?: str
 }
 
 /** Desktop frame: quest card + "what counts" on the left, the proof control in the panel on the right. */
-export function DeskShell({ d, title, sub, children }: P & { title?: string; sub?: ReactNode; children: ReactNode }) {
+export async function DeskShell({ d, title, sub, children }: P & { title?: string; sub?: ReactNode; children: ReactNode }) {
   const img = cover(d);
+  // Hand-off: a QR of this very page so the fan can continue on the phone (camera, GPS, NFC live there).
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  const proto = h.get("x-forwarded-proto") ?? (/^(localhost|127\.|\[::1\])/.test(host) ? "http" : "https");
+  const handoff = await QRCode.toDataURL(`${proto}://${host}${stepHref(d.step)}`, { margin: 0, width: 192, color: { dark: "#100c24", light: "#f7f3ea" } });
   return (
     <div className="sqa sqd" style={{ width: "100%", minWidth: "1280px", minHeight: "900px", background: "#100c24", color: "#f7f3ea" }}>
       <div className="ftop">
@@ -133,6 +140,17 @@ export function DeskShell({ d, title, sub, children }: P & { title?: string; sub
                   <span className="f1 mut">{line}</span>
                 </div>
               ))}
+            </div>
+          </div>
+          <div className="card" style={{ padding: "16px" }}>
+            <div className="rw g16">
+              <span className="card cream" style={{ padding: "10px", borderRadius: "16px", flexShrink: 0 }}>
+                <img src={handoff} alt="QR code that opens this step on your phone" width={96} height={96} style={{ display: "block", width: "96px", height: "96px" }} />
+              </span>
+              <span className="col f1 g4">
+                <span className="b f16">Continues on your phone</span>
+                <span className="mut f13">Scan this with your phone camera to open this step there. You can also finish it here.</span>
+              </span>
             </div>
           </div>
           <div className="card" style={{ padding: "12px 14px" }}>

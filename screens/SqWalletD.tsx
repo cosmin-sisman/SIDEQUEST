@@ -94,14 +94,6 @@ export default function SqWalletD(d: WalletData) {
                       Nothing yet. Your first quest shows up here.
                     </div>
                   )}
-                  <div className="rw g8" style={{ paddingTop: "14px" }}>
-                    <Link className="cp sur" href="/badges">
-                      Badges
-                    </Link>
-                    <Link className="cp sur" href="/levels">
-                      Levels and perks
-                    </Link>
-                  </div>
                 </div>
               </div>
             </div>

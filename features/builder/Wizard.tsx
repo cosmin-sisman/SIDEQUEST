@@ -6,6 +6,7 @@ import { obj } from "@/lib/types";
 import { ConfirmButton, Submit } from "@/features/console-b/client";
 import { addStep, finishQuest, pickProof, saveBasics, saveProofConfig, saveRewards, saveRules, saveStep } from "./actions";
 import type { BuilderData } from "./queries";
+import { OptionsEditor, QuizEditor } from "./client";
 import { FORMS, PROOF_GROUPS, PROOF_NAME, configFields, fieldValue, wiz } from "./shared";
 
 // The quest builder wizard: the design's frame (ftop with the five steps on desktop, cmtop on the phone), sized to
@@ -23,6 +24,7 @@ const local = (v?: string | null) => (v ? new Date(v).toISOString().slice(0, 16)
 const cap = (v: string) => v.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 
 type P = BuilderData & { wide?: boolean };
+// `fresh` (from the query string after "Add a step"): the step has no proof picked yet, the library asks for one.
 
 function Field({ label, children, area }: { label: string; children: ReactNode; area?: boolean }) {
   return (
@@ -221,7 +223,7 @@ export function StepsBody({ quest, steps, places, wide }: P) {
 }
 
 // ---------- QBLib proof library ----------
-export function LibBody({ quest, step, steps, wide }: P) {
+export function LibBody({ quest, step, steps, wide, fresh }: P) {
   const id = quest!.id;
   if (!step) {
     return (
@@ -239,14 +241,14 @@ export function LibBody({ quest, step, steps, wide }: P) {
       </div>
     );
   }
-  const fields = configFields(step.proof_type);
+  const fields = fresh ? [] : configFields(step.proof_type);
   const cfg = obj(step.config);
   return (
     <div className="gr" style={{ gap: "16px", alignItems: "start", gridTemplateColumns: wide ? "minmax(0,1fr) 380px" : undefined }}>
       <div className="col g16">
         <div className="col g2">
           <h2 className="dsp f20" style={{ margin: 0 }}>Proof library</h2>
-          <span className="mut f13">Proof for step {steps.findIndex((s) => s.id === step.id) + 1}: {step.title}</span>
+          <span className="mut f13">{fresh ? "Pick how fans prove step" : "Proof for step"} {steps.findIndex((s) => s.id === step.id) + 1}: {step.title}</span>
         </div>
         {PROOF_GROUPS.map((g) => (
           <section key={g.group} className="col g8">
@@ -257,7 +259,7 @@ export function LibBody({ quest, step, steps, wide }: P) {
                   <input type="hidden" name="id" value={id} />
                   <input type="hidden" name="step" value={step.id} />
                   <input type="hidden" name="type" value={it.type} />
-                  <button type="submit" className={"card col g4" + (step.proof_type === it.type ? " sel" : "")} style={{ padding: "12px 14px", borderRadius: "16px", textAlign: "left", width: "100%", height: "100%", color: "inherit" }}>
+                  <button type="submit" className={"card col g4" + (!fresh && step.proof_type === it.type ? " sel" : "")} style={{ padding: "12px 14px", borderRadius: "16px", textAlign: "left", width: "100%", height: "100%", color: "inherit" }}>
                     <span className="b f14">{it.name}</span>
                     <span className="mut f12">{it.text}</span>
                   </button>
@@ -271,11 +273,16 @@ export function LibBody({ quest, step, steps, wide }: P) {
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="step" value={step.id} />
         <div className="col g2">
-          <h2 className="b f16" style={{ margin: 0 }}>{PROOF_NAME[step.proof_type] ?? "Pick a proof"}</h2>
-          <span className="mut f13">{fields.length ? "Set what counts as a pass. Fans never see these values." : "Nothing to set up for this proof."}</span>
+          <h2 className="b f16" style={{ margin: 0 }}>{fresh ? "Pick a proof" : PROOF_NAME[step.proof_type] ?? "Pick a proof"}</h2>
+          <span className="mut f13">{fresh ? "Choose a proof type from the library. Its settings show up here." : fields.length ? "Set what counts as a pass. Fans never see these values." : "Nothing to set up for this proof."}</span>
         </div>
         {fields.map((f) => (
           <div key={f.key} className="col g4">
+            {f.key === "questions" ? (
+              <div className="col g8"><span className="lab">{f.label}</span><QuizEditor initial={cfg.questions} /></div>
+            ) : f.key === "options" ? (
+              <div className="col g8"><span className="lab">{f.label}</span><OptionsEditor initial={cfg.options} /></div>
+            ) : (
             <Field label={f.label} area={f.kind === "area"}>
               {f.kind === "area" ? (
                 <textarea name={`cfg_${f.key}`} defaultValue={fieldValue(cfg, f)} rows={4} required={f.required} style={{ ...box, resize: "vertical" }} />
@@ -283,12 +290,13 @@ export function LibBody({ quest, step, steps, wide }: P) {
                 <input name={`cfg_${f.key}`} type={f.kind} step={f.step} min={f.kind === "number" ? 0 : undefined} defaultValue={fieldValue(cfg, f)} required={f.required} style={box} />
               )}
             </Field>
-            {f.hint ? <span className="mut f12">{f.hint}</span> : null}
+            )}
+            {f.hint && f.key !== "questions" && f.key !== "options" ? <span className="mut f12">{f.hint}</span> : null}
           </div>
         ))}
         <div className="rw g10" style={{ justifyContent: "flex-end" }}>
           <Link className="bt sm sec" href={wiz("steps", id)}>Back to steps</Link>
-          <Submit className="bt sm">Save proof</Submit>
+          {fresh ? null : <Submit className="bt sm">Save proof</Submit>}
         </div>
       </form>
     </div>

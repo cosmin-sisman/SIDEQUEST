@@ -1,7 +1,7 @@
 import { fmt } from "@/lib/levels";
 import { FanTabBar } from "@/components/shell/FanTabBar";
 import { H2 } from "@/features/quests/parts";
-import { SeasonAbout, SeasonBoard, SeasonHero, SeasonOthers, SeasonTiers } from "@/features/quests/views";
+import { SeasonAbout, SeasonChapters, SeasonBoard, SeasonHero, SeasonOthers, SeasonTiers } from "@/features/quests/views";
 import type { SeasonView } from "@/features/quests/queries";
 
 // Design: design-ref/SqSeasonM.dc.html (phone, 390). Content comes from features/quests/queries.ts loadSeason().
@@ -17,6 +17,8 @@ export default function SqSeasonM(v: SeasonView) {
       <div className="px col g14" style={{ paddingTop: "16px" }}>
         <SeasonHero v={v} />
         <SeasonAbout v={v} />
+        {v.chapters.length ? <H2>Chapters</H2> : null}
+        <SeasonChapters v={v} />
         <H2>Tiers and rewards</H2>
         <SeasonTiers v={v} />
         <H2 note={`You are number ${fmt(v.rank)}`}>Leaderboard</H2>

@@ -1,5 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { db } from "@/lib/supabase/admin";
 import { getUser } from "@/lib/session";
 import { levelFor, fmt, initials, LEVELS } from "@/lib/levels";
@@ -18,6 +20,15 @@ export async function pendingCode(): Promise<{ email: string; code?: string; inv
   }
 }
 
+/** The app version from package.json (shown on /settings); empty when it cannot be read. */
+function appVersion(): string {
+  try {
+    return String(JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8")).version ?? "");
+  } catch {
+    return process.env.npm_package_version ?? "";
+  }
+}
+
 const month = (iso: string) => new Date(iso).toLocaleString("en-GB", { month: "long", timeZone: "UTC" });
 export const dayMonth = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
 
@@ -30,20 +41,33 @@ export async function accountData(fan: Fan) {
     d.from("fan_badges").select("badge_id, earned_at, badges(id, name, colour, icon, description)").eq("fan_id", fan.id).order("earned_at", { ascending: false }),
     d.from("badges").select("id", { count: "exact", head: true }),
     d.from("friendships").select("friend_id", { count: "exact", head: true }).eq("fan_id", fan.id),
-    d.from("ledger").select("id, created_at, delta, kind, reason").eq("fan_id", fan.id).order("created_at", { ascending: false }).limit(3),
+    d.from("completions").select("id, created_at, status, step_id, quest_id").eq("fan_id", fan.id).in("status", ["passed", "review"]).order("created_at", { ascending: false }).limit(3),
   ]);
+  const recent = featured.data ?? [];
+  const [stepRows, questRows] = await Promise.all([
+    recent.length ? d.from("quest_steps").select("id, title, xp, img").in("id", recent.map((c) => c.step_id)) : Promise.resolve({ data: [] as { id: string; title: string; xp: number; img: string | null }[] }),
+    recent.length ? d.from("quests").select("id, title, img").in("id", recent.map((c) => c.quest_id)) : Promise.resolve({ data: [] as { id: string; title: string; img: string | null }[] }),
+  ]);
+  const today = dayMonth(new Date().toISOString());
   const held = await d.from("tickets").select("id, rewards(name)").eq("fan_id", fan.id).eq("status", "held");
   const prizes = (held.data ?? []).map((t: any) => (t.rewards?.name ?? "A prize") as string);
-  const lately = (featured.data ?? []).map((l) => ({
-    id: l.id,
-    title: l.reason,
-    when: dayMonth(l.created_at),
-    amount: `${l.delta > 0 ? "+" : ""}${fmt(l.delta)} ${l.kind.toLowerCase().includes("xp") ? "XP" : "pts"}`,
-  }));
+  const lately = recent.map((c) => {
+    const step = (stepRows.data ?? []).find((x) => x.id === c.step_id);
+    const quest = (questRows.data ?? []).find((x) => x.id === c.quest_id);
+    const day = dayMonth(c.created_at);
+    return {
+      id: c.id,
+      title: step?.title ?? quest?.title ?? "A quest step",
+      sub: [quest?.title, day === today ? "today" : day].filter(Boolean).join(", "),
+      when: day,
+      img: (step?.img ?? quest?.img ?? null) as string | null,
+      amount: c.status === "review" ? "in review" : step?.xp ? `+${fmt(step.xp)} XP` : "done",
+    };
+  });
   const notif = obj(obj(fan.settings).notifications);
   const level = levelFor(fan.xp);
   const settings = obj(fan.settings);
-  const badges = (myBadges.data ?? []).map((b: any) => ({ id: b.badge_id as string, name: (b.badges?.name ?? "Badge") as string, colour: (b.badges?.colour ?? "#d4ff3a") as string }));
+  const badges = (myBadges.data ?? []).map((b: any) => ({ id: b.badge_id as string, name: (b.badges?.name ?? "Badge") as string, colour: (b.badges?.colour ?? "#d4ff3a") as string, icon: (b.badges?.icon ?? "") as string }));
   return {
     id: fan.id,
     firstName: fan.first_name || "You",
@@ -86,6 +110,7 @@ export async function accountData(fan: Fan) {
     lately,
     prizeCount: prizes.length,
     prizesText: prizes.length ? prizes.slice(0, 3).join(", ") : "No unused prizes right now",
+    version: appVersion(),
     notifSummary: `Quests ${notif.new_quest === false ? "off" : "on"}, weekly email ${notif.email_weekly === false ? "off" : "on"}`,
     set: <T,>(path: string, fallback: T) => setting(settings, path, fallback),
   };
@@ -97,3 +122,24 @@ export async function welcomeQuests() {
   const { data } = await db().from("quests").select("id, title, xp, img").eq("status", "live").not("img", "is", null).order("featured", { ascending: false }).order("sort").limit(3);
   return (data ?? []).map((q) => ({ id: q.id, title: q.title, xp: q.xp, img: q.img as string }));
 }
+
+/** Real numbers for the desktop welcome hero: who plays, where, and how many kinds of proof exist. */
+export async function welcomeStats() {
+  const d = db();
+  const [count, latest, event, proofs] = await Promise.all([
+    d.from("fans").select("id", { count: "exact", head: true }),
+    d.from("fans").select("id, first_name, colour").not("first_name", "is", null).order("created_at", { ascending: false }).limit(4),
+    d.from("events").select("name, img, status").order("status", { ascending: false }).order("starts_at").limit(5),
+    d.from("quest_steps").select("proof_type"),
+  ]);
+  const ev = (event.data ?? []).find((e) => e.status === "live") ?? (event.data ?? [])[0] ?? null;
+  return {
+    fanCount: count.count ?? 0,
+    fanCountText: fmt(count.count ?? 0),
+    faces: (latest.data ?? []).filter((f) => f.first_name).map((f) => ({ id: f.id, letter: (f.first_name as string)[0].toUpperCase(), colour: f.colour })),
+    eventName: ev?.name ?? "",
+    eventImg: (ev?.img ?? null) as string | null,
+    proofKinds: new Set((proofs.data ?? []).map((p) => p.proof_type)).size,
+  };
+}
+export type WelcomeStats = Awaited<ReturnType<typeof welcomeStats>>;

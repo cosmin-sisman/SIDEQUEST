@@ -12,6 +12,8 @@ const TEMPLATES = [
   { v: "photo_ai", t: "Photo with the product", s: "A photo that is checked.", c: "#d4ff3a", d: P.box },
   { v: "crew_scan", t: "Scanned by your crew", s: "Your crew confirms it.", c: "#4cd3ff", d: P.person },
   { v: "partner_payment", t: "Buy and get", s: "A purchase unlocks a reward.", c: "#d4ff3a", d: P.bolt },
+  { v: "timed_quiz", t: "Timed quiz", s: "Three questions against the clock.", c: "#8c6bff", d: P.clock },
+  { v: "live_moment", t: "Live moment", s: "Open only while the moment runs.", c: "#ff5b3a", d: P.cal },
 ];
 
 /** The partner quest form (phone: stacked; desktop: templates, fields, live preview). */
@@ -61,6 +63,35 @@ export function BuilderForm({ data, wide = false }: { data: BuilderData; wide?: 
           <textarea className="f1" name="summary" value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="One or two lines about what to do" rows={2} maxLength={180} required style={{ width: "100%", resize: "none" }} />
         </label>
       </div>
+      {proof === "timed_quiz" ? (
+        <div className="card col g12" style={{ padding: "16px" }}>
+          <div className="rw jb g12">
+            <span className="b f16">Three questions</span>
+            <label className="rw g6 f13 mut">
+              Seconds
+              <input className="mono" type="number" name="quiz_seconds" min={15} max={300} defaultValue={60} style={{ width: "64px", background: "transparent", color: "#f7f3ea", border: "1px solid #3a3368", borderRadius: "8px", padding: "4px 6px" }} />
+            </label>
+          </div>
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="fld">
+              <span className="lab">{`Question ${n}`}</span>
+              <label className="inp md">
+                <input className="f1" name={`q${n}`} placeholder="What you ask" maxLength={120} required style={{ width: "100%" }} />
+              </label>
+              {[1, 2, 3].map((o) => (
+                <label key={o} className="inp md">
+                  <input type="radio" name={`q${n}_answer`} value={o - 1} defaultChecked={o === 1} aria-label={`Option ${o} is the right answer`} style={{ accentColor: "#d4ff3a" }} />
+                  <input className="f1" name={`q${n}_o${o}`} placeholder={`Option ${o}`} maxLength={60} required style={{ width: "100%" }} />
+                </label>
+              ))}
+            </div>
+          ))}
+          <span className="mut f13">Mark the right option of each question. Fans pass with two of three.</span>
+        </div>
+      ) : null}
+      {proof === "live_moment" ? (
+        <p className="mut f13">Fans can claim it only while a live moment runs for this quest. The organizer or the artist starts it from their side.</p>
+      ) : null}
       <div className="gr c2">
         <div className="fld">
           <span className="lab">Where</span>

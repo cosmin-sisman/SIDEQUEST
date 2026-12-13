@@ -2,6 +2,17 @@ import Link from "next/link";
 import { media } from "@/lib/media";
 
 
+// Short phones: the photo collage shrinks so the headline, the line under it and the fixed buttons all fit.
+const WELCOME_FIT = `
+.sq-wcol{width:342px;margin-left:auto !important;margin-right:auto !important}
+.sq-wtxt{padding-bottom:150px}
+@media (max-height:800px){.sq-wcol{zoom:.86}}
+@media (max-height:760px){.sq-wcol{zoom:.76}}
+@media (max-height:720px){.sq-wcol{zoom:.66}}
+@media (max-height:670px){.sq-wcol{zoom:.54}}
+@media (max-height:620px){.sq-wcol{zoom:.42}}
+`;
+
 // Design: design-ref/SqWelcomeM.dc.html (phone, 390)
 export default function SqWelcomeM({ quests }: { quests: { id: string; title: string; xp: number; img: string }[] }) {
   return (
@@ -18,7 +29,8 @@ export default function SqWelcomeM({ quests }: { quests: { id: string; title: st
           </span>
         </span>
       </div>
-      <div aria-hidden="true" style={{ position: "relative", height: "336px", margin: "18px 24px 0" }}>
+      <style>{WELCOME_FIT}</style>
+      <div aria-hidden="true" className="sq-wcol" style={{ position: "relative", height: "336px", margin: "18px 24px 0" }}>
         <div style={{ position: "absolute", left: "0px", top: "0px", width: "210px", height: "150px", borderRadius: "22px", overflow: "hidden", transform: "rotate(-7deg)", border: "3px solid #100c24" }}>
           <img src={media(quests[0]?.img ?? "e9575a3c5d443b1db0065f1e03603cd6.jpg")} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           <div className="scr" />
@@ -50,7 +62,7 @@ export default function SqWelcomeM({ quests }: { quests: { id: string; title: st
           </span>
         </div>
       </div>
-      <div className="px col g12">
+      <div className="px col g12 sq-wtxt">
         <h1 className="dsp f44" style={{ lineHeight: ".98" }}>
           Your reason to discover something new.
         </h1>

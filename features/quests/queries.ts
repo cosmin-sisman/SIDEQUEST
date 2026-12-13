@@ -48,7 +48,7 @@ function untilLabel(iso: string | null): string | null {
 
 export type StepView = {
   id: string; quest_id: string; idx: number; title: string; summary: string | null; proof_type: string; proofLabel: string;
-  xp: number; img: string | null; href: string; place: string | null; at: string | null;
+  xp: number; img: string | null; href: string; place: string | null; at: string | null; photo: string | null;
   state: "passed" | "review" | "next" | "open" | "locked";
 };
 
@@ -79,7 +79,7 @@ async function buildView(fan: Fan, quest: Quest) {
     getProgress(fan.id),
     db().from("quest_steps").select("id, quest_id, idx, title, summary, proof_type, place_id, xp, img").eq("quest_id", quest.id).order("idx"),
     db().from("quest_completions").select("*").eq("fan_id", fan.id).eq("quest_id", quest.id).eq("period", period).maybeSingle(),
-    db().from("completions").select("step_id, status, created_at").eq("fan_id", fan.id).eq("quest_id", quest.id).eq("period", period).in("status", ["passed", "review"]),
+    db().from("completions").select("step_id, status, created_at, proof").eq("fan_id", fan.id).eq("quest_id", quest.id).eq("period", period).in("status", ["passed", "review"]),
     rewardView(quest.reward_id),
   ]);
   const rows = stepsR.data ?? [];
@@ -104,9 +104,17 @@ async function buildView(fan: Fan, quest: Quest) {
     return {
       id: s.id, quest_id: s.quest_id, idx: s.idx, title: s.title, summary: s.summary, proof_type: s.proof_type,
       proofLabel: PROOF_LABEL[s.proof_type] ?? "Proof", xp: s.xp, img: s.img, href: stepHref(s),
-      place: s.place_id ? placeName.get(s.place_id) ?? null : null, at: when ? clock(when) : null, state,
+      place: s.place_id ? placeName.get(s.place_id) ?? null : null, at: when ? clock(when) : null, state, photo: null,
     };
   });
+  if (quest.form === "collection") {
+    // The fan's own proof photo for the steps they passed with a photo.
+    const paths = new Map((compsR.data ?? []).filter((c) => c.status === "passed").map((c) => [c.step_id, obj(c.proof).path as unknown]));
+    await Promise.all(steps.map(async (s) => {
+      const path = paths.get(s.id);
+      if (s.state === "passed" && typeof path === "string" && !/\.(mp4|mov|webm)$/i.test(path)) s.photo = (await proofUrl(path)) ?? null;
+    }));
+  }
   const need = Math.max(1, Number(obj(quest.requires).steps ?? steps.length ?? 1));
   const passed = steps.filter((s) => s.state === "passed").length;
   const next = steps.find((s) => s.state === "next") ?? null;
@@ -140,8 +148,38 @@ async function buildView(fan: Fan, quest: Quest) {
     }));
   const notes = [data.note, data.alt, data.prize_note].filter((x): x is string => typeof x === "string" && !!x);
 
+  // Friends of this fan who have passed steps of this quest in the current period (weekly screen).
+  type FriendRow = { id: string; name: string; initial: string; colour: string; passed: number; done: boolean; me: boolean };
+  let friendsOn: FriendRow[] = [];
+  if (quest.form === "weekly") {
+    const { data: links } = await db().from("friendships").select("friend_id").eq("fan_id", fan.id);
+    const fids = (links ?? []).map((l) => l.friend_id);
+    if (fids.length) {
+      const [{ data: fcomps }, { data: fpeople }, { data: fdone }] = await Promise.all([
+        db().from("completions").select("fan_id, step_id").eq("quest_id", quest.id).eq("period", period).eq("status", "passed").in("fan_id", fids),
+        db().from("fans").select("id, first_name, colour").in("id", fids),
+        db().from("quest_completions").select("fan_id").eq("quest_id", quest.id).eq("period", period).in("fan_id", fids),
+      ]);
+      const per = new Map<string, Set<string>>();
+      for (const c of fcomps ?? []) {
+        if (!per.has(c.fan_id)) per.set(c.fan_id, new Set());
+        per.get(c.fan_id)!.add(c.step_id);
+      }
+      const doneSet = new Set((fdone ?? []).map((r) => r.fan_id));
+      friendsOn = (fpeople ?? []).filter((f) => per.has(f.id) || doneSet.has(f.id)).map((f) => {
+        const n = doneSet.has(f.id) ? need : Math.min(need, per.get(f.id)?.size ?? 0);
+        return { id: f.id, name: f.first_name ?? "Friend", initial: (f.first_name?.[0] ?? "?").toUpperCase(), colour: f.colour ?? "#8c6bff", passed: n, done: n >= need, me: false };
+      });
+    }
+    const mine = done ? need : Math.min(passed, need);
+    friendsOn.push({ id: fan.id, name: "You", initial: (fan.first_name?.[0] ?? "?").toUpperCase(), colour: fan.colour ?? "#d4ff3a", passed: mine, done, me: true });
+    friendsOn.sort((a, b) => b.passed - a.passed);
+  }
+  const savedList: unknown[] = Array.isArray(obj(fan.settings).saved_quests) ? obj(fan.settings).saved_quests : [];
+  const saved = savedList.map(String).includes(quest.id);
+
   return {
-    tiers, notes,
+    tiers, notes, friendsOn, saved,
     quest: {
       id: quest.id, title: quest.title, summary: quest.summary, story: quest.story, form: quest.form, brand: quest.brand, img: quest.img,
       xp: quest.xp, points: quest.points, status: quest.status,
@@ -158,10 +196,9 @@ export type QuestView = Awaited<ReturnType<typeof buildView>>;
 async function pickQuest(fan: Fan, form: string, id?: string): Promise<Quest> {
   if (id) {
     const { data } = await db().from("quests").select("*").eq("id", id).maybeSingle();
-    if (data) {
-      if (data.form !== form) redirect(questHref(data));
-      return data;
-    }
+    if (!data) notFound();
+    if (data.form !== form) redirect(questHref(data));
+    return data;
   }
   const event = await currentEvent();
   const [{ data: live }, progress] = await Promise.all([
@@ -241,6 +278,12 @@ export async function loadSeason(fan: Fan) {
     db().from("quests").select("id, title, summary, form, img, brand").eq("event_id", event.id).eq("status", "live").in("form", ["team", "chain", "collection"]).order("sort").limit(3),
   ]);
   const rank = (count ?? 0) + 1;
+  const rawChapters: any[] = Array.isArray(obj(event.data).chapters) ? obj(event.data).chapters : [];
+  const chapters = rawChapters.filter((c) => c && typeof c === "object" && c.name).map((c) => {
+    const raw = String(c.status ?? "").toLowerCase();
+    const status = raw === "now" ? "now" : raw === "done" || raw.startsWith("recap") ? "done" : "next";
+    return { name: String(c.name), month: String(c.month ?? ""), status: status as "now" | "done" | "next", img: (typeof c.img === "string" && c.img ? c.img : status === "now" ? event.img : quest?.img ?? event.img) as string | null };
+  });
   const board = (top ?? []).map((f, i) => ({
     rank: i + 1, id: f.id, name: [f.first_name, f.last_name?.[0] ? `${f.last_name[0]}.` : ""].filter(Boolean).join(" ") || "Fan",
     initial: (f.first_name?.[0] ?? "?").toUpperCase(), colour: f.colour ?? "#8c6bff", xp: f.season_xp, me: f.id === fan.id,
@@ -249,7 +292,7 @@ export async function loadSeason(fan: Fan) {
     fan: fanBits(fan),
     eventName: event.name,
     quest: quest ? { id: quest.id, title: quest.title, summary: quest.summary, story: quest.story, img: quest.img, brand: quest.brand } : null,
-    tiers, reachedCount, nextTier, progress,
+    tiers, reachedCount, nextTier, progress, chapters,
     timeLeft: untilLabel(quest?.ends_at ?? event.ends_at),
     board, rank, meOnBoard: board.some((b) => b.me),
     others: (others ?? []).map((q) => ({ id: q.id, title: q.title, summary: q.summary, img: q.img, href: questHref(q), form: FORM_LABEL[q.form] ?? q.form })),
@@ -299,12 +342,21 @@ export async function loadStreak(fan: Fan) {
       };
     })
     .sort((a, b) => a.days - b.days);
+  const [cy, cm, cd] = today().split("-").map(Number);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const { data: mrows } = await db().from("quest_completions").select("completed_at").eq("fan_id", fan.id).gte("completed_at", new Date(Date.UTC(cy, cm - 1, 1) - 86400000).toISOString());
+  const mdays = new Set((mrows ?? []).map((r) => today(new Date(r.completed_at))));
+  const month = Array.from({ length: new Date(Date.UTC(cy, cm, 0)).getUTCDate() }, (_, i) => {
+    const key = `${cy}-${pad(cm)}-${pad(i + 1)}`;
+    return { key, num: i + 1, done: mdays.has(key), isToday: i + 1 === cd, future: i + 1 > cd };
+  });
+  const monthName = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, month: "long" }).format(new Date());
   const pool = quests.filter((q) => q.form !== "season" && !progress.quests[q.id]);
   const pick = pool.find((q) => q.form === "daily") ?? pool[0] ?? null;
   const doneToday = week[6]?.done ?? false;
   return {
     fan: fanBits(fan),
-    streak: fan.streak, freezes: fan.streak_freezes, lastDay: fan.last_quest_day, doneToday, week, milestones,
+    streak: fan.streak, freezes: fan.streak_freezes, lastDay: fan.last_quest_day, doneToday, week, month, monthName, milestones,
     eventName: event.name,
     pick: pick ? { id: pick.id, title: pick.title, summary: pick.summary, img: pick.img, xp: pick.xp, brand: pick.brand, form: FORM_LABEL[pick.form] ?? pick.form, href: questHref(pick) } : null,
   };
@@ -407,8 +459,9 @@ const REASONS: Record<string, { title: string; body: string }> = {
 export async function loadFailed(fan: Fan, stepId?: string, reason?: string) {
   const code = reason && REASONS[reason] ? reason : stepId ? "not_verified" : "unknown_step";
   const { data: step } = stepId
-    ? await db().from("quest_steps").select("id, quest_id, idx, title, summary, proof_type, xp").eq("id", stepId).maybeSingle()
+    ? await db().from("quest_steps").select("id, quest_id, idx, title, summary, proof_type, xp, place_id").eq("id", stepId).maybeSingle()
     : { data: null };
+  const placeRow = step?.place_id ? (await db().from("places").select("name, map_x, map_y, img, radius_m").eq("id", step.place_id).maybeSingle()).data : null;
   const quest = step ? (await db().from("quests").select("*").eq("id", step.quest_id).maybeSingle()).data : null;
   let tries = 0;
   let number = 0;
@@ -434,7 +487,8 @@ export async function loadFailed(fan: Fan, stepId?: string, reason?: string) {
     step: step ? { id: step.id, title: step.title, proofLabel: PROOF_LABEL[step.proof_type] ?? "Proof", href: stepHref(step), number, of } : null,
     quest: quest ? { id: quest.id, title: quest.title, href: questHref(quest) } : null,
     tries, onFail: { message: message ?? null, rules }, others,
-    canRetry: !!step && !["quest_closed", "on_hold", "sold_out", "unknown_step"].includes(code),
+    place: placeRow ? { name: placeRow.name, x: Math.max(12, Math.min(88, Number(placeRow.map_x ?? 50))), y: Math.max(28, Math.min(72, Number(placeRow.map_y ?? 50))), img: placeRow.img, radius: placeRow.radius_m } : null,
+    canRetry: !!step && !["quest_closed", "on_hold", "sold_out", "unknown_step", "locked"].includes(code),
   };
 }
 export type FailedView = Awaited<ReturnType<typeof loadFailed>>;

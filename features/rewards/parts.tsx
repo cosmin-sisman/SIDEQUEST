@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { media } from "@/lib/media";
 import { fmt } from "@/lib/levels";
 import { Countdown } from "@/features/rewards/client";
@@ -210,7 +210,8 @@ export function TicketStub({ d, imgH, qr, big }: { d: PrizeData; imgH: string; q
   const t = d.ticket!;
   const c = prizeCopy(t);
   const live = t.status === "held";
-  const side = `clamp(132px, 26dvh, ${qr}px)`;
+  // Never under 200px: the code has to scan from another screen.
+  const side = `clamp(200px, 30dvh, ${qr}px)`;
   return (
     <div className="tk">
       <div className="ph" style={{ height: imgH, borderRadius: "0" }}>
@@ -327,10 +328,7 @@ export function ItemInfo({ d, big }: { d: ShopItemData; big?: boolean }) {
       </div>
       <div className="rw g10">
         <span className="cp lg lime mono">{fmt(item.cost)} pts</span>
-        <span className="cp lg">
-          <Ico d={P.box} size={15} />
-          {item.note}
-        </span>
+        <span className="cp lg">{item.note}</span>
         {item.locked ? (
           <span className="cp lg">
             <Ico d={P.lock} size={15} />
@@ -572,7 +570,7 @@ export function HistoryGroups({ d }: { d: HistoryData }) {
   return (
     <>
       {d.groups.map((g) => (
-        <div key={g.label} className="col g10">
+        <Fragment key={g.label}>
           <span className="lab" style={{ marginTop: "6px" }}>
             {g.label}
           </span>
@@ -599,7 +597,7 @@ export function HistoryGroups({ d }: { d: HistoryData }) {
               </div>
             ))}
           </div>
-        </div>
+        </Fragment>
       ))}
     </>
   );
@@ -638,14 +636,6 @@ export function HistoryChart({ d }: { d: HistoryData }) {
             );
           })}
         </svg>
-      </div>
-      <div className="rw jb f13 mut" style={{ marginTop: "8px" }}>
-        <span>
-          Total <span className="mono">{fmt(d.xp)} XP</span>
-        </span>
-        <span>
-          <span className="mono lime">+{fmt(d.earnedPoints)}</span> / <span className="mono coral">-{fmt(d.spentPoints)}</span> pts
-        </span>
       </div>
     </div>
   );

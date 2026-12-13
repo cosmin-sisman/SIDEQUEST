@@ -63,9 +63,11 @@ export async function addStep(fd: FormData) {
   const { quest } = await own(s(fd, "id"));
   const { data: last } = await db().from("quest_steps").select("idx").eq("quest_id", quest.id).order("idx", { ascending: false }).limit(1).maybeSingle();
   const idx = (last?.idx ?? 0) + 1;
-  const { error } = await db().from("quest_steps").insert({ id: `${quest.id}-s${rand()}`, quest_id: quest.id, idx, title: `Step ${idx}`, proof_type: "hidden_code", xp: 50, config: {} });
+  const stepId = `${quest.id}-s${rand()}`;
+  const { error } = await db().from("quest_steps").insert({ id: stepId, quest_id: quest.id, idx, title: `Step ${idx}`, proof_type: "hidden_code", xp: 50, config: {} });
   if (error) throw new Error(error.message);
   revalidatePath("/console/quests/new/steps");
+  redirect(wiz("proofs", quest.id, `&step=${encodeURIComponent(stepId)}&pick=1`));
 }
 
 export async function saveStep(fd: FormData) {
@@ -108,6 +110,27 @@ export async function pickProof(fd: FormData) {
   redirect(wiz(configFields(type).length ? "proofs" : "steps", quest.id, configFields(type).length ? `&step=${encodeURIComponent(stepId)}` : ""));
 }
 
+/** Rows of the per-question editor: keeps questions that have a text and at least two options, and re-points the right answer. */
+function questionsFromJson(json: string) {
+  let rows: unknown = [];
+  try { rows = JSON.parse(json); } catch { rows = []; }
+  if (!Array.isArray(rows)) return [];
+  return rows.flatMap((r: any) => {
+    const q = String(r?.q ?? "").trim();
+    const raw: string[] = Array.isArray(r?.options) ? r.options.map((o: unknown) => String(o ?? "").trim()) : [];
+    const picked = raw[Number(r?.answer ?? 0)] ?? "";
+    const options = raw.filter(Boolean).slice(0, 4);
+    if (!q || options.length < 2) return [];
+    return [{ q, options, answer: Math.max(0, options.indexOf(picked)) }];
+  });
+}
+function optionsFromJson(json: string) {
+  let rows: unknown = [];
+  try { rows = JSON.parse(json); } catch { rows = []; }
+  if (!Array.isArray(rows)) return [];
+  return parseOptions(rows.map((r: any) => [String(r?.title ?? "").replace(/[|\n]/g, " ").trim(), String(r?.summary ?? "").replace(/[|\n]/g, " ").trim()].join(" | ")).join("\n"));
+}
+
 export async function saveProofConfig(fd: FormData) {
   const { quest } = await own(s(fd, "id"));
   const stepId = s(fd, "step");
@@ -116,8 +139,8 @@ export async function saveProofConfig(fd: FormData) {
   const cfg: Record<string, any> = { ...obj(step.config) };
   for (const f of configFields(step.proof_type)) {
     const v = s(fd, `cfg_${f.key}`);
-    if (f.key === "questions") cfg.questions = parseQuestions(v);
-    else if (f.key === "options") cfg.options = parseOptions(v);
+    if (f.key === "questions") cfg.questions = fd.has("cfg_questions_json") ? questionsFromJson(s(fd, "cfg_questions_json")) : parseQuestions(v);
+    else if (f.key === "options") cfg.options = fd.has("cfg_options_json") ? optionsFromJson(s(fd, "cfg_options_json")) : parseOptions(v);
     else if (v === "") delete cfg[f.key];
     else cfg[f.key] = f.kind === "number" ? Number(v) : v;
   }

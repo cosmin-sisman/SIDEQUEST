@@ -2,7 +2,7 @@
 
 All of this is fictional demo data for the event Aurora (organiser Northlight Events).
 
-## Fans (email + 6 digit code, no password)
+## Fans (email + one-time code, no password)
 
 | Email | Fan | Notes |
 | --- | --- | --- |
