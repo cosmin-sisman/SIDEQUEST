@@ -10,13 +10,6 @@ import { fan } from './copy/fan'
 import { setFan } from './session'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
-// jsdom has no ResizeObserver. The stage of the Full app screens watches its view with one, to fit the
-// page to the window; in a test the window never changes, so an observer that sees nothing will do.
-globalThis.ResizeObserver ??= class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
 
 function routerAt(path: string) {
   const queryClient = createQueryClient()
